@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Welcome | MKT 4320 — Marketing Analytics</title>
+<meta name="author" content="Jeffrey Meyer">
+<meta name="description" content="An applied marketing analytics handbook for MKT 4320 at Bowling Green State University, featuring worked examples, reproducible R code, analytical results, interpretations, and managerial recommendations.">
+<meta name="generator" content="bookdown 0.48 with bs4_book()">
+<meta property="og:title" content="Welcome | MKT 4320 — Marketing Analytics">
+<meta property="og:type" content="book">
+<meta property="og:description" content="An applied marketing analytics handbook for MKT 4320 at Bowling Green State University, featuring worked examples, reproducible R code, analytical results, interpretations, and managerial recommendations.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Welcome | MKT 4320 — Marketing Analytics">
+<meta name="twitter:description" content="An applied marketing analytics handbook for MKT 4320 at Bowling Green State University, featuring worked examples, reproducible R code, analytical results, interpretations, and managerial recommendations.">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="libs/kePrint-0.0.1/kePrint.js"></script><link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="Applied Analytics Handbook">MKT 4320 — Marketing Analytics</a>:
+        <small class="text-muted">Applied Analytics Handbook</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="active" href="index.html">Welcome</a></li>
+<li><a class="" href="linear-regression.html"><span class="header-section-number">1</span> Linear Regression</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><!--bookdown:title:end--><!--bookdown:title:start--><div id="welcome" class="section level1 unnumbered">
+<h1>Welcome<a class="anchor" aria-label="anchor" href="#welcome"><i class="fas fa-link"></i></a>
+</h1>
+<p>Welcome to the <strong>Applied Analytics Handbook</strong> for MKT 4320 (Marketing Analytics) at Bowling Green State University.</p>
+<p>Marketing analytics is about using data to develop marketing insights and make better decisions. This handbook brings together worked marketing analyses that demonstrate how to move from a business problem and a dataset to meaningful findings and evidence-based managerial recommendations.</p>
+<p>Our emphasis is on understanding the analytical process, not memorizing R code. You should be able to explain what an analysis accomplishes, evaluate the credibility of its results, and recognize what those results mean for marketing decisions.</p>
+<div id="using-this-handbook" class="section level2 unnumbered">
+<h2>Using This Handbook<a class="anchor" aria-label="anchor" href="#using-this-handbook"><i class="fas fa-link"></i></a>
+</h2>
+<p>The handbook complements our lectures and other course resources. Each analytical method includes worked examples that demonstrate how the method can be applied to marketing problems. Where appropriate, examples build on one another to show how analytical decisions, results, and recommendations evolve as an analysis becomes more sophisticated.</p>
+<p>As you work through an example:</p>
+<ul>
+<li>Focus on the marketing problem and the purpose of each analytical procedure.</li>
+<li>Examine the R code and connect it to the results it produces.</li>
+<li>Consider how the results are evaluated and interpreted, including their limitations.</li>
+<li>Examine how the findings support managerial recommendations.</li>
+</ul>
+<p>Use the handbook as a reference when completing your own analyses. Your assignments may use different datasets, contexts, or analytical requirements. Refer to Canvas for assignment instructions, course policies, and other course materials.</p>
+</div>
+<div id="the-analytical-process" class="section level2 unnumbered">
+<h2>The Analytical Process<a class="anchor" aria-label="anchor" href="#the-analytical-process"><i class="fas fa-link"></i></a>
+</h2>
+<p>Throughout MKT 4320, we use a common <strong>Five-Step Analytical Process</strong>. These steps are general in nature. Individual topics may use different but similar step titles and tasks to reflect the analytical method, while retaining the same overall process. For example, in Linear Regression, conducting the analysis involves estimating a model, so Step 2 is titled “Estimate the Model.”</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Step</th>
+<th>Guiding question</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Prepare the Data and Specify the Analysis</strong></td>
+<td>What are we analyzing, and what do we need to know about the data?</td>
+</tr>
+<tr class="even">
+<td><strong>2. Conduct the Analysis</strong></td>
+<td>How do we conduct the required analysis?</td>
+</tr>
+<tr class="odd">
+<td><strong>3. Evaluate the Analysis</strong></td>
+<td>How useful and credible are the results?</td>
+</tr>
+<tr class="even">
+<td><strong>4. Interpret the Results</strong></td>
+<td>What have we learned?</td>
+</tr>
+<tr class="odd">
+<td><strong>5. Develop Managerial Recommendations</strong></td>
+<td>What should management do with what we have learned?</td>
+</tr>
+</tbody>
+</table></div>
+<p>The process is iterative. We may return to earlier stages as we uncover new information, evaluate our results, or refine our analysis. Analytical quality matters throughout all five steps, not just during evaluation. AI can assist throughout the process, subject to the course’s AI assistance guidelines.</p>
+</div>
+<div id="the-roles-of-r-ai-and-the-marketing-analyst" class="section level2 unnumbered">
+<h2>The Roles of R, AI, and the Marketing Analyst<a class="anchor" aria-label="anchor" href="#the-roles-of-r-ai-and-the-marketing-analyst"><i class="fas fa-link"></i></a>
+</h2>
+<p>In this course, R provides an environment for conducting transparent, reproducible, and verifiable analyses. AI tools can help explain analytical concepts, generate R code, and troubleshoot implementation problems.</p>
+<p><strong>You are responsible for understanding analytical decisions, evaluating the validity of your analysis, interpreting your results, and developing evidence-based recommendations.</strong> AI assistance does not replace these responsibilities. Successful code execution alone does not establish that an analysis is appropriate or that its conclusions are justified.</p>
+<p>When completing graded assignments, follow the AI assistance guidelines provided in Canvas.</p>
+</div>
+<div id="downloadable-r-notebooks" class="section level2 unnumbered">
+<h2>Downloadable R Notebooks<a class="anchor" aria-label="anchor" href="#downloadable-r-notebooks"><i class="fas fa-link"></i></a>
+</h2>
+<p>Each worked-example chapter includes a downloadable R Notebook (<code>.Rmd</code> file). The handbook and the Notebook provide complementary ways to engage with the same analysis:</p>
+<ul>
+<li>
+<strong>Handbook:</strong> Read the complete worked examples, including executed results, visualizations, interpretations, and recommendations, directly in your browser.</li>
+<li>
+<strong>R Notebook:</strong> Execute the analytical code yourself, explore the results, and adapt the code to other marketing problems.</li>
+</ul>
+<p>The downloadable Notebooks are designed primarily for interactive use in RStudio. You do not need to run or knit a Notebook to read the handbook. If you choose to execute a worked example, download its Notebook, open it in RStudio through the course Ohio Supercomputer Center (OSC) classroom environment, and run the code chunks in order from a fresh R session. Course datasets and their help documentation are available through the <code>MKT4320Data</code> package.</p>
+</div>
+<div id="getting-started" class="section level2 unnumbered">
+<h2>Getting Started<a class="anchor" aria-label="anchor" href="#getting-started"><i class="fas fa-link"></i></a>
+</h2>
+<p>Use the book navigation to select an analytical method and move through its worked examples. You can return to this handbook throughout the course to review analytical procedures, interpretations, and managerial applications.</p>
+<p>For the sequence of topics, lecture materials, assignments, and instructions for accessing RStudio and OSC, begin with the corresponding course module in Canvas.</p>
+
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="empty"></div>
+<div class="next"><a href="linear-regression.html"><span class="header-section-number">1</span> Linear Regression</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#welcome">Welcome</a></li>
+<li><a class="nav-link" href="#using-this-handbook">Using This Handbook</a></li>
+<li><a class="nav-link" href="#the-analytical-process">The Analytical Process</a></li>
+<li><a class="nav-link" href="#the-roles-of-r-ai-and-the-marketing-analyst">The Roles of R, AI, and the Marketing Analyst</a></li>
+<li><a class="nav-link" href="#downloadable-r-notebooks">Downloadable R Notebooks</a></li>
+<li><a class="nav-link" href="#getting-started">Getting Started</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>MKT 4320 — Marketing Analytics</strong>: Applied Analytics Handbook" was written by Jeffrey Meyer. </p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer>
+</body>
+</html>

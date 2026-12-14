@@ -1,0 +1,2844 @@
+---
+title: "Linear Regression"
+output:
+  html_notebook:
+    toc: true
+    toc_depth: 3
+editor_options:
+  chunk_output_type: inline
+---
+
+```{r regression-setup, include=FALSE}
+knitr::opts_chunk$set(
+    echo = TRUE,
+    error = FALSE,
+    cache = FALSE,
+    message = FALSE,
+    warning = FALSE,
+    comment = NA
+)
+
+options(pillar.width = Inf)
+```
+
+## Worked Example 1: Basic Multiple Regression
+
+### Marketing Context
+
+A department store chain wants to better understand how store characteristics and promotional activities relate to weekly department sales. Management is interested in understanding these relationships to help inform promotional decisions and anticipate sales under alternative marketing scenarios.
+
+The `dssales` dataset contains sales and promotional information for 28 department store locations across 47 weeks and 69 departments. For this worked example, we will focus on Department 82.
+
+### Analytical Objectives
+
+Our analysis will address the following objectives:
+
+- Identify store characteristics and promotional activities related to weekly department sales.
+- Evaluate the direction, magnitude, statistical significance, and relative strength of these relationships.
+- Predict weekly department sales under alternative marketing scenarios.
+- Develop managerial recommendations supported by the analytical findings.
+
+We will use linear regression and the following five-step analytical process:
+
+1. Prepare the Data and Specify the Model
+2. Estimate the Model
+3. Evaluate the Model
+4. Interpret the Results
+5. Develop Managerial Recommendations
+
+### Step 1 — Prepare the Data and Specify the Model
+
+#### Understanding the Data
+
+The `dssales` dataset contains weekly sales, store characteristics,
+and promotional activity for a department store chain.
+
+Each observation represents a particular department within a
+particular store for a particular week.
+
+Load the dataset and examine its dimensions and structure.
+
+```{r e1_load-data}
+# Access course datasets and documentation
+library(MKT4320Data)
+# Manipulate and summarize data
+library(dplyr)
+
+# Load the dataset and inspect its dimensions and structure
+data("dssales")
+
+dim(dssales)
+glimpse(dssales)
+```
+
+Additional information about the dataset and its variables is
+available in the dataset documentation.
+
+```{r e1_data-documentation, eval=FALSE}
+# Open the dataset help documentation
+?dssales
+```
+
+#### Prepare the Data
+
+For our analysis, we will focus on Department 82. We will create
+a new data frame containing only observations for this department,
+leaving the original dataset unchanged.
+
+```{r e1_filter-data}
+# Select Department 82 and check the number of rows
+ds82 <- dssales %>% 
+    filter(dept == 82)
+
+dim(ds82)
+```
+
+Verify that our new data frame contains only observations from
+Department 82 and determine how many stores and weeks are represented.
+
+```{r e1_verify-data}
+# Verify the department, store and week counts
+ds82  %>% 
+    summarise(
+        Observations = n(),
+        Departments = n_distinct(dept),
+        Stores = n_distinct(store),
+        Weeks = n_distinct(week)
+    )
+```
+
+#### Explore the Data
+
+Before specifying our regression model, we will examine the
+distributions of our metric variables and the relationships
+among them.
+
+Store size is measured in square feet. To facilitate
+interpretation of our regression results, we will rescale
+store size to units of 10,000 square feet.
+
+```{r e1_rescale-size}
+# Express store size in units of 10,000 square feet
+ds82 <- ds82 %>%
+    mutate(size10k = size / 10000)
+```
+
+Identify the metric variables that we will examine in our
+preliminary data exploration.
+
+```{r e1_metric-variables}
+# Identify the metric variables for exploration
+metric_vars <- c("sales", "size10k", "clout", "coup",
+                 "tpr", "samp", "flyer", "endcap")
+```
+
+##### Check for Missing Values
+
+Before conducting our analysis, determine whether there
+are missing values in any of the metric variables.
+
+```{r e1_missing-values}
+# Count missing values for each metric variable
+ds82  %>% 
+    select(all_of(metric_vars)) %>% 
+    summarise(across(everything(), ~ sum(is.na(.))))
+```
+
+##### Descriptive Statistics
+
+Examine the descriptive statistics for weekly department
+sales, store size, and promotional activities.
+
+Consider the magnitude, variability, and range of each
+variable. Keep in mind that the variables are measured
+using different units.
+
+```{r e1_descriptive-statistics}
+# Generate descriptive statistics
+library(vtable)
+
+
+# Summarize the distributions of the metric variables
+ds82 %>% 
+    select(all_of(metric_vars)) %>%
+    sumtable(summ = c("notNA(x)", "mean(x)", "sd(x)",
+                      "min(x)", "max(x)"),
+             summ.names = c("N", "Mean", "SD", "Min", "Max"),
+             digits = 2)
+```
+
+**Key Observations**
+
+- All eight metric variables have 1,093 valid observations, indicating no missing values.
+- Average weekly department sales are \$22,034, with considerable variability across observations (SD = \$12,980).
+- Store sizes range from approximately 71,000 to 220,000 square feet.
+- The promotional indices have means near 100 but exhibit different levels of variability.
+- The maximum weekly sales value (\$135,127) is considerably higher than the mean, warranting further examination of the sales distribution.
+
+##### Correlation Analysis
+
+Examine the correlations among the metric variables.
+
+We are particularly interested in:
+
+- Relationships between potential IVs and department sales.
+- Strong relationships among potential IVs.
+
+These correlations provide preliminary insights that can
+help inform model specification.
+
+```{r e1_correlations}
+# Calculate pairwise relationships using complete observations
+cor_matrix <- ds82 %>%
+    select(all_of(metric_vars)) %>%
+    cor(use = "complete.obs")
+
+round(cor_matrix, 2)
+```
+
+Visualize the correlation matrix to help identify patterns
+in the relationships among the variables.
+
+```{r e1_correlation-plot}
+# Visualize correlations
+library(corrplot)
+
+# Visualize the correlation matrix with coefficient labels
+corrplot(
+    cor_matrix,
+    method = "color",
+    type = "lower",
+    diag = FALSE,
+    order = "original",
+    addCoef.col = "black",
+    number.digits = 2
+)
+```
+
+**Key Observations**
+
+- Store size (r = .39) and temporary price reductions (r = .32) exhibit the strongest bivariate relationships with weekly department sales.
+- Clearance and coupons are positively correlated with sales, while sampling is negatively correlated with sales.
+- Flyers and endcap displays exhibit virtually no bivariate relationship with sales.
+- Strong correlations between flyers and endcap displays (r = .95) and between clearance and sampling (r = −.77) suggest potential multicollinearity concerns.
+
+These findings help inform model specification. However, decisions about which IVs to include should be based on both analytical evidence and marketing judgment rather than bivariate correlations alone.
+
+##### Distribution of Department Sales
+
+The descriptive statistics indicate considerable variation in
+weekly department sales. Examine the distribution of sales
+to better understand this variation and identify potentially
+unusual observations.
+
+```{r e1_sales-distribution}
+# Create analytical plots
+library(ggplot2)
+
+# Examine the distribution of weekly department sales
+ds82 %>%
+    ggplot(aes(x = sales)) +
+    geom_histogram(bins = 30) +
+    scale_x_continuous(labels = scales::label_dollar()) +
+    labs(x = "Weekly Department Sales",
+         y = "Frequency")
+```
+
+**Key Observations**
+
+- Weekly department sales exhibit a positively skewed distribution.
+- Most weekly sales fall between approximately \$10,000 and \$35,000.
+- A small number of observations exhibit substantially higher sales.
+- These unusually high sales values warrant further examination but do not necessarily represent data errors.
+
+**Analytical Caution**
+
+A skewed distribution of the DV does not necessarily violate the assumptions of linear regression. We will evaluate model appropriateness after estimating our regression model.
+
+##### Examination of Unusually High Sales
+
+The distribution of weekly department sales reveals several unusually high sales values. Before deciding how to handle these observations, we should investigate whether they share any common characteristics.
+
+Examine the ten observations with the highest weekly department sales.
+
+```{r e1_highest-sales}
+# Inspect the ten highest weekly sales observations
+ds82 %>%
+    select(store, weekdate, quarter, sales, size10k,
+           clout, coup, tpr, samp, flyer, endcap) %>%
+    arrange(desc(sales)) %>%
+    head(10)
+```
+
+**Key Observations**
+
+- All ten of the highest weekly sales observations occurred during the same week (December 17, 2011).
+- These observations represent ten different store locations.
+- The timing suggests that the unusually high sales values may be associated with holiday shopping activity rather than data errors.
+
+**Analytical Decision**
+
+We will retain these observations because they appear to represent meaningful variation in department sales rather than erroneous data.
+
+Our findings also suggest that seasonality may be an important factor in explaining weekly department sales. For our initial regression model, we will focus on store size and promotional activities. We will examine the role of seasonality in a subsequent worked example.
+
+#### Model Specification
+
+Our objective is to understand how store characteristics and
+promotional activities relate to weekly department sales.
+
+Based on our marketing objectives and preliminary data
+exploration, we will specify an initial multiple regression
+model using the following variables.
+
+**Dependent Variable**
+
+- Weekly department sales (`sales`)
+
+**Independent Variables**
+
+- Store size in units of 10,000 square feet (`size10k`)
+- Clearance promotion index (`clout`)
+- Coupon promotion index (`coup`)
+- Temporary price reduction index (`tpr`)
+- Flyer promotion index (`flyer`)
+
+##### Rationale for Model Specification
+
+Store size is included because larger stores may have greater
+sales potential. The promotional variables are included because
+management can potentially influence these activities to improve
+department sales.
+
+Our correlation analysis revealed strong relationships between
+certain promotional variables. To reduce potential
+multicollinearity concerns and maintain a parsimonious initial
+model:
+
+- We will retain clearance rather than sampling (r = -.77).
+- We will retain flyers rather than endcap displays (r = .95).
+
+Although flyers exhibit a weak bivariate relationship with
+sales, we will retain this variable because of its conceptual
+relevance to our marketing problem. Its relationship with sales
+may differ after accounting for the other IVs.
+
+##### Recognized Limitation
+
+Our preliminary data exploration suggests that seasonality may
+be an important factor in explaining weekly department sales.
+
+For this initial worked example, we will focus on continuous
+IVs. We recognize that excluding seasonality may limit model
+fit and potentially bias our estimated regression coefficients.
+We will examine seasonality in a subsequent worked example.
+
+Our initial model specification is subject to reconsideration
+following model estimation and evaluation.
+
+### Step 2 — Estimate the Model
+
+Having specified our initial regression model, we will use
+ordinary least squares (OLS) to estimate the regression
+coefficients.
+
+The `lm()` function estimates a linear regression model.
+We specify the DV to the left of the tilde (~) and the
+IVs to the right, separated by plus signs.
+
+```{r e1_estimate-model1}
+# Estimate the initial multiple regression model
+model1 <- lm(sales ~ size10k + clout + coup + tpr + flyer,
+             data = ds82)
+```
+
+The estimated model is stored in an object named `model1`.
+This allows us to evaluate the model, examine individual
+relationships, and generate predictions without having to
+re-estimate the model for each analysis.
+
+#### Regression Results: Base R
+
+First, examine the statistical results for our estimated
+regression model using the built-in `summary()` function. This is the
+standard base R output for a linear regression model.
+
+```{r e1_regression-results1}
+# Examine the standard base R regression output
+summary(model1)
+```
+
+#### Regression Results: jtools
+
+Now examine the same estimated model using the `summ()` function
+from the `jtools` package. Compare the organization of the two outputs:
+both describe the same fitted model, but `summ()` organizes the results
+into sections that we will use throughout the remaining examples.
+
+```{r e1_regression-results2}
+# Summarize regression models
+library(jtools)
+
+# Examine the same model using the jtools summary
+summ(model1, digits = 3)
+```
+
+The regression output contains three sections:
+
+- **Model Information:** Basic information about the estimated model.
+- **Model Fit:** Statistics used to evaluate overall model significance and fit.
+- **Model Coefficients:** Estimated regression coefficients and their associated statistical information.
+
+We will use these results to evaluate our regression model
+and subsequently interpret the relationships between the
+individual IVs and weekly department sales.
+
+### Step 3 — Evaluate the Model
+
+Having estimated our regression model, we will now evaluate its
+overall significance, overall fit, and appropriateness.
+
+#### Overall Model Significance
+
+Using the regression results from Step 2, examine the F-statistic
+and its associated p-value.
+
+**Key Observations**
+
+- The overall regression model is statistically significant
+  (F = 79.43, p < .001).
+- There is statistical evidence that at least one of the IVs
+  is related to weekly department sales.
+
+#### Overall Model Fit
+
+Examine R-squared and adjusted R-squared to evaluate how well
+our regression model explains variation in weekly department sales.
+
+**Key Observations**
+
+- R-squared is .268, indicating that our regression model explains
+  26.8% of the variation in weekly department sales.
+- Adjusted R-squared is .264, which is only slightly lower
+  than R-squared.
+- A substantial proportion (73.2%) of variation in weekly
+  department sales remains unexplained.
+
+#### Overall Assessment
+
+Although our regression model is statistically significant and
+provides some explanatory value, considerable variation in
+weekly department sales remains unexplained.
+
+Recall that our preliminary data exploration suggested that
+seasonality may be an important explanatory variable. Including
+seasonality may improve model fit.
+
+Before interpreting individual relationships or developing
+managerial recommendations, we must evaluate model appropriateness.
+Potential violations of regression assumptions may affect the
+reliability of our statistical results.
+
+#### Model Appropriateness
+
+Before interpreting the individual relationships, we need to
+evaluate the appropriateness of our regression model.
+
+We will examine four potential concerns:
+
+- Linearity
+- Homoscedasticity
+- Independence
+- Multicollinearity
+
+##### Linearity and Homoscedasticity
+
+Residual plots can help us identify potential problems with
+linearity and homoscedasticity.
+
+We will use the `augment()` function from the `broom` package
+to create a data frame containing our original observations,
+fitted values, and residuals.
+
+```{r e1_model1-residuals}
+# Organize model results and residuals
+library(broom)
+
+# Add fitted values and residuals to the analytical dataset
+model1_data <- augment(model1, data = ds82)
+```
+
+The resulting data frame contains several additional variables,
+including:
+
+- `.fitted`: Predicted values of the DV.
+- `.resid`: Differences between the observed and predicted values.
+
+Examine a scatterplot of residuals versus fitted values.
+
+```{r e1_model1-residuals-fitted}
+# Inspect residuals against fitted sales for systematic patterns
+model1_data %>%
+    ggplot(aes(x = .fitted, y = .resid)) +
+    geom_point(alpha = 0.5) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    geom_smooth(method = "loess",
+                formula = y ~ x,
+                se = FALSE) +
+    scale_x_continuous(labels = scales::label_dollar()) +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = "Predicted Sales",
+         y = "Residuals")
+```
+
+When examining the residual plot, consider:
+
+- **Linearity:** Do the residuals exhibit a systematic
+  curved pattern?
+- **Homoscedasticity:** Does the variability of the residuals
+  change across the range of predicted values?
+
+The smoothing line helps us identify systematic
+patterns in the residuals, while the dashed horizontal
+line provides a reference at zero.
+
+**Key Observations**
+
+- The residual smoothing line exhibits some curvature,
+  suggesting potential concerns regarding linearity.
+- Residual variability generally increases as predicted
+  sales increase, suggesting heteroscedasticity.
+- Several extremely large positive residuals indicate
+  substantial underprediction of weekly department sales.
+
+###### Further Investigation
+
+Recall our preliminary data exploration, which identified
+unusually high sales during the holiday shopping season.
+Our model may not adequately account for these observations.
+
+Examine the ten observations with the largest positive
+residuals to determine whether they share common
+characteristics.
+
+```{r e1_model1-largest-residuals}
+# Identify observations with the largest positive residuals
+model1_data %>%
+    select(store, weekdate, quarter, sales, .fitted, .resid) %>%
+    arrange(desc(.resid)) %>%
+    head(10)
+```
+
+**Key Observations**
+
+- All ten of the largest positive residuals occurred
+  during the weeks leading up to Christmas.
+- Nine of these observations occurred during the same
+  week (December 17, 2011).
+- These findings suggest that our model does not adequately
+  account for seasonal variation in department sales.
+
+**Overall Assessment**
+
+Our residual analysis suggests potential concerns regarding
+linearity and more substantial concerns regarding
+homoscedasticity.
+
+The omission of seasonality may be contributing to the
+patterns observed in our residual plot.
+
+**Analytical Decision**
+
+We will retain our initial model for instructional purposes
+but exercise caution when interpreting its statistical
+results, particularly p-values and confidence intervals.
+
+We will investigate whether incorporating seasonality
+improves model appropriateness in a subsequent worked example.
+
+##### Independence
+
+Our dataset contains repeated observations from the same
+stores over multiple weeks. Sales observations may therefore
+be related to one another across time or within stores.
+
+Examine the residuals over time to identify potential
+systematic temporal patterns.
+
+```{r e1_model1-independence}
+# Inspect residual patterns over time and the weekly mean residual
+model1_data %>%
+    ggplot(aes(x = weekdate, y = .resid)) +
+    geom_point(alpha = 0.35) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    stat_summary(fun = mean,
+                 geom = "line",
+                 aes(group = 1), color = "blue") +
+    scale_x_date(date_breaks = "2 months",
+                 date_labels = "%b %Y") +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = "Week",
+         y = "Residuals")
+```
+
+The line connects the mean residuals for each week.
+
+Ideally, we would not observe systematic patterns in the
+residuals over time.
+
+When examining the plot, consider:
+
+- Are there consecutive weeks in which the model consistently
+  overpredicts or underpredicts sales?
+- Are there systematic patterns associated with particular
+  time periods?
+
+**Key Observations**
+
+- The residuals exhibit systematic patterns over time rather
+  than fluctuating randomly around zero.
+- During several consecutive weeks, the model tends to
+  consistently overpredict or underpredict sales.
+- During certain weeks, particularly those leading up to
+  Christmas, the model substantially underpredicts sales
+  across multiple stores.
+
+These patterns suggest that prediction errors may be related
+across consecutive weeks and across stores within the same
+week, raising concerns regarding independence.
+
+Additionally, our dataset contains repeated observations
+from the same stores, providing another potential source
+of nonindependence.
+
+The omission of seasonality may be contributing to the
+observed patterns. However, the residual plot alone does
+not establish whether the underlying errors are correlated.
+
+##### Multicollinearity
+
+Recall that our preliminary correlation analysis revealed
+strong relationships among certain promotional variables.
+
+We accounted for these relationships when specifying our
+initial regression model by excluding sampling and endcap
+displays.
+
+We will now examine variance inflation factors (VIFs) to
+determine whether multicollinearity remains a concern among
+the IVs included in our model.
+
+```{r e1_model1-multicollinearity}
+# Examine variance inflation factors for Model 1
+summ(model1,
+     vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 2)
+```
+
+Larger VIFs indicate greater potential concerns regarding
+multicollinearity.
+
+As general guidelines:
+
+- VIF = 1: No variance inflation due to multicollinearity.
+- VIF above 5: Potential concern.
+- VIF above 10: Substantial concern.
+
+These values are guidelines rather than strict thresholds.
+
+**Key Observations**
+
+- VIFs range from 1.02 to 1.31.
+- All VIFs are well below the suggested threshold of 5.
+- Multicollinearity does not appear to be a concern in
+  our initial regression model.
+
+Our earlier model specification decisions to exclude
+sampling and endcap displays helped limit potential
+multicollinearity concerns.
+
+###### Further Investigation of Multicollinearity
+
+When specifying our initial regression model, we excluded
+sampling and endcap displays because of their strong
+correlations with other promotional variables.
+
+To examine the potential consequences of including these
+variables, estimate an alternative regression model that
+includes all seven potential IVs. We can compare that with
+our earlier results.
+
+```{r e1_model1-alternative}
+# Estimate the alternative model including sampling and endcaps
+model1_full <- lm(sales ~ size10k + clout + coup + tpr +
+                      flyer + samp + endcap,
+                  data = ds82)
+
+summ(model1_full,
+     vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+**Key Observations**
+
+- Including both clearance and sampling increases their VIFs,
+  although neither exceeds 5.
+- Including both flyers and endcap displays results in VIFs
+  exceeding 12, suggesting substantial multicollinearity.
+- The standard error of the flyer coefficient increases from
+  46.37 to 149.75, indicating reduced precision.
+- The estimated flyer coefficient increases substantially,
+  while the estimated endcap coefficient is large and negative.
+
+The strong relationship between flyers and endcap displays
+makes it difficult to isolate their individual relationships
+with weekly department sales.
+
+Changes in the estimated coefficients and their statistical
+significance may reflect both multicollinearity and changes
+in model specification.
+
+**Analytical Decision**
+
+We will retain our initial regression model for the remainder
+of this worked example. This model avoids the substantial
+multicollinearity concerns associated with including both
+flyers and endcap displays.
+
+
+##### Overall Assessment of the Model
+
+- **Overall Model Significance:** Statistically significant
+  (F = 79.43, p < .001).
+- **Overall Model Fit:** Some explanatory value, with
+  26.8% of the variation in weekly department sales explained.
+- **Linearity:** Some potential concerns.
+- **Homoscedasticity:** Evidence of nonconstant residual variance.
+- **Independence:** Potential concerns due to temporal patterns
+  and repeated observations from the same stores.
+- **Multicollinearity:** No apparent concerns in our initial model.
+
+**Analytical Decision**
+
+Although our regression model is statistically significant 
+and provides good explanatory value, our evaluation reveals 
+several concernsregarding model appropriateness.
+
+We will proceed with our initial model for instructional
+purposes but exercise caution when interpreting the results
+and developing managerial recommendations. In particular,
+our statistical significance tests and confidence intervals
+may be less reliable due to the identified concerns.
+
+In a subsequent worked example, we will investigate whether
+incorporating seasonality improves model fit and appropriateness.
+
+### Step 4 — Interpret the Results
+
+Having evaluated our regression model, we will now interpret
+the individual relationships, compare their relative strength,
+visualize the estimated relationships, and generate predictions.
+
+We will continue using our initial regression model (`model1`).
+
+#### Interpreting Individual Relationships
+
+Using the regression results from Step 2, examine the
+direction, magnitude, and statistical significance of each
+regression coefficient.
+
+When interpreting each coefficient, consider the units of
+measurement of the IV and DV. Each interpretation holds the
+other IVs in the model constant.
+
+**Coefficient Interpretations**
+
+- **Store Size:** An additional 10,000 square feet of store
+  space is associated with \$1,222.30 higher predicted
+  weekly department sales.
+
+- **Clearance:** A one-point increase in the clearance
+  promotion index is associated with \$212.11 higher
+  predicted weekly department sales.
+
+- **Coupons:** A one-point increase in the coupon promotion
+  index is associated with \$100.98 higher predicted weekly
+  department sales.
+
+- **Temporary Price Reductions:** A one-point increase in
+  the TPR index is associated with \$219.08 higher
+  predicted weekly department sales.
+
+- **Flyers:** A one-point increase in the flyer promotion
+  index is associated with \$37.52 higher predicted weekly
+  department sales. However, this coefficient is not
+  statistically significant.
+
+**Key Observations**
+
+- All five estimated coefficients are positive.
+- Store size, clearance, coupons, and temporary price
+  reductions exhibit statistically significant positive
+  relationships with weekly department sales.
+- There is insufficient statistical evidence of a relationship
+  between flyers and weekly department sales.
+
+Recall that our model evaluation revealed potential concerns
+regarding linearity, homoscedasticity, and independence.
+These concerns warrant caution when interpreting the
+estimated relationships and their statistical significance.
+
+Additionally, we cannot directly compare the magnitudes
+of the unstandardized coefficients to determine which IVs
+exhibit the strongest relationships with sales.
+
+#### Relative Strength of Relationships
+
+Our unstandardized regression coefficients describe the
+relationships between the individual IVs and weekly department
+sales in their original units of measurement.
+
+Because our IVs are measured using different units, we will
+examine standardized regression coefficients to compare the
+relative strength of their relationships with sales.
+
+Using the `summ()` function, standardize both the IVs and
+the DV.
+
+```{r e1_model1-standardized}
+# Compare standardized regression coefficients
+summ(model1,
+     scale = TRUE,
+     transform.response = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+The standardized regression coefficients express the predicted
+change in the DV, in standard deviations, associated with a
+one-standard-deviation increase in an IV, holding the other
+IVs constant.
+
+Larger absolute standardized coefficients indicate stronger
+standardized relationships with weekly department sales.
+
+**Key Observations**
+
+- Store size exhibits the strongest standardized relationship
+  with weekly department sales (0.372).
+- Among the promotional activities, temporary price reductions
+  exhibit the strongest relationship (0.229), followed by
+  clearance (0.165) and coupons (0.109).
+- Flyers exhibit the weakest standardized relationship
+  (0.023), which is not statistically significant.
+- Although clearance and temporary price reductions have
+  similar unstandardized coefficients, their standardized
+  coefficients indicate a stronger relationship for temporary
+  price reductions.
+
+#### Visualizing Relationships
+
+Margin plots allow us to visualize the relationships between
+individual IVs and weekly department sales as estimated by
+our regression model.
+
+For each plot, we will vary the values of one IV while
+holding the other IVs at their mean values.
+
+The solid line represents predicted weekly department sales,
+while the shaded area represents the 95% confidence interval
+for expected sales.
+
+We will examine margin plots for three selected IVs:
+
+- Store size
+- Temporary price reductions
+- Flyers
+
+```{r e1_model1-margin-store-size}
+# Calculate model-adjusted predictions
+library(ggeffects)
+
+# Estimate expected sales across observed store sizes
+mp_size <- ggpredict(model1, terms = "size10k [all]")
+
+plot(mp_size)
+```
+
+```{r e1_model1-margin-tpr}
+# Estimate expected sales across observed TPR index values
+mp_tpr <- ggpredict(model1, terms = "tpr [all]")
+
+plot(mp_tpr)
+```
+
+```{r e1_model1-margin-flyer}
+# Estimate expected sales across observed flyer index values
+mp_flyer <- ggpredict(model1, terms = "flyer [all]")
+
+plot(mp_flyer)
+```
+
+**Key Observations**
+
+- Predicted weekly department sales increase substantially
+  across the observed ranges of store size and temporary
+  price reductions.
+- The margin plot for flyers exhibits a relatively flat
+  relationship, consistent with our earlier finding of a
+  weak, statistically nonsignificant relationship.
+- Confidence bands generally widen toward the extremes
+  of the observed values of the IVs, indicating greater
+  uncertainty in our estimates of expected sales.
+
+Although margin plots help us visualize individual
+relationships, differences in the units and ranges of the
+IVs make it inappropriate to compare relationship strength
+based solely on the visual steepness of the lines.
+
+Our earlier concerns regarding model appropriateness
+should also be considered when interpreting the confidence
+intervals.
+
+#### Model Prediction
+
+We can use our estimated regression model to predict weekly
+department sales given specific values of the IVs.
+
+This allows us to conduct what-if analyses to examine
+predicted outcomes under alternative marketing scenarios.
+
+We will examine four scenarios for a hypothetical store
+with 170,000 square feet of space.
+
+- **Baseline:** Typical levels of promotional activity.
+- **Scenario A:** Increase temporary price reductions.
+- **Scenario B:** Increase clearance and coupon activity.
+- **Scenario C:** Increase clearance, coupon, and temporary
+  price reduction activity.
+
+Create a data frame containing the values of the IVs for
+each scenario.
+
+```{r e1_model1-scenarios}
+# Define the baseline and alternative promotional scenarios
+scenarios <- data.frame(
+    scenario = c("Baseline", "Scenario A",
+                 "Scenario B", "Scenario C"),
+    size10k = c(17, 17, 17, 17),
+    clout   = c(100, 100, 110, 110),
+    coup    = c(100, 100, 110, 110),
+    tpr     = c(100, 110, 100, 110),
+    flyer   = c(100, 100, 100, 100)
+)
+
+scenarios
+```
+
+Generate predicted weekly department sales and associated
+95% confidence intervals for each scenario.
+
+```{r e1_model1-predictions}
+# Predict expected sales and confidence intervals for each scenario
+predictions <- predict(model1,
+                       newdata = scenarios,
+                       interval = "confidence",
+                       level = 0.95)
+
+prediction_results <- scenarios %>%
+    bind_cols(as.data.frame(predictions)) %>%
+    rename(predicted = fit,
+           lower = lwr,
+           upper = upr) %>%
+    mutate(change = predicted - first(predicted),
+           pct_change = change / first(predicted) * 100)
+
+prediction_results %>%
+    select(scenario, predicted, lower, upper,
+           change, pct_change) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+The predicted values represent the estimated mean weekly
+department sales under each scenario. The confidence
+intervals reflect uncertainty surrounding these estimates.
+
+Visualize the predicted sales and associated confidence
+intervals for each scenario.
+
+```{r e1_model1-prediction-plot}
+# Visualize expected sales and confidence intervals by scenario
+prediction_results %>%
+    mutate(scenario = factor(scenario,
+                             levels = scenarios$scenario)) %>%
+    ggplot(aes(x = scenario, y = predicted)) +
+    geom_errorbar(aes(ymin = lower, ymax = upper),
+                  width = 0.15) +
+    geom_point() +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = NULL,
+         y = "Predicted Weekly Sales")
+```
+
+Our predicted sales are estimated outcomes rather than
+guaranteed outcomes.
+
+We should also consider the limitations identified during
+our model evaluation when interpreting these predictions
+and their confidence intervals.
+
+**Key Observations**
+
+- Increasing the TPR index by 10 points (Scenario A) is
+  associated with a predicted sales increase of approximately
+  \$2,191 (9.9%).
+- Increasing both the clearance and coupon indices by 10
+  points (Scenario B) is associated with a predicted sales
+  increase of approximately \$3,131 (14.1%).
+- Increasing all three promotional indices by 10 points
+  (Scenario C) produces the largest predicted sales increase
+  of approximately \$5,322 (24.0%).
+- The confidence intervals are wider for the alternative
+  scenarios than for the baseline, indicating greater
+  uncertainty in the estimated mean sales.
+
+### Step 5 — Develop Managerial Recommendations
+
+Having evaluated our regression model and interpreted
+the results, we will now translate our analytical findings
+into meaningful marketing insights and evidence-based
+managerial recommendations.
+
+#### Summary of Marketing Insights
+
+**Store Characteristics**
+
+- Larger stores tend to generate higher weekly department
+  sales.
+- Store size exhibits the strongest standardized
+  relationship with sales.
+
+**Promotional Activities**
+
+- Temporary price reductions exhibit the strongest
+  standardized relationship with sales among the promotional
+  activities included in our model.
+- Clearance and coupons also exhibit statistically
+  significant positive relationships with sales.
+- There is insufficient statistical evidence of a
+  relationship between flyers and sales.
+
+**Promotional Scenarios**
+
+Our what-if analyses suggest that alternative promotional
+strategies are associated with higher predicted sales.
+
+- Increasing TPR activity predicts a sales increase
+  of 9.9%.
+- Increasing clearance and coupon activity predicts
+  a sales increase of 14.1%.
+- Increasing all three promotional activities predicts
+  a sales increase of 24.0%.
+
+**Seasonality**
+
+Our model substantially underpredicts sales during the
+holiday shopping season, suggesting that seasonality
+may be an important omitted explanatory variable.
+
+These findings provide a foundation for developing
+managerial recommendations. However, we must also
+consider the limitations identified during our model
+evaluation.
+
+#### Managerial Recommendations
+
+Based on our analytical findings, we offer the following
+managerial recommendations.
+
+**1. Prioritize Promotional Opportunities**
+
+Although store size exhibits the strongest relationship with
+sales, management has greater short-term control over
+promotional activities.
+
+Temporary price reductions warrant particular consideration
+given their relatively strong relationship with weekly
+department sales. Clearance and coupons also represent
+promising promotional opportunities.
+
+Management should further evaluate the effectiveness of
+flyer promotions given the lack of a statistically
+significant relationship with sales. However, our findings
+do not necessarily justify discontinuing flyer promotions.
+
+**2. Evaluate Promotional Profitability**
+
+Our what-if analysis suggests that increasing clearance,
+coupon, and TPR activity simultaneously is associated with
+a predicted sales increase of approximately \$5,322 (24.0%)
+relative to the baseline scenario.
+
+However, higher sales do not necessarily translate into
+higher profits. Management should evaluate the costs and
+potential profitability of each promotional scenario before
+determining which strategy to pursue.
+
+**3. Test Alternative Promotional Strategies**
+
+Management should consider conducting pilot tests of
+promising promotional strategies before implementing them
+across all store locations.
+
+Our analysis identifies relationships but does not
+necessarily establish causality. Additionally, the concerns
+identified during model evaluation warrant caution when
+interpreting our results.
+
+Pilot tests could provide stronger evidence regarding the
+actual sales and profitability consequences of changes in
+promotional activities.
+
+**4. Improve Sales Planning**
+
+Our analysis suggests that seasonality is an important
+factor in explaining weekly department sales. In particular,
+our model substantially underpredicts sales during the
+holiday shopping season.
+
+Management should incorporate seasonal information into
+future sales models and evaluate whether doing so improves
+their explanatory and predictive performance.
+
+A more useful sales model could help inform promotional
+planning, inventory management, and staffing decisions.
+
+#### Concluding Assessment
+
+Our initial regression model provides useful insights into
+the relationships between store characteristics, promotional
+activities, and weekly department sales.
+
+However, considerable variation in sales remains unexplained,
+and our evaluation identified several concerns regarding
+model appropriateness.
+
+Our findings should therefore be viewed as preliminary
+evidence to inform managerial decisions and guide further
+analysis rather than as definitive evidence of promotional
+effectiveness.
+
+In our next worked example, we will extend our regression
+model to account for seasonality by incorporating
+categorical IVs.
+
+## Worked Example 2: Regression with Categorical IVs
+
+### Incorporating Seasonality
+
+In our previous analysis of Department 82 sales at
+JD Meyer's, we developed a multiple regression model
+that included store size and four promotional activities
+as IVs.
+
+Although our original regression model (Model 1)
+provided useful marketing insights, our model evaluation
+revealed several concerns regarding model appropriateness.
+
+In particular, the model substantially underpredicted
+sales during the holiday shopping season, suggesting
+that seasonality may be an important omitted
+explanatory variable.
+
+In this worked example, we will extend our original
+regression model by incorporating categorical IVs
+to account for seasonality.
+
+Our objectives are to:
+
+- Examine seasonal patterns in weekly department sales.
+- Incorporate seasonality using categorical IVs.
+- Evaluate whether accounting for seasonality improves
+  our regression model.
+- Examine whether our understanding of the relationships
+  between promotional activities and sales changes.
+
+We will examine two alternative approaches to
+incorporating seasonality:
+
+- **Model 2:** Fourth quarter versus the first three
+  quarters (single dummy variable).
+- **Model 3:** Four calendar quarters (multiple dummy
+  variables).
+  
+### Step 1 — Prepare the Data and Specify the Model
+
+#### Exploring Seasonal Sales Patterns
+
+Before incorporating seasonality into our regression model,
+we will examine how weekly department sales differ across
+the four calendar quarters.
+
+Generate descriptive statistics for weekly department
+sales by quarter.
+
+```{r e2_exploring}
+# Compare descriptive sales statistics across quarters
+ds82 %>%
+    group_by(quarter) %>%
+    summarize(
+        n = n(),
+        mean = mean(sales),
+        sd = sd(sales),
+        median = median(sales)
+    )
+```
+
+Visualize the distribution of weekly department sales
+across calendar quarters.
+
+```{r e2_visualizing_exploration}
+# Compare sales distributions across quarters
+ds82 %>%
+    ggplot(aes(x = quarter, y = sales)) +
+    geom_boxplot(alpha = 0.6) +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = "Calendar Quarter",
+         y = "Weekly Department Sales")
+```
+
+**Key Observations**
+
+- Average weekly department sales are relatively similar
+  across the first three quarters, ranging from approximately
+  \$18,500 to \$20,000.
+- Average weekly sales are substantially higher during
+  Q4 (approximately \$31,900).
+- Weekly sales exhibit considerably greater variability
+  during Q4, with several exceptionally high sales weeks.
+
+These findings suggest that distinguishing Q4 from the
+other three quarters using a single dummy variable may
+capture much of the seasonal pattern in weekly department
+sales.
+
+However, using multiple dummy variables will allow us to
+account for potential differences among all four quarters.
+
+#### Model Specification
+
+We will examine two alternative approaches to incorporating
+seasonality into our regression model.
+
+**Model 2: Fourth Quarter**
+
+We will use a single dummy variable (`q4`) to distinguish
+the fourth quarter from the other three quarters.
+
+- 0 = Q1, Q2, or Q3 (reference category)
+- 1 = Q4
+**Model 3: Calendar Quarter**
+
+We will use the categorical variable `quarter` to distinguish
+among all four calendar quarters.
+
+With Q4 serving as our reference category, three dummy
+variables will represent Q1, Q2, and Q3.
+
+Selecting Q4 as our reference category allows us to compare
+expected weekly department sales during each of the first
+three quarters with expected sales during the fourth quarter.
+
+Both models will retain all five IVs from our original
+regression model.
+
+### Step 2 — Estimate the Model
+
+#### Model 2: Incorporating a Single Dummy Variable
+
+We will extend our original regression model by including
+`q4` as an additional IV.
+
+Before estimating the model, verify that the dummy variable
+is coded appropriately.
+
+```{r e2_model2-verify-coding}
+# Verify the coding of the fourth-quarter indicator
+table(ds82$quarter, ds82$q4)
+```
+
+Confirm that `q4` is coded as Yes for observations in
+the fourth quarter and No for observations in the other
+three quarters.
+
+When estimating the regression model, R automatically
+represents this categorical variable using a dummy
+variable, with No serving as the reference category.
+
+Estimate Model 2 by adding `q4` to our original regression
+model.
+
+```{r e2_model2-estimation}
+# Estimate Model 2 with a fourth-quarter indicator
+model2 <- lm(sales ~ size10k + clout + coup + tpr +
+                 flyer + q4, data = ds82)
+
+summ(model2, digits = 3)
+```
+
+Notice that estimating a regression model with a dummy
+variable follows the same procedure as estimating a
+regression model with only metric IVs.
+
+The inclusion of `q4` allows the intercept to differ
+between the fourth quarter and the other three quarters
+while maintaining the same slopes for the metric IVs.
+
+#### Model 3: Incorporating Multiple Dummy Variables
+
+Rather than distinguishing Q4 from the other three
+quarters, we will now allow expected weekly department
+sales to differ among all four calendar quarters.
+
+We will use `quarter` as a categorical IV, with Q4
+serving as our reference category.
+
+First, examine the levels of the categorical variable
+and their frequencies.
+
+```{r e2_model3-verify-coding}
+# Inspect calendar-quarter levels and frequencies
+levels(ds82$quarter)
+table(ds82$quarter)
+```
+
+Change the reference category to Q4 using `relevel()`.
+
+```{r e2_model3-reference-category}
+# Set Q4 as the reference category and verify the change
+ds82 <- ds82 %>%
+    mutate(quarter = relevel(quarter, ref = "4"))
+
+levels(ds82$quarter)
+```
+
+Notice that Q4 is now the first level of the factor
+and will serve as the reference category under R's
+default dummy variable coding.
+
+Estimate Model 3 by incorporating `quarter` in
+place of `q4` from Model 2.
+
+```{r e2_model3-estimation}
+# Estimate Model 3 with separate quarter effects
+model3 <- lm(sales ~ size10k + clout + coup + tpr +
+                 flyer + quarter, data = ds82)
+
+summ(model3, digits = 3)
+```
+
+Although we included only one additional categorical
+variable in our model specification, R automatically
+created three dummy variables representing Q1, Q2,
+and Q3.
+
+Each dummy variable acts as an intercept shifter,
+allowing expected weekly department sales to differ
+relative to the fourth quarter while maintaining the
+same slopes for the metric IVs.
+
+### Step 3 — Evaluate the Model
+
+#### Comparing Overall Model Fit
+
+We will evaluate our two revised regression models by
+comparing their results with those of our original
+regression model.
+
+First, compare overall model significance and goodness
+of fit across all three models.
+
+```{r e2_models-compare-fit}
+# Compare overall fit across the first three models
+bind_rows(
+    glance(model1),
+    glance(model2),
+    glance(model3)
+) %>%
+    mutate(Model = c("Model 1", "Model 2", "Model 3")) %>%
+    select(Model, df, statistic, p.value,
+           r.squared, adj.r.squared) %>%
+    rename(
+        IV_Coefficients = df,
+        F = statistic,
+        p = p.value,
+        R2 = r.squared,
+        Adj_R2 = adj.r.squared
+    ) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 3)))
+```
+
+**Key Observations**
+
+- All three regression models are statistically
+  significant (p < .001).
+- Incorporating a single dummy variable for Q4 increases
+  R-squared from .268 to .357 and adjusted R-squared
+  from .264 to .354.
+- Allowing for differences among all four quarters
+  provides only a marginal improvement in overall
+  model fit (R-squared = .361; adjusted R-squared = .356).
+
+These results suggest that distinguishing Q4 from the
+other three quarters captures most of the additional
+variation explained by incorporating seasonality.
+
+**Model Parsimony**
+
+A simpler model is generally preferable when a more
+complex model provides little additional analytical value.
+
+Although Model 3 provides the best overall model fit,
+its improvement over Model 2 is relatively small.
+
+Before selecting a preferred model, we should also
+consider model appropriateness and the usefulness of
+each model for addressing our marketing objectives.
+
+#### Evaluating Model Appropriateness
+
+Although incorporating seasonality improves overall
+model fit, we also need to determine whether it addresses
+some of the concerns identified during our evaluation
+of Model 1.
+
+##### Linearity and Homoscedasticity
+
+Compare the residuals versus predicted values plots
+across all three models.
+
+```{r e2_models-residuals-fitted}
+# Compare residual patterns across the three models
+residual_comparison <- bind_rows(
+    augment(model1, data = ds82) %>%
+        mutate(Model = "Model 1"),
+    augment(model2, data = ds82) %>%
+        mutate(Model = "Model 2"),
+    augment(model3, data = ds82) %>%
+        mutate(Model = "Model 3")
+)
+
+residual_comparison %>%
+    ggplot(aes(x = .fitted, y = .resid)) +
+    geom_point(alpha = 0.5) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    geom_smooth(method = "loess",
+                formula = y ~ x,
+                se = FALSE) +
+    facet_wrap(~ Model, nrow = 1) +
+    scale_x_continuous(
+    breaks = seq(0, 40000, 10000),
+    labels = scales::label_dollar(
+        scale = 0.001,
+        suffix = "K"
+    )
+) +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = "Predicted Sales",
+         y = "Residuals")
+```
+
+**Key Observations**
+
+**Linearity**
+
+- Systematic patterns remain in the residuals across
+  all three models.
+- Models 2 and 3 exhibit more pronounced upward
+  curvature at higher predicted sales values.
+- Incorporating seasonality does not appear to resolve
+  our concerns regarding linearity.
+
+**Homoscedasticity**
+
+- Residual variability increases with predicted sales
+  across all three models.
+- Several extremely large positive residuals remain,
+  despite accounting for seasonality.
+- Incorporating seasonality does not appear to resolve
+  our concerns regarding homoscedasticity.
+
+**Overall Assessment**
+
+Models 2 and 3 exhibit nearly identical residual patterns.
+
+Although incorporating seasonality improves overall
+model fit, it does not appear to adequately address
+our earlier concerns regarding linearity and
+homoscedasticity.
+
+These concerns may affect the reliability of our
+significance tests and confidence intervals.
+
+##### Independence
+
+Recall that our evaluation of Model 1 revealed systematic
+patterns in the residuals over time, particularly during
+the holiday shopping season.
+
+Examine whether incorporating seasonality reduces these
+patterns.
+
+```{r e2_models-residuals-time}
+# Compare residual patterns over time across models
+residual_comparison %>%
+    ggplot(aes(x = weekdate, y = .resid)) +
+    geom_point(alpha = 0.35) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    stat_summary(fun = mean,
+                 geom = "line",
+                 aes(group = 1), color = "blue") +
+    facet_wrap(~ Model, nrow = 1) +
+    scale_x_date(date_breaks = "3 months",
+                 date_labels = "%b %Y") +
+    scale_y_continuous(labels = scales::label_dollar()) +
+    labs(x = "Week",
+         y = "Residuals")
+```
+
+The line represents the average residual for
+each week across the store locations.
+
+**Key Observations**
+
+- Systematic patterns in residuals over time remain
+  across all three models.
+- Incorporating seasonality reduces, but does not
+  eliminate, substantial underprediction during the
+  holiday shopping season.
+- Models 2 and 3 exhibit very similar residual patterns.
+
+Although incorporating seasonality improves overall
+model fit, concerns regarding independence remain.
+
+Recall that our data also include repeated observations
+from the same store locations.
+
+##### Multicollinearity
+
+Adding new IVs to a regression model may introduce
+concerns regarding multicollinearity.
+
+Examine the VIFs for our three alternative models.
+
+```{r e2_models-compare-vif}
+# Compare variance inflation factors across models
+summ(model1, vifs = TRUE,
+     model.info = FALSE, model.fit = FALSE)
+summ(model2, vifs = TRUE,
+     model.info = FALSE, model.fit = FALSE)
+summ(model3, vifs = TRUE,
+     model.info = FALSE, model.fit = FALSE)
+```
+
+**Key Observations**
+
+- VIFs generally increase when seasonality is
+  incorporated into the regression model.
+- However, none of the values suggest substantial
+  concerns regarding multicollinearity.
+- Incorporating seasonality does not introduce
+  substantial multicollinearity concerns.
+
+#### Summary of Model Evaluation
+
+Our evaluation of the three alternative regression
+models suggests the following:
+
+- All three models are statistically significant.
+- Incorporating seasonality substantially improves
+  overall model fit.
+- Model 3 provides only a marginal improvement in
+  overall model fit relative to Model 2.
+- Concerns regarding linearity, homoscedasticity,
+  and independence remain across all three models.
+- None of the three models exhibits substantial
+  concerns regarding multicollinearity.
+
+**Preliminary Model Preference**
+
+Based on our model evaluation, Model 2 appears to
+provide a reasonable balance between explanatory
+power and model simplicity.
+
+Distinguishing Q4 from the other three quarters
+captures most of the additional explanatory power
+associated with incorporating seasonality.
+
+However, our remaining concerns regarding model
+appropriateness may affect the reliability of our
+significance tests and confidence intervals.
+
+We will continue to examine the results of all three
+models to better understand how accounting for
+seasonality changes our marketing insights.
+
+### Step 4 — Interpret the Results
+
+#### Comparing Metric IV Coefficients
+
+Incorporating seasonality may change our understanding
+of the relationships between the original five IVs
+and weekly department sales.
+
+Compare the estimated coefficients and p-values for
+the metric IVs across all three models.
+
+```{r e2_models-compare-metric-coefficients}
+# Reshape data for model comparisons
+library(tidyr)
+
+# Compare estimated metric coefficients across models
+bind_rows(
+    tidy(model1) %>% mutate(Model = "Model 1"),
+    tidy(model2) %>% mutate(Model = "Model 2"),
+    tidy(model3) %>% mutate(Model = "Model 3")
+) %>%
+    filter(term %in% c("size10k", "clout", "coup",
+                       "tpr", "flyer")) %>%
+    select(term, Model, estimate, p.value) %>%
+    mutate(estimate = round(estimate, 2),
+           p.value = round(p.value, 3)) %>%
+    pivot_wider(
+        names_from = Model,
+        values_from = c(estimate, p.value),
+        names_vary = "slowest"
+    )
+```
+
+**Key Observations**
+
+- **Store Size:** The estimated relationship remains
+  positive and statistically significant across all
+  three models.
+
+- **Clearance:** The estimated coefficients become
+  considerably smaller and are no longer statistically
+  significant after accounting for seasonality.
+
+- **Coupons:** The estimated positive relationship
+  with sales becomes stronger after accounting for
+  seasonality.
+
+- **TPRs:** The estimated coefficients decrease
+  substantially and are no longer statistically
+  significant.
+
+- **Flyers:** The estimated relationship changes from
+  positive and statistically nonsignificant to negative
+  and statistically significant.
+
+These findings illustrate the importance of model
+specification. Omitting a relevant explanatory
+variable may distort our understanding of the
+relationships between other IVs and the DV.
+
+For example, if TPR activity tends to be higher during
+the fourth quarter, our original model may have
+attributed some of the seasonal increase in sales
+to TPR activity.
+
+Accounting for seasonality allows us to better
+distinguish these relationships.
+
+However, our remaining concerns regarding model
+appropriateness warrant caution when interpreting
+these results.
+
+#### Interpreting Categorical IV Coefficients
+
+Recall that dummy variable coefficients represent
+differences in expected values of the DV relative to
+a reference category, holding other IVs constant.
+
+**Model 2: Single Dummy Variable**
+
+Reference Category: Q1-Q3
+
+- Expected weekly department sales are approximately
+  \$12,771 higher during Q4 than during the other
+  three quarters combined, holding other IVs constant.
+- This difference is statistically significant
+  (p < .001).
+
+**Model 3: Multiple Dummy Variables**
+
+Reference Category: Q4
+
+Holding other IVs constant:
+
+- Expected weekly department sales are approximately
+  \$12,097 lower during Q1 than during Q4.
+- Expected weekly department sales are approximately
+  \$12,463 lower during Q2 than during Q4.
+- Expected weekly department sales are approximately
+  \$14,421 lower during Q3 than during Q4.
+
+All three differences relative to Q4 are statistically
+significant (p < .001).
+
+**Key Observations**
+
+Both models indicate substantially higher expected
+weekly department sales during Q4.
+
+The differences in the signs of the seasonal
+coefficients reflect our choice of reference category.
+
+Model 3 allows us to examine more specific seasonal
+differences by comparing each quarter individually
+with Q4.
+
+However, these results do not directly establish
+whether Q1, Q2, and Q3 differ significantly from
+one another.
+
+Our earlier concerns regarding model appropriateness
+should also be considered when interpreting these
+results.
+
+#### Visualizing Seasonal Differences
+
+Margin plots can also be used to visualize the
+relationships between categorical IVs and the DV.
+
+Rather than displaying expected sales across a
+continuous range of IV values, we will display
+expected sales for each category while holding
+the metric IVs at their mean values.
+
+**Model 2: Fourth Quarter**
+
+```{r e2_model2-margin-q4}
+# Estimate and plot adjusted sales for Q4 versus Q1–Q3
+mp_q4 <- ggpredict(model2, terms = "q4")
+
+mp_q4 %>%
+    as.data.frame() %>%
+    ggplot(aes(x = x, y = predicted)) +
+    geom_errorbar(aes(ymin = conf.low,
+                      ymax = conf.high),
+                  width = 0.15) +
+    geom_point() +
+    scale_x_discrete(
+        labels = c("No" = "Q1-Q3", "Yes" = "Q4")
+    ) +
+    scale_y_continuous(labels = scales::label_dollar(),
+                       breaks = seq(15000, 35000, 5000),
+                       limits = c(15000, 35000)) +
+    labs(x = "Calendar Quarter",
+         y = "Expected Weekly Sales")
+```
+
+**Model 3: Calendar Quarter**
+
+```{r e2_model3-margin-quarter}
+# Estimate and plot adjusted sales for each calendar quarter
+mp_quarter <- ggpredict(model3, terms = "quarter")
+
+mp_quarter %>%
+    as.data.frame() %>%
+    mutate(x = factor(x, levels = c("1", "2", "3", "4"))) %>%
+    ggplot(aes(x = x, y = predicted)) +
+    geom_errorbar(aes(ymin = conf.low,
+                      ymax = conf.high),
+                  width = 0.15) +
+    geom_point() +
+    scale_x_discrete(
+        labels = c("Q1", "Q2", "Q3", "Q4")
+    ) +
+    scale_y_continuous(labels = scales::label_dollar(),
+                       breaks = seq(15000, 35000, 5000),
+                       limits = c(15000, 35000)) +
+    labs(x = "Calendar Quarter",
+         y = "Expected Weekly Sales")
+```
+
+The points represent expected weekly department
+sales for each category, while the error bars
+represent the associated 95% confidence intervals.
+
+Unlike our earlier descriptive statistics and
+boxplots, these margin plots account for differences
+in store size and promotional activities.
+
+**Key Observations**
+
+- Both models indicate substantially higher expected
+  weekly department sales during Q4, after accounting
+  for store size and promotional activities.
+
+- Model 3 indicates that expected sales are lowest
+  during Q3. However, the estimated differences among
+  the first three quarters are relatively small compared
+  with their differences from Q4.
+
+- Model 2 captures the primary seasonal pattern in
+  weekly department sales without requiring multiple
+  dummy variables.
+
+- Both models exhibit wider confidence intervals for
+  expected sales during Q4.
+
+These visualizations provide further support for our
+preliminary preference for Model 2 based on model
+parsimony.
+
+Our earlier concerns regarding model appropriateness
+should also be considered when interpreting the
+confidence intervals.
+
+#### Model Prediction
+
+In Worked Example 1, we examined predicted weekly
+department sales under four alternative promotional
+scenarios.
+
+We will now revisit these scenarios to examine how
+accounting for seasonality changes our predicted
+outcomes.
+
+Recall our four promotional scenarios:
+
+- **Baseline:** Typical levels of promotional activity.
+- **Scenario A:** Increased TPR activity.
+- **Scenario B:** Increased clearance and coupon activity.
+- **Scenario C:** Increased clearance, coupon, and TPR activity.
+
+When generating predictions from a regression model
+that includes categorical IVs, we must also specify
+the categories for which we wish to generate predictions.
+
+Create two sets of promotional scenarios, one for
+Q1-Q3 and another for Q4.
+
+```{r e2_model2-prediction-scenarios}
+# Construct comparable promotional scenarios for both seasonal groups
+scenarios2 <- bind_rows(
+    scenarios %>% mutate(q4 = "No"),
+    scenarios %>% mutate(q4 = "Yes")
+)
+
+scenarios2
+```
+
+Generate predicted weekly department sales and
+associated 95% confidence intervals using Model 2.
+
+```{r e2_model2-predictions}
+# Predict expected sales and changes from each seasonal baseline
+predictions2 <- predict(
+    model2,
+    newdata = scenarios2,
+    interval = "confidence",
+    level = 0.95
+)
+
+prediction_results2 <- scenarios2 %>%
+    bind_cols(as.data.frame(predictions2)) %>%
+    rename(
+        predicted = fit,
+        lower = lwr,
+        upper = upr
+    ) %>%
+    group_by(q4) %>%
+    mutate(
+        change = predicted - first(predicted),
+        pct_change = change / first(predicted) * 100
+    ) %>%
+    ungroup()
+
+prediction_results2 %>%
+    select(q4, scenario, predicted, lower, upper,
+           change, pct_change) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+Compare the predicted sales increases from baseline
+across our two regression models.
+
+```{r e2_models-compare-prediction-changes}
+# Compare predicted changes across model specifications
+bind_rows(
+    prediction_results %>%
+        mutate(Model = "Model 1"),
+    prediction_results2 %>%
+        mutate(Model = ifelse(q4 == "Yes",
+                              "Model 2: Q4",
+                              "Model 2: Q1-Q3"))
+) %>%
+    filter(scenario != "Baseline") %>%
+    select(scenario, Model, change) %>%
+    pivot_wider(
+        names_from = Model,
+        values_from = change
+    ) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+**Key Observations**
+
+- Accounting for seasonality substantially reduces
+  the predicted sales increases associated with our
+  promotional scenarios.
+
+- The predicted sales increase associated with
+  increasing TPR activity decreases from approximately
+  \$2,191 in Model 1 to just \$74 in Model 2.
+
+- Scenarios B and C produce nearly identical predicted
+  sales in Model 2, reflecting the relatively small
+  estimated TPR coefficient.
+
+- Within Model 2, the predicted dollar increases
+  associated with each promotional scenario are
+  identical during Q1-Q3 and Q4.
+
+Recall that our seasonal dummy variable acts as an
+intercept shifter. Although expected sales levels
+differ across seasonal categories, the relationships
+between promotional activities and sales are assumed
+to remain the same.
+
+Is it reasonable to assume that promotional activities
+have the same relationship with sales regardless
+of season?
+
+### Step 5 — Develop Managerial Recommendations
+
+Accounting for seasonality changes our understanding
+of weekly department sales and warrants reconsideration
+of several of our earlier managerial recommendations.
+
+#### Managerial Recommendations
+
+**1. Reconsider Promotional Priorities**
+
+Our original analysis suggested that temporary price
+reductions represented a particularly promising
+promotional opportunity.
+
+However, after accounting for seasonality, we no longer
+find sufficient statistical evidence of a relationship
+between TPR activity and weekly department sales.
+
+Coupons continue to exhibit a positive, statistically
+significant relationship with sales and warrant greater
+managerial attention.
+
+Management should also reconsider the role of clearance
+promotions and further investigate the negative
+relationship between flyer activity and sales.
+
+Our earlier recommendations regarding promotional
+profitability and pilot testing remain relevant.
+
+**2. Incorporate Seasonality into Sales Planning**
+
+Model 2 indicates that expected weekly department sales
+are approximately \$12,771 higher during Q4 than during
+the other three quarters, holding store size and
+promotional activities constant.
+
+Management should account for seasonal differences when
+developing sales forecasts and making inventory,
+staffing, and promotional planning decisions.
+
+However, our model continues to substantially
+underpredict sales during certain holiday shopping
+weeks. Further investigation of these sales patterns
+is warranted.
+
+**3. Continue Refining the Model**
+
+Based on our comparative model evaluation, Model 2
+appears preferable because it provides comparable
+explanatory power and model appropriateness to
+Model 3 with a simpler specification.
+
+However, concerns regarding linearity,
+homoscedasticity, and independence remain.
+
+Additionally, our current model assumes that the
+relationships between promotional activities and
+sales remain the same regardless of season.
+
+Management may benefit from understanding whether
+these relationships differ during the holiday
+shopping season.
+
+#### Concluding Assessment
+
+Incorporating a relevant categorical IV substantially
+improved our model's explanatory power and changed
+several of our marketing insights.
+
+This illustrates the importance of model specification
+and the potential consequences of omitting relevant
+explanatory variables.
+
+Our managerial recommendations should evolve as our
+analytical understanding improves. However, our
+remaining model appropriateness concerns and the
+noncausal nature of our analysis warrant continued
+caution.
+
+## Worked Example 3: Regression with Interaction Effects
+
+### Background and Analytical Objectives
+
+In Worked Example 2, accounting for seasonality improved
+our model's explanatory power and changed our understanding
+of the relationships between promotional activities and
+weekly department sales.
+
+However, Model 2 assumes that these relationships remain
+the same regardless of season because our seasonal dummy
+variable acts exclusively as an intercept shifter.
+
+#### Analytical Objectives
+
+- Incorporate interaction effects between seasonality
+  and promotional activities.
+
+- Evaluate whether incorporating interaction effects
+  improves the model.
+
+- Examine whether promotional recommendations should
+  differ by season.
+  
+### Step 1 — Prepare the Data and Specify the Model
+
+#### Exploring Seasonal Relationships
+
+Before incorporating interaction terms into our
+regression model, examine the bivariate relationships
+between promotional activities and weekly department
+sales separately for Q1-Q3 and Q4.
+
+We are particularly interested in whether the slopes
+of these relationships appear to differ across
+seasonal categories.
+
+```{r e3_explore-seasonal-promotional-relationships}
+# Reshape the promotional indices and examine seasonal relationships
+seasonal_promo <- ds82 %>%
+    select(sales, q4, clout, coup, tpr, flyer) %>%
+    pivot_longer(
+        cols = c(clout, coup, tpr, flyer),
+        names_to = "promotion",
+        values_to = "index"
+    ) %>%
+    mutate(
+        promotion = factor(
+            promotion,
+            levels = c("clout", "coup", "tpr", "flyer"),
+            labels = c("Clearance", "Coupons", "TPRs", "Flyers")
+        )
+    )
+seasonal_promo %>%
+    filter(promotion %in% c("Clearance", "Coupons")) %>%
+    ggplot(aes(x = index, y = sales, color = q4)) +
+    geom_point(alpha = 0.20) +
+    geom_smooth(method = "lm", se = FALSE) +
+    facet_wrap(~ promotion, nrow = 1, scales = "free_x") +
+    scale_color_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+    scale_y_continuous(
+        labels = scales::label_dollar(scale = 0.001,
+                                      suffix = "K")
+    ) +
+    labs(x = "Promotional Index",
+         y = "Weekly Department Sales",
+         color = NULL)
+seasonal_promo %>%
+    filter(promotion %in% c("TPRs", "Flyers")) %>%
+    ggplot(aes(x = index, y = sales, color = q4)) +
+    geom_point(alpha = 0.20) +
+    geom_smooth(method = "lm", se = FALSE) +
+    facet_wrap(~ promotion, nrow = 1, scales = "free_x") +
+    scale_color_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+    scale_y_continuous(
+        labels = scales::label_dollar(scale = 0.001,
+                                      suffix = "K")
+    ) +
+    labs(x = "Promotional Index",
+         y = "Weekly Department Sales",
+         color = NULL)
+```
+
+
+**Key Observations**
+
+- All four promotional activities exhibit relatively
+  flat relationships with sales during Q1-Q3.
+
+- Clearance, coupons, and TPRs exhibit more pronounced
+  positive relationships with sales during Q4.
+
+- Flyers exhibit a slightly positive relationship
+  during Q1-Q3 but a negative relationship during Q4.
+
+- Sales exhibit considerably greater variability
+  during Q4.
+
+These differences in slopes suggest that incorporating
+interactions between seasonality and promotional
+activities may be appropriate.
+
+Remember that these plots illustrate bivariate
+relationships. Multiple regression will allow us to
+examine whether these differences persist after
+accounting for the other IVs.
+
+#### Model Specification
+
+Our exploratory analysis suggests that the relationships
+between promotional activities and weekly department
+sales may differ by season.
+
+We will extend Model 2 by incorporating four interaction
+terms into our regression model.
+
+**Model 4**
+
+Retain all six IVs from Model 2 and incorporate the
+following interaction terms:
+
+- Clearance × Q4
+- Coupons × Q4
+- TPRs × Q4
+- Flyers × Q4
+
+This specification allows both the intercept and the
+slopes associated with promotional activities to
+differ across seasonal categories.
+
+When including an interaction term, we generally retain
+both of the IVs that comprise the interaction, regardless
+of their individual statistical significance. This is
+known as the principle of model hierarchy.
+
+Because our analytical objective focuses on promotional
+activities, we will continue to assume that the
+relationship between store size and sales remains
+the same regardless of season.
+
+### Step 2 — Estimate the Model
+
+#### Estimating Model 4
+
+When specifying a regression model in R, we can use
+two operators to incorporate interaction terms:
+
+- `:` includes the interaction term only.
+- `*` includes both individual IVs and their
+  interaction term.
+
+For example, `clout * q4` is equivalent to
+`clout + q4 + clout:q4`.
+
+Estimate Model 4 using the four promotional
+interaction terms.
+
+```{r e3_estimate-model4}
+# Estimate Model 4 with season-specific promotional slopes
+# The following model specification is equivalent to:
+# sales ~ size10k + (clout + coup + tpr + flyer) * q4
+
+model4 <- lm(
+    sales ~ size10k + clout + coup + tpr + flyer + q4 +
+        clout:q4 +
+        coup:q4 +
+        tpr:q4 +
+        flyer:q4,
+    data = ds82
+)
+
+summ(model4, digits = 3)
+```
+
+The model includes all six IVs from Model 2, along
+with four interaction terms.
+
+Notice that R automatically incorporates the
+appropriate dummy variable coding when creating
+interaction terms involving categorical IVs.
+
+We will evaluate the model before interpreting
+the individual regression coefficients.
+
+### Step 3 — Evaluate the Model
+
+#### Comparing Model Fit
+
+We will begin by comparing the overall statistical
+significance and explanatory power of our four
+regression models.
+
+Our primary interest is whether incorporating
+interaction effects improves our model relative
+to Model 2.
+
+```{r e3_compare-interaction-model-fit}
+# Compare overall fit across the four models
+bind_rows(
+    broom::glance(model1) %>% mutate(Model = "Model 1"),
+    broom::glance(model2) %>% mutate(Model = "Model 2"),
+    broom::glance(model3) %>% mutate(Model = "Model 3"),
+    broom::glance(model4) %>% mutate(Model = "Model 4")
+) %>%
+    select(Model, statistic, p.value,
+           r.squared, adj.r.squared) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 3)))
+```
+
+**Key Observations**
+
+- All four regression models are statistically
+  significant overall.
+
+- Incorporating interaction effects increases R-squared
+  from .357 in Model 2 to .416 in Model 4.
+
+- Adjusted R-squared increases from .354 to .411,
+  despite the addition of four interaction terms.
+
+- Model 4 provides improved explanatory power relative
+  to Model 2.
+
+Although Model 4 provides improved explanatory power,
+we must also evaluate model appropriateness before
+determining which model is preferable.
+
+#### Evaluating Model Appropriateness
+
+##### Linearity and Homoscedasticity
+
+Although Model 4 provides improved explanatory power,
+we must determine whether incorporating interaction
+effects has also addressed our earlier concerns
+regarding model appropriateness.
+
+Compare the residuals versus fitted values for
+Models 2 and 4.
+
+```{r e3_compare-model2-model4-residuals}
+# Compare residual patterns for Models 2 and 4
+residual_comparison4 <- bind_rows(
+    broom::augment(model2, data = ds82) %>%
+        mutate(Model = "Model 2"),
+    broom::augment(model4, data = ds82) %>%
+        mutate(Model = "Model 4")
+)
+
+residual_comparison4 %>%
+    ggplot(aes(x = .fitted, y = .resid)) +
+    geom_point(alpha = 0.3) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    geom_smooth(method = "loess",
+                se = FALSE) +
+    facet_wrap(~ Model, nrow = 1) +
+    scale_x_continuous(
+        labels = scales::label_dollar(
+            scale = 0.001, suffix = "K")
+    ) +
+    scale_y_continuous(
+        labels = scales::label_dollar(
+            scale = 0.001, suffix = "K")
+    ) +
+    labs(x = "Fitted Values",
+         y = "Residuals")
+```
+
+**Key Observations**
+
+- **Linearity:** Model 4 exhibits less pronounced
+  curvature in the smoothed residual line,
+  particularly at higher fitted values. However,
+  some systematic residual patterns remain.
+
+- **Homoscedasticity:** Both models exhibit increasing
+  residual variability as fitted values increase.
+  Incorporating interaction effects does not appear
+  to resolve this concern.
+
+- **Unusually Large Residuals:** Both models continue
+  to exhibit unusually large positive residuals,
+  indicating substantial underprediction of sales
+  for some observations.
+
+Overall, incorporating interaction effects appears
+to improve linearity but does not resolve all of
+our earlier concerns regarding model appropriateness.
+
+##### Independence
+
+Examine whether incorporating interaction effects
+reduces systematic patterns in residuals over time.
+
+```{r e3_compare-model2-model4-weekly-residuals}
+# Compare mean weekly residuals for Models 2 and 4
+residual_comparison4 %>%
+    group_by(Model, weekdate) %>%
+    summarize(
+        mean_residual = mean(.resid),
+        .groups = "drop"
+    ) %>%
+    ggplot(aes(x = weekdate,
+               y = mean_residual,
+               color = Model)) +
+    geom_hline(yintercept = 0,
+               linetype = "dashed") +
+    geom_line() +
+    scale_x_date(
+        date_breaks = "2 months",
+        date_labels = "%b %y"
+    ) +
+    scale_y_continuous(
+        labels = scales::label_dollar(
+            scale = 0.001, suffix = "K")
+    ) +
+    labs(x = NULL,
+         y = "Mean Weekly Residual",
+         color = NULL)
+```
+
+**Key Observations**
+
+- Model 4 reduces the magnitude of some systematic
+  residual patterns over time.
+
+- Both models continue to substantially underpredict
+  sales during the holiday shopping season.
+
+- Concerns regarding independence remain, particularly
+  given our repeated observations from the same stores.
+
+##### Multicollinearity
+
+Evaluate whether incorporating interaction terms
+introduces additional concerns regarding
+multicollinearity.
+
+```{r e3_model2-vif-comparison}
+# Examine VIFs for the additive seasonal model
+summ(model2,
+     vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 2)
+```
+
+```{r e3_model4-vif-comparison}
+# Examine VIFs for the interaction model
+summ(model4,
+     vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 2)
+```
+
+**Key Observations**
+
+- VIF values for the individual metric IVs remain
+  relatively low.
+
+- Extremely high VIF values are associated with the
+  Q4 dummy variable and all four interaction terms.
+
+- Incorporating interaction terms has introduced
+  substantial multicollinearity.
+
+High VIF values are not unusual when incorporating
+interaction terms because the interaction terms may
+be highly correlated with the IVs used to create them.
+
+Although techniques exist to address this type of
+multicollinearity (e.g., mean centering), they are
+beyond the scope of this course.
+
+The presence of high VIF values does not necessarily
+warrant removing interaction terms or the individual
+IVs used to create them. However, we should recognize
+the potential implications of multicollinearity when
+interpreting our regression results.
+
+### Step 4 — Interpret the Results
+
+#### Interpreting Regression Coefficients
+
+When a regression model includes interaction terms,
+the interpretation of the individual regression
+coefficients changes.
+
+In Model 4:
+
+- The individual promotional coefficients represent
+  the promotional slopes during Q1-Q3.
+
+- The interaction coefficients represent the
+  differences in promotional slopes between Q4
+  and Q1-Q3.
+
+- The promotional slopes during Q4 can be calculated
+  by adding the corresponding individual and
+  interaction coefficients.
+
+Calculate the promotional slopes for each seasonal
+category.
+
+```{r e3_model4-seasonal-slopes}
+# Calculate promotional slopes for each seasonal group
+b <- coef(model4)
+
+seasonal_slopes <- data.frame(
+    Promotion = c("Clearance", "Coupons", "TPRs", "Flyers"),
+    Q1_Q3 = unname(b[c("clout", "coup", "tpr", "flyer")]),
+    Interaction = unname(b[c("clout:q4Yes",
+                             "coup:q4Yes",
+                             "tpr:q4Yes",
+                             "flyer:q4Yes")])
+) %>%
+    mutate(Q4 = Q1_Q3 + Interaction)
+
+seasonal_slopes %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+**Example Interpretation**
+
+For each additional point in the coupon index,
+expected weekly department sales increase by
+approximately \$33 during Q1-Q3, compared with
+\$442 during Q4, holding the other IVs constant.
+
+**Key Observations**
+
+- Estimated promotional slopes differ considerably
+  across seasonal categories.
+
+- Clearance and coupons exhibit positive estimated
+  slopes during Q4.
+
+- TPRs and flyers exhibit negative estimated slopes
+  during Q4.
+
+These coefficients describe the estimated relationships
+between promotional activities and sales. We must also
+evaluate their statistical significance before drawing
+conclusions.
+
+#### Evaluating Statistical Significance
+
+When interpreting interaction effects, we are
+interested in three statistical significance
+questions:
+
+- Is the slope statistically significant for the
+  reference category (Q1-Q3)?
+
+- Does the slope differ significantly between
+  seasonal categories?
+
+- Is the slope statistically significant for the
+  other category (Q4)?
+
+Our existing regression output allows us to answer
+the first two questions directly.
+
+To answer the third question, we can change the
+reference category of `q4` and re-estimate Model 4.
+
+```{r e3_model4-change-reference}
+# Reestimate Model 4 with Q4 as the reference group
+model4_q4 <- lm(
+    sales ~ size10k + clout + coup + tpr + flyer + q4 +
+        clout:q4 +
+        coup:q4 +
+        tpr:q4 +
+        flyer:q4,
+    data = ds82 %>%
+        mutate(q4 = relevel(factor(q4), ref = "Yes"))
+)
+
+summ(model4_q4, digits = 3)
+```
+
+Notice that changing the reference category does not
+change the underlying model's explanatory power or
+predicted values.
+
+However, the individual promotional coefficients
+now represent the slopes during Q4. We can therefore
+directly evaluate their statistical significance.
+
+```{r e3_model4-compare-seasonal-significance}
+# Compare seasonal slope estimates and significance tests
+promotional_terms <- c("clout", "coup", "tpr", "flyer")
+
+seasonal_significance <- broom::tidy(model4) %>%
+    filter(term %in% promotional_terms) %>%
+    select(term, Q1_Q3 = estimate, p_Q1_Q3 = p.value) %>%
+    left_join(
+        broom::tidy(model4_q4) %>%
+            filter(term %in% promotional_terms) %>%
+            select(term, Q4 = estimate, p_Q4 = p.value),
+        by = "term"
+    ) %>%
+    left_join(
+        broom::tidy(model4) %>%
+            filter(term %in% paste0(promotional_terms, ":q4Yes")) %>%
+            mutate(term = sub(":q4Yes", "", term)) %>%
+            select(term, p_Interaction = p.value),
+        by = "term"
+    )
+
+seasonal_significance %>%
+    mutate(across(where(is.numeric), ~ round(.x, 3)))
+```
+
+**Key Observations**
+
+- None of the promotional slopes are statistically
+  significant during Q1-Q3.
+
+- All four promotional slopes are statistically
+  significant during Q4.
+
+- All four interaction coefficients are statistically
+  significant, providing evidence that the promotional
+  slopes differ across seasonal categories.
+
+- During Q4, clearance and coupons exhibit positive
+  relationships with sales, whereas TPRs and flyers
+  exhibit negative relationships.
+
+These findings suggest that promotional strategies
+may warrant different considerations depending
+on the season.
+
+However, our remaining model appropriateness concerns
+warrant caution when interpreting statistical
+significance.
+
+#### Visualizing Interaction Effects
+
+Margin plots are particularly useful for interpreting
+regression models that include interaction terms.
+
+We can use `ggpredict()` to visualize the relationship
+between each promotional IV and sales separately
+for Q1-Q3 and Q4, holding the other IVs constant.
+
+When visualizing interactions, specify both IVs
+in the `terms` argument.
+
+```{r e3_model4-interaction-margins}
+# Estimate promotional margins for each seasonal group
+mp_clout <- ggpredict(model4, terms = c("clout [all]", "q4"))
+
+mp_coup <- ggpredict(model4, terms = c("coup [all]", "q4"))
+
+mp_tpr <- ggpredict(model4, terms = c("tpr [all]", "q4"))
+
+mp_flyer <- ggpredict(model4, terms = c("flyer [all]", "q4"))
+```
+
+Combine the predicted values and confidence intervals
+for the four promotional activities.
+
+```{r e3_model4-combine-interaction-margins}
+# Combine the four sets of promotional margins
+promotion_margins <- bind_rows(
+    as.data.frame(mp_clout) %>% mutate(Promotion = "Clearance"),
+    as.data.frame(mp_coup) %>% mutate(Promotion = "Coupons"),
+    as.data.frame(mp_tpr) %>% mutate(Promotion = "TPRs"),
+    as.data.frame(mp_flyer) %>% mutate(Promotion = "Flyers")
+) %>%
+    mutate(
+        Promotion = factor(
+            Promotion,
+            levels = c("Clearance", "Coupons", "TPRs", "Flyers")
+        )
+    )
+```
+```{r e3_model4-clearance-coupon-margins}
+# Compare seasonal clearance and coupon margins
+promotion_margins %>%
+    filter(Promotion %in% c("Clearance", "Coupons")) %>%
+    ggplot(aes(x = x, y = predicted,
+               color = group, fill = group)) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
+                alpha = 0.15, color = NA) +
+    geom_line() +
+    facet_wrap(~ Promotion, nrow = 1, scales = "free_x") +
+    scale_color_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+    scale_fill_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+   scale_y_continuous(
+    labels = scales::label_dollar(),
+    breaks = seq(10000, 70000, 10000)
+) +
+coord_cartesian(ylim = c(10000, 70000)) +
+    labs(x = "Promotional Index",
+         y = "Expected Weekly Sales",
+         color = NULL, fill = NULL)
+```
+```{r e3_model4-tpr-flyer-margins}
+# Compare seasonal TPR and flyer margins
+promotion_margins %>%
+    filter(Promotion %in% c("TPRs", "Flyers")) %>%
+    ggplot(aes(x = x, y = predicted,
+               color = group, fill = group)) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
+                alpha = 0.15, color = NA) +
+    geom_line() +
+    facet_wrap(~ Promotion, nrow = 1, scales = "free_x") +
+    scale_color_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+    scale_fill_discrete(
+        breaks = c("No", "Yes"),
+        labels = c("Q1-Q3", "Q4")
+    ) +
+    scale_y_continuous(
+    labels = scales::label_dollar(),
+    breaks = seq(10000, 70000, 10000)
+) +
+coord_cartesian(ylim = c(10000, 70000)) +
+    labs(x = "Promotional Index",
+         y = "Expected Weekly Sales",
+         color = NULL, fill = NULL)
+```
+
+**Key Observations**
+
+- All four promotional activities exhibit relatively
+  flat relationships with sales during Q1-Q3.
+
+- Clearance and coupons exhibit positive relationships
+  with sales during Q4, whereas TPRs and flyers exhibit
+  negative relationships.
+
+- In our earlier exploratory analysis, TPRs exhibited
+  a positive relationship with sales during Q4.
+  After accounting for the other IVs, this relationship
+  becomes negative.
+
+- Confidence bands are generally wider at more extreme
+  values of the promotional indices, indicating less
+  precise estimates of expected sales.
+
+Unlike our earlier scatterplots, these margin plots
+account for the other IVs in our regression model.
+
+Caution is warranted when interpreting predicted sales
+at promotional index values outside the observed range
+for a particular seasonal category.
+
+#### Model Prediction
+
+In Worked Example 2, we examined predicted weekly
+department sales under four promotional scenarios
+during Q1-Q3 and Q4.
+
+Because our seasonal dummy variable acted exclusively
+as an intercept shifter, the predicted dollar changes
+from baseline were identical across seasonal categories.
+
+Model 4 incorporates interaction terms, allowing the
+promotional slopes to differ by season.
+
+Revisit our promotional scenarios using Model 4.
+
+```{r e3_model4-promotional-predictions}
+# Predict sales and changes from baseline using Model 4
+predictions4 <- predict(
+    model4,
+    newdata = scenarios2,
+    interval = "confidence",
+    level = 0.95
+)
+
+prediction_results4 <- scenarios2 %>%
+    bind_cols(as.data.frame(predictions4)) %>%
+    rename(
+        predicted = fit,
+        lower = lwr,
+        upper = upr
+    ) %>%
+    group_by(q4) %>%
+    mutate(
+        change = predicted - first(predicted),
+        pct_change = change / first(predicted) * 100
+    ) %>%
+    ungroup()
+
+prediction_results4 %>%
+    select(q4, scenario, predicted, lower, upper,
+           change, pct_change) %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+Notice that we do not need to manually calculate the
+values of the interaction terms when generating
+predictions. R automatically accounts for them based
+on our model specification.
+
+Compare the predicted changes in weekly department
+sales from baseline across our two regression models.
+
+```{r e3_compare-model2-model4-prediction-changes}
+# Compare scenario changes for Models 2 and 4
+prediction_change_comparison4 <- bind_rows(
+    prediction_results2 %>%
+        mutate(Model = "Model 2"),
+    prediction_results4 %>%
+        mutate(Model = "Model 4")
+) %>%
+    mutate(
+        Season = ifelse(q4 == "Yes", "Q4", "Q1-Q3")
+    ) %>%
+    filter(scenario != "Baseline") %>%
+    select(scenario, Model, Season, change) %>%
+    pivot_wider(
+        names_from = c(Model, Season),
+        values_from = change
+    )
+
+prediction_change_comparison4 %>%
+    mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+**Key Observations**
+
+- Unlike Model 2, Model 4 predicts different changes
+  in sales across seasonal categories because our
+  seasonal dummy variable acts as both an intercept
+  and slope shifter.
+
+- Relatively small changes in sales are predicted
+  during Q1-Q3. Recall that none of the promotional
+  slopes were statistically significant during
+  this period.
+
+- Scenario B produces the largest predicted sales
+  increase during Q4 (approximately \$6,481).
+
+- Increasing TPR activity alongside clearance and
+  coupons (Scenario C) reduces the predicted sales
+  increase during Q4 to approximately \$3,097.
+
+These findings suggest that management should consider
+different promotional strategies depending on the
+season.
+
+However, these predictions reflect estimated
+relationships and do not establish the causal
+effects of promotional activities.
+
+### Step 5 — Develop Managerial Recommendations
+
+Incorporating interaction effects has further changed
+our understanding of the relationships between
+promotional activities and weekly department sales.
+
+Our findings suggest that management should consider
+season-specific promotional strategies rather than
+assuming that promotional relationships remain the
+same throughout the year.
+
+#### Managerial Recommendations
+
+**1. Adopt Season-Specific Promotional Strategies**
+
+Management should reconsider using the same promotional
+strategy throughout the year given the significant
+differences in promotional relationships across seasons.
+
+Management should also reevaluate promotional spending
+during Q1-Q3 given the lack of statistically significant
+relationships between promotional activities and sales.
+
+However, the absence of statistical significance
+does not necessarily indicate that promotional
+activities are ineffective.
+
+**2. Optimize the Promotional Mix During Q4**
+
+Management should prioritize increased clearance and
+coupon activity (Scenario B) for further evaluation.
+This scenario produces the largest predicted increase
+in weekly department sales (approximately \$6,481)
+during Q4.
+
+Management should further investigate the negative
+relationships between TPRs, flyers, and sales during Q4.
+
+Adding TPR activity to Scenario B reduces the predicted
+sales increase to approximately \$3,097, illustrating
+that increasing all promotional activities simultaneously
+is not necessarily the best strategy.
+
+**3. Validate Promotional Opportunities**
+
+Our earlier recommendations regarding promotional
+profitability and pilot testing remain relevant.
+
+Management should evaluate the profitability of
+alternative promotional strategies by considering
+both expected sales and promotional costs.
+
+Pilot tests should be conducted before implementing
+substantial changes to promotional activities.
+
+Our remaining model appropriateness concerns and
+the noncausal nature of our analysis should be
+considered when making promotional decisions.
+
+#### Concluding Assessment
+
+Incorporating interaction effects improved our model's
+explanatory power and revealed meaningful differences
+in promotional relationships across seasonal categories.
+
+Across our three worked examples, we have demonstrated
+how incorporating relevant IVs and interaction terms
+can substantially change our understanding of marketing
+relationships, predicted outcomes, and managerial
+recommendations.
+
+This illustrates the importance of model specification
+and the iterative nature of regression analysis.
