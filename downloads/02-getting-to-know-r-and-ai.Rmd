@@ -1,0 +1,982 @@
+---
+title: "Understanding R Code"
+output:
+  html_notebook:
+    toc: true
+    toc_depth: 3
+editor_options:
+  chunk_output_type: inline
+---
+
+Although AI can assist with generating R code, developing a basic understanding of that code is essential for conducting credible and reproducible analyses. The objective is to develop **functional code literacy**, which is the ability to understand what analytical code accomplishes, recognize important inputs and settings, make basic modifications, and troubleshoot problems with AI assistance.
+
+# R Objects and Assignment
+
+R uses objects to store information that can be accessed and reused throughout an analysis. An object may contain a single value, a collection of values, an entire dataset, a statistical model, or other analytical results.
+
+The assignment operator (`<-`) is commonly used to create or modify objects in R. The result of the expression on the right side of the operator is assigned to the object named on the left side. RStudio provides a keyboard shortcut for inserting the assignment operator, including the surrounding spaces:
+
+- **Windows/Linux:** Alt + Minus (-)
+- **Mac:** Option + Minus (-)
+
+For example, suppose we want to store the spending values for three customers and calculate their average spending.
+
+```{r literacy-objects}
+# Store customer spending values to object called "spending"
+spending <- c(80, 110, 140)
+
+# Calculate average spending and store to object called "average_spending"
+average_spending <- mean(spending)
+
+# Display the "average_spending" object
+average_spending
+```
+
+In this example, `spending` contains the individual spending values, while `average_spending` contains the calculated mean. Both objects can be used in subsequent analytical procedures.
+
+A few important considerations when working with R objects include:
+
+- Object names should be descriptive and meaningful.
+- Object names are case-sensitive. For example, `spending` and `Spending` are different objects.
+- Assigning a new value to an existing object replaces its previous contents.
+- Objects must be created or loaded before they can be used.
+
+Recognizing how objects are created and used is particularly important when reviewing AI-generated code and conducting analyses that build upon previous analytical steps.
+
+# Vectors
+
+A vector is one of the fundamental types of objects in R. Vectors contain individual values organized in a specified order.
+
+The `c()` function, which stands for combine, is commonly used to create vectors. For example, we can create a numeric vector containing customer spending values or a character vector containing variable names.
+
+```{r literacy-vectors}
+# Create a numeric vector
+spending <- c(80, 110, 140)
+
+# Create a character vector
+selected_variables <- c("membership", "spending")
+
+spending
+selected_variables
+```
+
+A standard atomic vector contains values of the same data type. For example, a numeric vector contains numbers, while a character vector contains text.
+
+Vectors are frequently used in marketing analytics to:
+
+- Store individual data values.
+- Specify variables to include in an analysis.
+- Identify categories or groups.
+- Specify values for predictions or scenario comparisons.
+- Provide multiple values to an R function.
+
+## Examining and Accessing Vectors
+
+The `length()` function identifies the number of values in a vector.
+
+```{r literacy-vector-length}
+length(spending)
+```
+
+Individual values can be accessed using square brackets (`[]`). R begins numbering vector positions at 1.
+
+```{r literacy-vector-indexing}
+# Access the second value
+spending[2]
+
+# Access the first and third values
+spending[c(1, 3)]
+```
+
+## Creating Sequences of Values
+
+The colon operator (`:`) and the `seq()` function provide convenient ways to create sequences of numeric values.
+
+```{r literacy-vector-sequences}
+# Create a sequence of integers
+1:5
+
+# Create a sequence of spending values
+seq(from = 0, to = 200, by = 50)
+```
+
+Numeric sequences are particularly useful when specifying values for predictions, visualizations, and comparisons of alternative marketing scenarios.
+
+Although you are not expected to memorize all the ways in which vectors can be created or manipulated, recognizing vectors is important for understanding AI-generated R code.
+
+# Data Frames
+
+One of the most important types of objects used in marketing analytics is the **data frame**. A data frame organizes data into rows and columns, much like a spreadsheet.
+
+- Each **row** typically represents an observation, such as a customer, transaction, product, or retail location.
+- Each **column** represents a variable describing those observations.
+- Each **cell** contains the value of a particular variable for a particular observation.
+
+Understanding what each row represents, often referred to as the **unit of analysis**, is essential for conducting and interpreting marketing analyses.
+
+## An Example Data Frame
+
+Consider a small hypothetical dataset containing information about six retail customers. The dataset includes a customer identifier, loyalty program membership status, customer spending, and number of purchases.
+
+```{r literacy-create-dataframe}
+# Create an illustrative customer dataset
+customers <- data.frame(
+    customer_id = c("C001", "C002", "C003", "C004", "C005", "C006"),
+    membership = c("Nonmember", "Member", "Member",
+                   "Nonmember", "Member", "Nonmember"),
+    spending = c(80, 110, 140, 100, 160, NA),
+    purchases = c(2, 3, 4, 2, 5, 1)
+)
+
+customers
+```
+
+The resulting data frame contains six observations and four variables. Each observation represents an individual customer.
+
+Although the example above demonstrates how a data frame can be created manually, most analyses in this course will use existing datasets. You are not expected to memorize the syntax for manually creating data frames.
+
+## Examining a Data Frame
+
+Several R functions are useful for becoming familiar with a dataset.
+
+The `dim()` function reports the dimensions of a data frame, returning the number of rows followed by the number of columns.
+
+```{r literacy-dataframe-dimensions}
+# Examine the dimensions of the dataset
+dim(customers)
+```
+
+The `names()` function returns the names of the variables contained in a data frame.
+
+```{r literacy-dataframe-names}
+# Examine variable names
+names(customers)
+```
+
+The `head()` function displays the first few observations of a data frame (six by default). This is particularly useful when working with larger datasets.
+
+```{r literacy-dataframe-head}
+# Examine the first few observations
+head(customers)
+```
+
+Within RStudio, the `View()` function opens a data frame in an interactive, spreadsheet-like viewer. This is particularly useful when examining individual observations and variable values.
+
+```{r literacy-dataframe-view, eval=FALSE}
+View(customers)
+```
+
+## Accessing Individual Variables
+
+The dollar sign (`$`) can be used to access an individual variable within a data frame. The name of the data frame is specified before the dollar sign, and the name of the variable is specified after it.
+
+For example, we can access the spending variable within the `customers` data frame as follows:
+
+```{r literacy-dataframe-variable}
+# Access the spending variable
+customers$spending
+```
+
+This returns a vector containing the spending values for the individual customers.
+
+The dollar sign notation is commonly used when performing analytical operations on individual variables. For example, `mean(customers$spending)` requests the mean of the spending variable.
+
+Notice that one customer's spending value is recorded as `NA`, indicating a missing value. As we will discuss later, missing values can affect the results of analytical operations.
+
+## Working with Variables Using `with()`
+
+The `with()` function provides an alternative to using the dollar sign (`$`) when working with variables from a data frame.
+
+The general syntax is `with(dataframe, expression)`, where the first argument identifies the data frame and the second specifies the operation to perform.
+
+For example, the following two commands accomplish the same analytical task:
+
+```{r literacy-dataframe-with}
+# Calculate mean purchases using dollar sign notation
+mean(customers$purchases)
+
+# Calculate mean purchases using with()
+with(customers, mean(purchases))
+```
+
+The `with()` function is particularly useful when an analytical operation involves multiple variables from the same data frame. For example, the `table()` function can be used to examine the frequency of different combinations of loyalty program membership and number of purchases.
+
+```{r literacy-dataframe-with-multiple}
+with(customers, table(membership, purchases))
+```
+
+Notice that the individual variable names can be referenced directly within the expression without repeatedly specifying the data frame name.
+
+Both dollar sign notation and `with()` are valid approaches. Recognizing these alternative approaches is useful when reviewing AI-generated R code.
+
+**Key Observation**
+
+Before conducting an analysis, understand what the observations represent, which variables are available, and how those variables are measured. This information is also important when communicating analytical requirements to AI.
+
+# Variable Types
+
+Variables in a data frame can contain different types of information. Understanding variable types is important because R may handle variables differently depending on how they are represented.
+
+The following variable types are particularly relevant to marketing analytics.
+
+| Variable Type | Description | Marketing Examples |
+|:---|:---|:---|
+| Numeric | Numerical values, including integers and decimal values. | Customer spending, age, number of purchases |
+| Character | Text values. | Customer identifiers, product names, geographic regions |
+| Factor | Categorical values with a defined set of categories (levels). | Membership status, customer segment, brand choice |
+| Logical | Values indicating whether a condition is true or false. | Purchased or did not purchase, eligible or ineligible |
+
+## Examining Variable Types
+
+The `str()` function provides an overview of the structure of an R object. When applied to a data frame, it displays information about the observations, variables, and variable types.
+
+```{r literacy-dataframe-structure}
+# Examine the structure of the customer dataset
+str(customers)
+```
+
+When examining the structure of a data frame, common abbreviations include:
+
+- `num`: Numeric
+- `int`: Integer
+- `chr`: Character
+- `Factor`: Factor
+- `logi`: Logical
+
+The `class()` function can also be used to identify the class of an individual variable.
+
+```{r literacy-variable-classes}
+# Examine the classes of individual variables
+class(customers$spending)
+class(customers$membership)
+```
+
+## Numeric and Character Variables
+
+Numeric variables contain numerical values that can be used in mathematical operations. Examples include customer spending, product prices, and the number of purchases.
+
+Character variables contain text. Examples include product names, customer identifiers, and descriptive category labels.
+
+Although some categorical variables may be represented using numbers, this does not necessarily mean that they should be treated as numeric variables for analytical purposes. For example, customer segments coded as 1, 2, and 3 represent categories rather than meaningful numerical quantities.
+
+## Factor Variables
+
+Factors are particularly important in statistical analysis because they explicitly represent categorical variables. Each category within a factor is referred to as a **level**.
+
+In our customer dataset, the `membership` variable is currently stored as a character variable. The `factor()` function can be used to convert it into a factor. The `levels` argument can be used to specify the categories and their order.
+
+```{r literacy-create-factor}
+# Convert membership status to a factor
+customers$membership <- factor(
+    customers$membership,
+    levels = c("Nonmember", "Member")
+)
+
+class(customers$membership)
+```
+
+The `levels()` function identifies the categories associated with a factor variable.
+
+```{r literacy-factor-levels}
+# Examine membership categories
+levels(customers$membership)
+```
+
+Specifying factor levels can be important because their order may affect the presentation of analytical results and the reference category used by certain statistical methods.
+
+We will encounter this consideration when analyzing categorical variables in techniques such as linear and logistic regression.
+
+## Logical Variables
+
+Logical variables contain the values `TRUE` and `FALSE` and are commonly used to represent whether a particular condition is satisfied.
+
+For example, the comparison operator `==` tests whether two values are equal. We can use it to determine which customers are loyalty program members.
+
+```{r literacy-logical-variable}
+# Identify loyalty program members
+is_member <- customers$membership == "Member"
+
+is_member
+```
+
+Notice that R evaluates the condition for each customer and returns a corresponding logical value.
+
+Logical values are particularly useful when filtering data, identifying observations that meet specific conditions, and creating new variables.
+
+**Analytical Caution**
+
+The way a variable is stored in R does not necessarily reflect how it should be analyzed. For example, numerical codes may represent categories rather than quantitative measurements. Always consider the meaning of a variable before accepting an analytical procedure or AI-generated code that uses it.
+
+# Missing Values
+
+Real-world marketing datasets frequently contain missing information. For example, customers may not respond to particular survey questions, demographic information may be unavailable, or transaction records may be incomplete.
+
+In R, missing values are typically represented by `NA`.
+
+A missing value is not the same as zero. For example, a customer with spending recorded as zero made no purchases during the period, whereas a customer with spending recorded as `NA` has an unknown or unavailable spending value.
+
+## Identifying Missing Values
+
+The `is.na()` function determines whether individual values are missing. It returns `TRUE` for missing values and `FALSE` for nonmissing values.
+
+```{r literacy-identify-missing}
+# Identify missing spending values
+is.na(customers$spending)
+```
+
+The `sum()` function can be used with `is.na()` to count the number of missing values because R treats logical values of `TRUE` as 1 and `FALSE` as 0 when used in this calculation.
+
+```{r literacy-count-missing}
+# Count missing spending values
+sum(is.na(customers$spending))
+```
+
+To examine missing values across an entire data frame, the `colSums()` function can be combined with `is.na()` to calculate the number of missing values within each column.
+
+```{r literacy-missing-dataframe}
+# Count missing values for each variable
+colSums(is.na(customers))
+```
+
+## Performing Calculations with Missing Values
+
+Missing values can affect the results of analytical operations. For example, the `mean()` function returns a missing value by default when any of the values being averaged are missing.
+
+```{r literacy-mean-with-missing}
+# Calculate mean spending
+mean(customers$spending)
+```
+
+Many R functions include an argument called `na.rm`, which specifies whether missing values should be removed from the calculation. Setting `na.rm = TRUE` allows the calculation to be performed using the available, nonmissing values.
+
+```{r literacy-mean-without-missing}
+# Calculate mean spending using nonmissing observations
+mean(customers$spending, na.rm = TRUE)
+```
+
+The resulting mean of 118 is based on the five customers with observed spending values rather than all six customers.
+
+Notice that using `na.rm = TRUE` does not permanently remove observations from the data frame or replace their missing values. It simply excludes missing values from this particular calculation.
+
+## Analytical Implications of Missing Values
+
+Different R functions and analytical methods handle missing values differently. Some return missing results, some automatically exclude observations, and others may require the analyst to specify how missing values should be handled.
+
+Missing values can have important analytical implications, including:
+
+- Reducing the number of observations available for analysis.
+- Causing different analyses to use different sets of observations.
+- Introducing potential bias if observations with missing values differ systematically from those with available values.
+
+Additionally, some datasets use special codes, such as -999 or "Unknown", to represent missing information. R does not automatically recognize these codes as missing values. The analyst should consult the dataset documentation to determine how missing information is represented.
+
+The appropriate treatment of missing values depends on the available data, the analytical method, and the marketing objective.
+
+**Analytical Caution**
+
+Excluding missing values may be appropriate for a particular calculation, but it is not automatically the best approach for every analysis. When reviewing AI-generated code, understand how missing values are handled and recognize the potential implications for the results.
+
+# Functions and Arguments
+
+Functions are used to perform operations in R. Throughout this course, we will use functions to explore data, calculate statistics, create visualizations, estimate statistical models, and evaluate analytical results.
+
+A typical function consists of a function name followed by parentheses containing one or more **arguments**. Arguments provide information about what the function should do and how it should perform the requested operation.
+
+For example, the `mean()` function calculates the arithmetic mean of a collection of numerical values.
+
+```{r literacy-function-example}
+mean(customers$spending, na.rm = TRUE)
+```
+
+In this example:
+
+- `mean` is the function name.
+- `customers$spending` identifies the values being analyzed.
+- `na.rm = TRUE` instructs the function to exclude missing values from the calculation.
+
+Understanding function arguments is particularly important when reviewing AI-generated code because different argument values can affect analytical results.
+
+## Default Argument Values
+
+Many R functions have default values for some of their arguments. If the analyst does not specify a value for an optional argument, the function uses its default value.
+
+For example, the `head()` function displays the first six observations of a data frame by default. The `n` argument can be used to specify a different number of observations.
+
+```{r literacy-function-defaults}
+# Display the first six observations
+head(customers)
+
+# Display the first three observations
+head(customers, n = 3)
+```
+
+Default argument values are not necessarily appropriate for every analytical task. Analysts should recognize important arguments that can affect the analysis and verify that appropriate values are being used.
+
+## Named and Positional Arguments
+
+Arguments can often be specified using either their names or their positions within a function.
+
+For example, the following commands both request the first three observations of the customer dataset.
+
+```{r literacy-function-arguments}
+# Specify the number of observations by position
+head(customers, 3)
+
+# Specify the number of observations by name
+head(customers, n = 3)
+```
+
+Using named arguments can make code easier to understand, particularly when a function has several arguments.
+
+Notice that the equals sign (`=`) is used to specify the value of a named argument. This is different from using the assignment operator (`<-`) to store a result in an R object.
+
+## Nested Functions
+
+An R function can be used as an argument within another function. This is commonly referred to as nesting functions.
+
+For example, the `round()` function rounds a numerical value to a specified number of decimal places. We can combine it with the `mean()` function to calculate mean purchases and round the result to one decimal place.
+
+```{r literacy-nested-functions}
+# Calculate and round mean purchases
+round(mean(customers$purchases), digits = 1)
+```
+
+When reading nested functions, it is often helpful to begin with the innermost function and work outward. In this example, R first calculates the mean and then rounds the resulting number.
+
+Alternatively, the same operations could be performed separately by storing the intermediate result in an object.
+
+```{r literacy-separate-functions}
+# Calculate and store mean purchases
+average_purchases <- mean(customers$purchases)
+
+# Round the calculated mean
+round(average_purchases, digits = 1)
+```
+
+Both approaches produce the same result. Separating operations can sometimes make more complex analytical code easier to understand and troubleshoot.
+
+## Accessing Function Documentation
+
+R provides built-in documentation describing the purpose, arguments, default settings, and expected results of functions.
+
+The question mark (`?`) can be placed before a function name to access its documentation in RStudio.
+
+```{r literacy-function-help, eval=FALSE}
+# Open the documentation for the round function
+?round
+```
+
+Function documentation typically includes:
+
+- **Description:** Explains the purpose of the function.
+- **Usage:** Displays the function syntax, arguments, and default argument values.
+- **Arguments:** Explains the purpose and available settings of individual arguments.
+- **Value:** Describes what the function returns.
+- **Examples:** Demonstrates how the function can be used.
+
+### Identifying Default Argument Values
+
+The Usage section is particularly useful for identifying default argument values. For example, the documentation for `round()` includes the following syntax:
+
+`round(x, digits = 0)`
+
+In this example:
+
+- `x` identifies the value to be rounded and has no default value.
+- `digits` specifies the number of decimal places and has a default value of 0.
+
+Consequently, if the `digits` argument is not specified, the function rounds to the nearest integer.
+
+```{r literacy-function-argument-defaults}
+# Use the default number of decimal places
+round(2.71828)
+
+# Specify two decimal places
+round(2.71828, digits = 2)
+```
+
+RStudio also provides code completion and function assistance as you type. When entering a function name and its opening parenthesis, RStudio may display a pop-up box containing the function's arguments and default values.
+
+This provides a convenient way to examine available arguments without opening the full function documentation. When additional information is needed, use the Help pane to examine the purpose of individual arguments and their available settings.
+
+AI can also assist with explaining functions, arguments, and default settings. However, R's function documentation provides an important reference for verifying that a function operates as expected.
+
+**Key Observation**
+
+You are not expected to memorize every function or argument used in this course. However, you should understand the purpose of the functions used in your analyses, know how to identify their default settings, and recognize arguments that meaningfully affect analytical results.
+
+# R Packages
+
+R provides many built-in functions for performing data manipulation, visualization, and statistical analysis. These functions are provided by R's standard packages.
+
+Additional functionality is available through **R packages**, which are collections of functions, datasets, and documentation designed to support particular types of tasks.
+
+Throughout this course, we will use a variety of established R packages, including:
+
+| Package | Primary Purpose |
+|:---|:---|
+| `dplyr` | Data manipulation and summarization |
+| `tidyr` | Organizing and restructuring data |
+| `ggplot2` | Data visualization |
+| `vtable` | Descriptive statistics and variable summaries |
+| `Hmisc` | Statistical analysis and data summarization |
+| `MKT4320Data` | Accessing course datasets and their documentation |
+
+Additional packages will be introduced as we explore specific analytical methods.
+
+## Installing and Loading Packages
+
+There is an important distinction between **installing** a package and **loading** a package.
+
+Installing a package makes it available within an R computing environment. Many publicly available R packages can be installed using the `install.packages()` function.
+
+For example, the following command installs the `dplyr` package.
+
+```{r literacy-install-package, eval=FALSE}
+install.packages("dplyr")
+```
+
+Most packages needed for this course will already be installed in our OSC classroom environment. Consequently, you will generally not need to install packages yourself.
+
+Once a package has been installed, the `library()` function can be used to load it into the current R session, making its functions directly available for use.
+
+```{r literacy-load-package}
+library(dplyr)
+```
+
+An important distinction is that packages generally need to be installed only once in a particular computing environment, but they must be loaded again in each new R session if their functions are to be accessed directly.
+
+For this reason, R Notebooks typically contain one or more `library()` commands near the beginning of the document.
+
+## Identifying Package-Specific Functions
+
+Different R packages may contain functions with the same name. R provides the double-colon operator (`::`) to explicitly identify the package from which a function should be used.
+
+The general syntax is `package::function()`.
+
+For example, the `select()` function from the `dplyr` package allows us to select specific variables from a data frame.
+
+```{r literacy-package-namespace}
+# Select customer identifiers and spending
+dplyr::select(customers, customer_id, spending)
+```
+
+In this example, `dplyr::select()` explicitly instructs R to use the `select()` function from the `dplyr` package.
+
+Using the double-colon operator also allows an analyst to access a function from an installed package without first loading the entire package with `library()`.
+
+You may encounter both approaches when reviewing AI-generated R code. Explicitly identifying a package can be particularly useful when multiple packages contain functions with the same name.
+
+## The MKT4320Data Package
+
+The `MKT4320Data` package is a course-specific R package containing marketing datasets and their associated documentation. Unlike analytical packages such as `dplyr` and `ggplot2`, its primary purpose is to provide access to the data used throughout this course.
+
+The package is installed in our OSC classroom environment and can be loaded using the `library()` function.
+
+```{r literacy-load-course-package}
+library(MKT4320Data)
+```
+
+The `data()` function can be used to identify the datasets available within a particular package.
+
+```{r literacy-list-course-data, eval=FALSE}
+# List available course datasets
+data(package = "MKT4320Data")
+```
+
+To load a specific dataset, provide its name to the `data()` function. For example, `dssales` is one of the datasets we will use when studying linear regression.
+
+```{r literacy-load-course-data}
+# Load a specific course dataset
+data("dssales", package = "MKT4320Data")
+```
+
+Documentation for course datasets can be accessed using the same Help functionality used for R functions.
+
+```{r literacy-course-data-help, eval=FALSE}
+# Access documentation for the dataset
+?dssales
+```
+
+Dataset documentation provides important information about the marketing context, observations, variables, and variable coding.
+
+Consulting this documentation is an important part of understanding the data before conducting an analysis. It can also provide valuable context when communicating analytical requirements to AI.
+
+**Key Observation**
+
+Packages provide functionality and resources for conducting analyses. When using AI-generated code, recognize which packages are required, whether they are available in your computing environment, and which functions are being used.
+
+# Data Manipulation with `dplyr`
+
+Data manipulation involves organizing, modifying, and summarizing data to prepare it for analysis or address specific analytical questions.
+
+Although R provides several approaches to data manipulation, we will frequently use functions from the `dplyr` package throughout this course.
+
+Some of the most commonly used `dplyr` functions include:
+
+| Function | Purpose |
+|:---|:---|
+| `select()` | Select specific variables (columns). |
+| `filter()` | Select observations (rows) that satisfy specified conditions. |
+| `arrange()` | Sort observations. |
+| `mutate()` | Create or modify variables. |
+| `summarise()` | Calculate summary statistics. |
+| `group_by()` | Organize observations into groups for subsequent operations. |
+| `count()` | Count observations within groups. |
+
+## The Pipe Operator
+
+The pipe operator (`%>%`) allows multiple operations to be connected in a logical sequence. The result of one operation is passed as an input to the next operation.
+
+For example, the following two commands accomplish the same task.
+
+```{r literacy-pipe-intro}
+# Traditional function notation
+head(customers, n = 3)
+
+# Pipe notation
+customers %>%
+    head(n = 3)
+```
+
+The pipe notation can be read as "take the `customers` data frame and then display its first three observations."
+
+Pipelines are particularly useful when performing multiple data manipulation operations because they allow the analyst to read the code in the order in which the operations occur.
+
+RStudio provides a keyboard shortcut for inserting the configured pipe operator:
+
+- **Windows/Linux:** Ctrl + Shift + M
+- **Mac:** Cmd + Shift + M
+
+You may also encounter the native R pipe operator (`|>`) in AI-generated code. Although the two pipe operators have some differences, they can be used interchangeably for many common data manipulation tasks. Most examples in this course will use `%>%`.
+
+## Selecting Variables
+
+The `select()` function allows the analyst to retain specific variables from a data frame.
+
+For example, suppose we want to examine only customer identifiers, membership status, and spending.
+
+```{r literacy-dplyr-select}
+customers %>%
+    select(customer_id, membership, spending)
+```
+
+Variables can also be specified using a character vector. The `all_of()` function tells `select()` to use the variable names contained in that vector and requires those names to exist in the data frame.
+
+```{r literacy-dplyr-select-vector}
+# Specify variables of interest
+selected_variables <- c("membership", "spending")
+
+# Select the specified variables
+customers %>%
+    select(all_of(selected_variables))
+```
+
+This approach is particularly useful when a collection of variables will be used repeatedly throughout an analysis.
+
+## Filtering Observations
+
+The `filter()` function allows the analyst to retain observations that satisfy one or more specified conditions.
+
+For example, we can examine only customers who are loyalty program members.
+
+```{r literacy-dplyr-filter}
+customers %>%
+    filter(membership == "Member")
+```
+
+Filtering often involves the use of comparison and logical operators.
+
+| Operator | Meaning |
+|:---|:---|
+| `==` | Equal to |
+| `!=` | Not equal to |
+| `>` | Greater than |
+| `>=` | Greater than or equal to |
+| `<` | Less than |
+| `<=` | Less than or equal to |
+| `&` | And |
+| `\|` | Or |
+| `!` | Not |
+| `%in%` | Matches a value in a specified collection of values |
+
+Multiple conditions can be combined to identify observations with particular characteristics.
+
+For example, we can identify loyalty program members who spent at least $120.
+
+```{r literacy-dplyr-filter-multiple}
+customers %>%
+    filter(membership == "Member" & spending >= 120)
+```
+
+The `!` operator reverses a logical condition. When combined with `is.na()`, it can be used to retain observations for which a particular variable is not missing.
+
+```{r literacy-dplyr-filter-missing}
+# Retain customers with observed spending values
+customers %>%
+    filter(!is.na(spending))
+```
+
+When filtering data, it is important to verify that the specified conditions retain the intended observations.
+
+## Sorting Observations
+
+The `arrange()` function sorts observations according to the values of one or more variables. By default, observations are sorted in ascending order.
+
+```{r literacy-dplyr-arrange}
+# Sort customers by spending, from lowest to highest
+customers %>%
+    arrange(spending)
+```
+
+The `desc()` function can be used within `arrange()` to request descending order.
+
+```{r literacy-dplyr-arrange-desc}
+# Sort customers by spending, from highest to lowest
+customers %>%
+    arrange(desc(spending))
+```
+
+Sorting observations can be useful when identifying high-value customers, examining unusual values, or organizing analytical results.
+
+## Creating and Modifying Variables
+
+The `mutate()` function allows the analyst to create new variables or modify existing variables.
+
+For example, we can calculate average spending per purchase by dividing each customer's total spending by their number of purchases.
+
+```{r literacy-dplyr-mutate}
+customers %>%
+    mutate(spending_per_purchase = spending / purchases)
+```
+
+New variables can also be created based on specified conditions. The `if_else()` function assigns different values depending on whether a condition is true or false.
+
+For illustrative purposes, suppose we classify customers who spend at least $120 as higher-spending customers and all other customers with observed spending as lower-spending customers.
+
+```{r literacy-dplyr-mutate-ifelse}
+customers %>%
+    mutate(
+        spending_group = if_else(
+            spending >= 120,
+            "Higher Spending",
+            "Lower Spending"
+        )
+    )
+```
+
+Notice that the customer with missing spending information also has a missing value for the newly created `spending_group` variable.
+
+When reviewing code that creates or modifies variables, the analyst should understand both the calculation or condition being used and the analytical meaning of the resulting variable.
+
+## Summarizing Data
+
+The `summarise()` function reduces multiple observations to one or more summary statistics.
+
+For example, we can calculate the average spending and average number of purchases across our customers.
+
+```{r literacy-dplyr-summarise}
+customers %>%
+    summarise(
+        average_spending = mean(spending, na.rm = TRUE),
+        average_purchases = mean(purchases)
+    )
+```
+
+The resulting data frame contains one row and two variables, corresponding to the requested summary statistics.
+
+Within `summarise()`, the `n()` function can be used to count the number of observations.
+
+```{r literacy-dplyr-summarise-count}
+customers %>%
+    summarise(
+        number_of_customers = n(),
+        observed_spending = sum(!is.na(spending)),
+        average_spending = mean(spending, na.rm = TRUE)
+    )
+```
+
+Notice the distinction between the total number of customers and the number of customers with observed spending values. This distinction is important when interpreting summary statistics calculated from data containing missing values.
+
+## Summarizing Data by Groups
+
+The `group_by()` function allows subsequent operations to be performed separately for different groups of observations.
+
+Combining `group_by()` with `summarise()` is particularly useful when comparing customer groups, geographic markets, product categories, or other marketing groups.
+
+For example, we can calculate average spending and average purchases separately for loyalty program members and nonmembers.
+
+```{r literacy-dplyr-groupby}
+customers %>%
+    group_by(membership) %>%
+    summarise(
+        number_of_customers = n(),
+        observed_spending = sum(!is.na(spending)),
+        average_spending = mean(spending, na.rm = TRUE),
+        average_purchases = mean(purchases)
+    )
+```
+
+Rather than calculating a single set of summary statistics for the entire dataset, the resulting data frame contains a separate row for each membership category.
+
+The `count()` function provides a convenient alternative when the objective is simply to count the observations within each group.
+
+```{r literacy-dplyr-count}
+customers %>%
+    count(membership)
+```
+
+The `ungroup()` function can be used to remove grouping when subsequent operations should apply to the entire dataset rather than separately within each group.
+
+For example, removing the grouping before calculating a summary statistic results in a single summary for the entire dataset.
+
+```{r literacy-dplyr-ungroup}
+customers %>%
+    group_by(membership) %>%
+    ungroup() %>%
+    summarise(number_of_customers = n())
+```
+
+## Combining Multiple Operations
+
+One of the primary advantages of using `dplyr` is the ability to combine multiple data manipulation operations into a single pipeline.
+
+For example, suppose we want to examine loyalty program members, calculate their spending per purchase, retain selected variables, and sort the customers from highest to lowest spending per purchase.
+
+```{r literacy-dplyr-pipeline}
+customers %>%
+    filter(membership == "Member") %>%
+    mutate(spending_per_purchase = spending / purchases) %>%
+    select(customer_id, spending, purchases, spending_per_purchase) %>%
+    arrange(desc(spending_per_purchase))
+```
+
+This pipeline can be read sequentially:
+
+1. Begin with the `customers` data frame.
+2. Retain loyalty program members.
+3. Calculate spending per purchase.
+4. Retain the variables of interest.
+5. Sort the resulting observations.
+
+Reading a pipeline in this manner can help the analyst understand and verify the individual operations performed by AI-generated code.
+
+## Saving Manipulated Data
+
+By default, the `dplyr` operations demonstrated above return their results without modifying the original data frame.
+
+If the analyst wants to retain the results for subsequent use, the resulting data frame can be assigned to a new object.
+
+```{r literacy-dplyr-save}
+# Create a separate data frame for loyalty program members
+member_customers <- customers %>%
+    filter(membership == "Member")
+
+member_customers
+```
+
+The original `customers` data frame remains unchanged, while `member_customers` contains the selected observations.
+
+Creating descriptive intermediate objects can make analytical code easier to understand, verify, and troubleshoot.
+
+**Key Observation**
+
+When examining AI-generated data manipulation code, focus on understanding which observations and variables are being retained, how variables are being modified, how summaries are being calculated, and where the resulting data are being stored.
+
+# Errors, Warnings, and Messages
+
+When executing R code, you may encounter errors, warnings, and informational messages. Understanding the differences between them can help you identify potential problems and troubleshoot your analytical code.
+
+| Type | Meaning |
+|:---|:---|
+| Error | R could not successfully complete the requested operation. |
+| Warning | R detected a potential concern but may still have produced results. |
+| Message | R or an R package is providing information about an operation. |
+
+## Errors
+
+An error indicates that R encountered a problem that prevented it from successfully completing the requested operation.
+
+For example, recall that R object names are case-sensitive. Although we previously created an object named `spending`, attempting to reference an object named `Spending` generates an error.
+
+```{r literacy-error-example, error=TRUE}
+mean(Spending)
+```
+
+The error indicates that R cannot find an object with the specified name.
+
+Correcting the object name resolves the problem.
+
+```{r literacy-error-corrected}
+mean(spending)
+```
+
+Some commonly encountered R errors include:
+
+| Error Message | Possible Explanation |
+|:---|:---|
+| Object not found | An object has not been created, a required code chunk has not been executed, or an object name is incorrect. |
+| Could not find function | A required package has not been loaded or a function name is incorrect. |
+| There is no package called... | A required package is not installed in the current computing environment. |
+| Unexpected symbol | The code may contain incorrect syntax, such as a missing comma or quotation mark. |
+| Unused argument | An argument may be incorrectly specified or may not be supported by the function. |
+
+The error message often provides a useful starting point for identifying the underlying problem.
+
+## Warnings
+
+A warning indicates that R detected a potential problem while executing an operation. Unlike an error, a warning does not necessarily prevent R from producing results.
+
+For example, the `as.numeric()` function attempts to convert values to numeric form. If a character value cannot be converted to a number, R produces a missing value and generates a warning.
+
+```{r literacy-warning-example, warning=TRUE}
+# Attempt to convert character values to numeric values
+as.numeric(c("80", "110", "Unknown"))
+```
+
+Although R successfully converts the first two values, it cannot convert "Unknown" to a numeric value. The third value becomes `NA`.
+
+In this situation, R has produced a result, but the warning identifies a potentially important issue that should be understood before using that result.
+
+Warnings may arise for many reasons, including:
+
+- Values being converted to missing values.
+- Observations being excluded from an analysis or visualization.
+- Difficulties encountered when estimating a statistical model.
+- Potential problems with analytical procedures or specifications.
+
+Not every warning indicates that an analysis is invalid. However, analysts should understand the reason for a warning and determine whether it has important implications for the results.
+
+## Informational Messages
+
+An informational message provides information about an operation without necessarily indicating a problem.
+
+For illustrative purposes, the `message()` function can be used to display an informational message.
+
+```{r literacy-message-example, message=TRUE}
+message("Number of customers: ", nrow(customers))
+```
+
+R packages frequently generate informational messages when they are loaded or when particular functions are executed.
+
+For example, loading a package may produce messages indicating that some of its functions have the same names as functions from other packages. These messages are not necessarily errors, but they may help identify potential conflicts. Recall that the double-colon operator (`::`) can be used to explicitly identify which package's function should be used.
+
+## Troubleshooting R Code
+
+When an error or warning occurs, the following steps can help identify and address the problem:
+
+1. Read the complete error or warning message.
+2. Identify the command or code chunk that produced it.
+3. Verify relevant object names, variable names, arguments, and loaded packages.
+4. Determine whether required earlier code chunks have been executed.
+5. Use R's documentation or AI assistance to help identify the underlying issue.
+6. Modify and rerun the code as appropriate.
+7. Verify that the revised code performs the intended analytical operation.
+
+When requesting AI assistance, it is generally helpful to provide the relevant R code, the complete error or warning message, and any necessary information about the dataset or analytical task.
+
+Resolving an error does not necessarily establish that the revised code is analytically appropriate. Always verify that changes to the code have not altered the intended analysis.
+
+**Analytical Caution**
+
+Do not simply suppress warnings or modify code until it executes without errors. The objective is to understand and address the underlying problem while preserving the validity of the intended analysis.

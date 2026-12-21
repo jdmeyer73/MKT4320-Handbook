@@ -164,6 +164,7 @@ ds82 %>%
     sumtable(summ = c("notNA(x)", "mean(x)", "sd(x)",
                       "min(x)", "max(x)"),
              summ.names = c("N", "Mean", "SD", "Min", "Max"),
+
              digits = 2)
 ```
 
@@ -188,7 +189,7 @@ These correlations provide preliminary insights that can
 help inform model specification.
 
 ```{r e1_correlations}
-# Calculate pairwise relationships using complete observations
+# Calculate pairwise correlations using complete observations
 cor_matrix <- ds82 %>%
     select(all_of(metric_vars)) %>%
     cor(use = "complete.obs")
@@ -380,6 +381,7 @@ into sections that we will use throughout the remaining examples.
 library(jtools)
 
 # Examine the same model using the jtools summary
+
 summ(model1, digits = 3)
 ```
 
@@ -575,7 +577,8 @@ model1_data %>%
                linetype = "dashed") +
     stat_summary(fun = mean,
                  geom = "line",
-                 aes(group = 1), color = "blue") +
+                 aes(group = 1),
+                 color = "darkorange") +
     scale_x_date(date_breaks = "2 months",
                  date_labels = "%b %Y") +
     scale_y_continuous(labels = scales::label_dollar()) +
@@ -583,7 +586,7 @@ model1_data %>%
          y = "Residuals")
 ```
 
-The line connects the mean residuals for each week.
+The weekly mean residual line connects the mean residuals for each week.
 
 Ideally, we would not observe systematic patterns in the
 residuals over time.
@@ -632,6 +635,7 @@ the IVs included in our model.
 
 ```{r e1_model1-multicollinearity}
 # Examine variance inflation factors for Model 1
+
 summ(model1,
      vifs = TRUE,
      model.info = FALSE,
@@ -644,16 +648,16 @@ multicollinearity.
 
 As general guidelines:
 
-- VIF = 1: No variance inflation due to multicollinearity.
-- VIF above 5: Potential concern.
-- VIF above 10: Substantial concern.
+- 1 $\le$ VIF $<$5: Little concern
+- 5 $\le$ VIF $<$10: Investigate
+- VIF $\ge$ 10: Greater concern
 
 These values are guidelines rather than strict thresholds.
 
 **Key Observations**
 
 - VIFs range from 1.02 to 1.31.
-- All VIFs are well below the suggested threshold of 5.
+- All VIFs are well below 5.
 - Multicollinearity does not appear to be a concern in
   our initial regression model.
 
@@ -711,7 +715,6 @@ of this worked example. This model avoids the substantial
 multicollinearity concerns associated with including both
 flyers and endcap displays.
 
-
 ##### Overall Assessment of the Model
 
 - **Overall Model Significance:** Statistically significant
@@ -728,7 +731,7 @@ flyers and endcap displays.
 
 Although our regression model is statistically significant 
 and provides good explanatory value, our evaluation reveals 
-several concernsregarding model appropriateness.
+several concerns regarding model appropriateness.
 
 We will proceed with our initial model for instructional
 purposes but exercise caution when interpreting the results
@@ -813,6 +816,7 @@ the DV.
 
 ```{r e1_model1-standardized}
 # Compare standardized regression coefficients
+
 summ(model1,
      scale = TRUE,
      transform.response = TRUE,
@@ -1208,7 +1212,7 @@ across calendar quarters.
 # Compare sales distributions across quarters
 ds82 %>%
     ggplot(aes(x = quarter, y = sales)) +
-    geom_boxplot(alpha = 0.6) +
+    geom_boxplot() +
     scale_y_continuous(labels = scales::label_dollar()) +
     labs(x = "Calendar Quarter",
          y = "Weekly Department Sales")
@@ -1506,7 +1510,8 @@ residual_comparison %>%
                linetype = "dashed") +
     stat_summary(fun = mean,
                  geom = "line",
-                 aes(group = 1), color = "blue") +
+                 aes(group = 1),
+                 color = "darkorange") +
     facet_wrap(~ Model, nrow = 1) +
     scale_x_date(date_breaks = "3 months",
                  date_labels = "%b %Y") +
@@ -1515,7 +1520,7 @@ residual_comparison %>%
          y = "Residuals")
 ```
 
-The line represents the average residual for
+The weekly mean residual line represents the average residual for
 each week across the store locations.
 
 **Key Observations**
@@ -1542,10 +1547,13 @@ Examine the VIFs for our three alternative models.
 
 ```{r e2_models-compare-vif}
 # Compare variance inflation factors across models
+
 summ(model1, vifs = TRUE,
      model.info = FALSE, model.fit = FALSE)
+
 summ(model2, vifs = TRUE,
      model.info = FALSE, model.fit = FALSE)
+
 summ(model3, vifs = TRUE,
      model.info = FALSE, model.fit = FALSE)
 ```
@@ -2072,6 +2080,7 @@ seasonal_promo %>%
     labs(x = "Promotional Index",
          y = "Weekly Department Sales",
          color = NULL)
+
 seasonal_promo %>%
     filter(promotion %in% c("TPRs", "Flyers")) %>%
     ggplot(aes(x = index, y = sales, color = q4)) +
@@ -2090,7 +2099,6 @@ seasonal_promo %>%
          y = "Weekly Department Sales",
          color = NULL)
 ```
-
 
 **Key Observations**
 
@@ -2348,6 +2356,7 @@ multicollinearity.
 
 ```{r e3_model2-vif-comparison}
 # Examine VIFs for the additive seasonal model
+
 summ(model2,
      vifs = TRUE,
      model.info = FALSE,
@@ -2357,6 +2366,7 @@ summ(model2,
 
 ```{r e3_model4-vif-comparison}
 # Examine VIFs for the interaction model
+
 summ(model4,
      vifs = TRUE,
      model.info = FALSE,

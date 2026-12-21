@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>2 Getting to Know R and AI | MKT 4320 — Marketing Analytics</title>
+<meta name="author" content="Jeffrey Meyer">
+<meta name="description" content="Download the R Notebook for selected sections (.Rmd) Conducting marketing analytics in this course involves using R and artificial intelligence (AI) together. R provides a transparent and...">
+<meta name="generator" content="bookdown 0.48 with bs4_book()">
+<meta property="og:title" content="2 Getting to Know R and AI | MKT 4320 — Marketing Analytics">
+<meta property="og:type" content="book">
+<meta property="og:description" content="Download the R Notebook for selected sections (.Rmd) Conducting marketing analytics in this course involves using R and artificial intelligence (AI) together. R provides a transparent and...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2 Getting to Know R and AI | MKT 4320 — Marketing Analytics">
+<meta name="twitter:description" content="Download the R Notebook for selected sections (.Rmd) Conducting marketing analytics in this course involves using R and artificial intelligence (AI) together. R provides a transparent and...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="libs/kePrint-0.0.1/kePrint.js"></script><link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="Applied Analytics Handbook">MKT 4320 — Marketing Analytics</a>:
+        <small class="text-muted">Applied Analytics Handbook</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">Welcome</a></li>
+<li><a class="" href="marketing-analytics-process.html"><span class="header-section-number">1</span> The Marketing Analytics Process</a></li>
+<li><a class="active" href="getting-to-know-r-and-ai.html"><span class="header-section-number">2</span> Getting to Know R and AI</a></li>
+<li><a class="" href="linear-regression.html"><span class="header-section-number">3</span> Linear Regression</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="getting-to-know-r-and-ai" class="section level1" number="2">
+<h1>
+<span class="header-section-number">2</span> Getting to Know R and AI<a class="anchor" aria-label="anchor" href="#getting-to-know-r-and-ai"><i class="fas fa-link"></i></a>
+</h1>
+<p><a href="downloads/02-getting-to-know-r-and-ai.Rmd" download="02-getting-to-know-r-and-ai.Rmd">Download the R Notebook for selected sections (.Rmd)</a></p>
+<p>Conducting marketing analytics in this course involves using R and artificial intelligence (AI) together. R provides a transparent and reproducible analytical environment, while AI assists with generating, understanding, and troubleshooting analytical code.</p>
+<p>The objective of this chapter is not to develop independent programming proficiency in R. Rather, it is to develop the knowledge and skills necessary to conduct, understand, and verify marketing analyses using these tools.</p>
+<div id="getting-to-know-r-and-rstudio" class="section level2 unnumbered">
+<h2>Getting to Know R and RStudio<a class="anchor" aria-label="anchor" href="#getting-to-know-r-and-rstudio"><i class="fas fa-link"></i></a>
+</h2>
+<p><a href="resources/quick-references/using-r-rstudio.pdf">Download the Using R/RStudio Quick Reference (PDF)</a></p>
+<div id="our-analytical-environment" class="section level3 unnumbered">
+<h3>Our Analytical Environment<a class="anchor" aria-label="anchor" href="#our-analytical-environment"><i class="fas fa-link"></i></a>
+</h3>
+<p>Throughout this course, we will conduct marketing analyses using R and RStudio within the classroom computing environment provided by the Ohio Supercomputer Center (OSC).</p>
+<p>These three components serve different but complementary purposes.</p>
+<ul>
+<li>
+<strong>R</strong> is a programming language and statistical computing environment used for data manipulation, visualization, statistical analysis, and analytical modeling.</li>
+<li>
+<strong>RStudio</strong> is an integrated development environment (IDE) that provides a convenient interface for working with R, managing files, executing code, and examining analytical results.</li>
+<li>
+<strong>The Ohio Supercomputer Center (OSC)</strong> hosts our classroom computing environment, allowing us to access RStudio through a web browser.</li>
+</ul>
+<p>Using OSC provides a consistent analytical environment with the R packages and course datasets needed throughout the semester. This reduces the need for students to install and configure analytical software on their own computers.</p>
+<p>Students may also use a compatible local installation of R and RStudio, although instructional demonstrations and course-specific technical guidance will primarily focus on the OSC classroom environment.</p>
+<p>Instructions for accessing the OSC classroom environment are available through Canvas.</p>
+</div>
+<div id="navigating-the-rstudio-interface" class="section level3 unnumbered">
+<h3>Navigating the RStudio Interface<a class="anchor" aria-label="anchor" href="#navigating-the-rstudio-interface"><i class="fas fa-link"></i></a>
+</h3>
+<p>RStudio organizes its interface into several panes that serve different purposes. Although the layout can be customized, the default arrangement when a Notebook is open typically consists of four primary panes.</p>
+<div class="float">
+<img src="images/rstudio-interface.png" style="width:90.0%" alt="The four primary panes of the RStudio interface."><div class="figcaption">The four primary panes of the RStudio interface.</div>
+</div>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Pane</th>
+<th align="left">Primary Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Source</td>
+<td align="left">Create, edit, and execute R Notebooks and other source files.</td>
+</tr>
+<tr class="even">
+<td align="left">Console</td>
+<td align="left">Interact directly with R, execute commands, and examine messages, errors, and output.</td>
+</tr>
+<tr class="odd">
+<td align="left">Environment</td>
+<td align="left">View datasets and other objects currently available within the R session.</td>
+</tr>
+<tr class="even">
+<td align="left">Files, Plots, Packages, Help, and Viewer</td>
+<td align="left">Manage files, examine visualizations, access package information and documentation, and view specialized analytical output.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Throughout this course, most of your analytical work will take place within R Notebooks in the Source pane. Depending on the Notebook configuration and the type of analytical output, results may appear directly below the corresponding code chunk, in the Console, or in another RStudio pane.</p>
+<p>The Console is particularly useful for entering commands interactively, exploring data, testing code, and troubleshooting problems. However, code needed to reproduce an analysis should be retained in the Notebook rather than entered only in the Console.</p>
+<p>You are not expected to become familiar with every feature of RStudio. As we progress through the course, we will focus on the features that are most relevant to conducting marketing analytics.</p>
+</div>
+<div id="working-with-r-notebooks" class="section level3 unnumbered">
+<h3>Working with R Notebooks<a class="anchor" aria-label="anchor" href="#working-with-r-notebooks"><i class="fas fa-link"></i></a>
+</h3>
+<p>Throughout this course, we will use R Notebooks to conduct and document our marketing analyses. An R Notebook is an RMarkdown document (<code>.Rmd</code>) that combines written text, executable R code, and analytical output within a single document.</p>
+<div class="float">
+<img src="images/annotated-notebook.png" style="width:90.0%" alt="An R Notebook illustrating instructions and questions, R code, analytical output, and a written response."><div class="figcaption">An R Notebook illustrating instructions and questions, R code, analytical output, and a written response.</div>
+</div>
+<p>An R Notebook can contain four important elements:</p>
+<ul>
+<li>
+<strong>Instructions and questions:</strong> Describe the analytical tasks to be completed.</li>
+<li>
+<strong>R code:</strong> Contains the commands used to conduct the analysis.</li>
+<li>
+<strong>Analytical output:</strong> Displays the results generated by executing the R code.</li>
+<li>
+<strong>Written responses:</strong> Communicate the analyst’s findings, interpretations, and managerial recommendations.</li>
+</ul>
+<p>For most assignments, you will be provided with an R Notebook template containing the required analytical tasks and designated locations for your code and written responses.</p>
+<p>You will use AI to assist with generating and understanding R code, execute that code within the Notebook, examine the resulting output, and develop your own written responses.</p>
+<p>One of the primary advantages of using R Notebooks is that they support analytical reproducibility. Rather than retaining only the results of an analysis, the Notebook also preserves the code used to generate those results. This allows the analytical procedures to be reviewed, repeated, and verified.</p>
+<p>You do not need to master the full range of RMarkdown formatting capabilities. Our focus will be on using R Notebooks effectively to conduct and document marketing analyses.</p>
+</div>
+<div id="working-with-r-code-chunks" class="section level3 unnumbered">
+<h3>Working with R Code Chunks<a class="anchor" aria-label="anchor" href="#working-with-r-code-chunks"><i class="fas fa-link"></i></a>
+</h3>
+<p>R Notebooks distinguish ordinary written text from executable R code through the use of <strong>code chunks</strong>. A code chunk contains one or more R commands that can be executed together.</p>
+<p>An R code chunk begins with an opening code fence containing <code>{r}</code> and ends with a closing code fence. Code chunks can also be given descriptive names, such as <code>question01</code>, to help organize the analytical work.</p>
+<p>Most assignment Notebook templates provided in this course will already contain code chunks in the appropriate locations.</p>
+<div id="entering-and-executing-r-code" class="section level4 unnumbered">
+<h4>Entering and Executing R Code<a class="anchor" aria-label="anchor" href="#entering-and-executing-r-code"><i class="fas fa-link"></i></a>
+</h4>
+<p>The general procedure for working with a code chunk is:</p>
+<ol style="list-style-type: decimal">
+<li>Enter or paste the R code into the designated code chunk.</li>
+<li>Execute the code.</li>
+<li>Examine the resulting analytical output.</li>
+<li>Modify and rerun the code if necessary.</li>
+</ol>
+<p>There are two common ways to execute R code within a Notebook:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Execution Method</th>
+<th align="left">How to Execute</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Entire code chunk</td>
+<td align="left">Click the green Run Current Chunk button in the upper-right corner of the chunk.</td>
+</tr>
+<tr class="even">
+<td align="left">Individual line or selected lines</td>
+<td align="left">Position the cursor on the desired line, or highlight the desired code, and press Ctrl + Enter (Windows) or Cmd + Enter (Mac).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Executing individual commands or selected portions of code can be particularly useful when examining how code works, exploring data, or troubleshooting problems. However, some R commands span multiple lines, in which case the complete command should be executed together.</p>
+<p>When copying AI-generated R code into an existing code chunk, copy only the R code itself. Do not include additional code fences or other formatting that may appear in the AI response.</p>
+</div>
+<div id="comments-in-r-code" class="section level4 unnumbered">
+<h4>Comments in R Code<a class="anchor" aria-label="anchor" href="#comments-in-r-code"><i class="fas fa-link"></i></a>
+</h4>
+<p>Comments are used to document R code and explain the purpose of analytical operations. Within a code chunk, comments begin with the pound sign (<code>#</code>). R ignores commented text when executing the code.</p>
+<p>Comments can appear on separate lines or following an R command.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate average customer spending</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 110</code></pre>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate total customer spending</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span><span class="op">)</span><span class="op">)</span>  <span class="co"># Total for three customers</span></span></code></pre></div>
+<pre><code>## [1] 330</code></pre>
+<p>Comments are particularly useful for:</p>
+<ul>
+<li>Describing the purpose of an analytical operation.</li>
+<li>Identifying important analytical decisions or settings.</li>
+<li>Organizing sections of code.</li>
+<li>Making code easier to understand, review, and troubleshoot.</li>
+</ul>
+<p>Comments can also be used to temporarily prevent a command from being executed without deleting it.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 110</code></pre>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># sum(c(80, 110, 140))</span></span></code></pre></div>
+<p>In this example, only the <code><a href="https://rdrr.io/r/base/mean.html">mean()</a></code> function is executed because the second command has been commented out.</p>
+<p>RStudio provides a keyboard shortcut for commenting or uncommenting selected lines of code:</p>
+<ul>
+<li>
+<strong>Windows/Linux:</strong> Ctrl + Shift + C</li>
+<li>
+<strong>Mac:</strong> Cmd + Shift + C</li>
+</ul>
+<p>AI-generated code frequently includes comments explaining the purpose of individual commands or groups of commands. These comments can help you understand the code and should generally be retained when they provide useful information.</p>
+<p>Effective comments explain the purpose of analytical operations and important analytical decisions rather than simply restating what each line of code does.</p>
+</div>
+<div id="working-with-multiple-code-chunks" class="section level4 unnumbered">
+<h4>Working with Multiple Code Chunks<a class="anchor" aria-label="anchor" href="#working-with-multiple-code-chunks"><i class="fas fa-link"></i></a>
+</h4>
+<p>An R Notebook typically contains multiple code chunks that represent different analytical tasks. These chunks may depend on datasets, variables, or other analytical objects created in earlier chunks.</p>
+<p>Consequently, code chunks generally need to be executed in a logical sequence. If an earlier chunk is modified, subsequent chunks that depend on its results may also need to be executed again.</p>
+<p>Working incrementally allows the analyst to examine results, identify potential concerns, and address problems before proceeding to the next analytical task.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>An effective R Notebook should contain all of the code necessary to reproduce the analysis. Code chunks should be organized so that the analysis can be conducted sequentially from a fresh R session.</p>
+</div>
+</div>
+</div>
+<div id="r-notebooks-vs.-r-sessions" class="section level3 unnumbered">
+<h3>R Notebooks vs. R Sessions<a class="anchor" aria-label="anchor" href="#r-notebooks-vs.-r-sessions"><i class="fas fa-link"></i></a>
+</h3>
+<p>An important distinction when working with R Notebooks is the difference between a saved Notebook file and the active R session.</p>
+<p>The saved Notebook contains the code and written text associated with an analysis. The active R session contains the packages, datasets, and analytical objects that are currently available to R.</p>
+<p>When R code is executed, it may create objects that can be used by subsequent commands. Many of these objects can be viewed in the Environment pane of RStudio.</p>
+<p>For example, consider two code chunks:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Code Chunk</th>
+<th align="left">R Code</th>
+<th align="left">Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Chunk 1</td>
+<td align="left"><code>spending &lt;- c(80, 110, 140)</code></td>
+<td align="left">Create an object called <code>spending</code>.</td>
+</tr>
+<tr class="even">
+<td align="left">Chunk 2</td>
+<td align="left"><code>mean(spending)</code></td>
+<td align="left">Calculate the mean of the values stored in <code>spending</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If both chunks are executed sequentially, the second chunk produces a mean of 110.</p>
+<p>However, if the second chunk is executed in a fresh R session before the first chunk has been executed, R will generate an error indicating that the object <code>spending</code> cannot be found.</p>
+<p>Similar problems may occur when attempting to use datasets, functions from packages that have not been loaded, or analytical objects that were created during a previous R session.</p>
+<p>When returning to a Notebook in a new R session, it may be necessary to rerun earlier code chunks to recreate the objects needed for subsequent analyses.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>Saving an R Notebook preserves the instructions for conducting an analysis, but it does not guarantee that the objects created by those instructions will be available in a future R session. A reproducible Notebook should contain all the code necessary to recreate those objects.</p>
+</div>
+</div>
+</div>
+<div id="understanding-r-code" class="section level2 unnumbered">
+<h2>Understanding R Code<a class="anchor" aria-label="anchor" href="#understanding-r-code"><i class="fas fa-link"></i></a>
+</h2>
+<p>Although AI can assist with generating R code, developing a basic understanding of that code is essential for conducting credible and reproducible analyses. The objective is to develop <strong>functional code literacy</strong>, which is the ability to understand what analytical code accomplishes, recognize important inputs and settings, make basic modifications, and troubleshoot problems with AI assistance.</p>
+<div id="r-objects-and-assignment" class="section level3 unnumbered">
+<h3>R Objects and Assignment<a class="anchor" aria-label="anchor" href="#r-objects-and-assignment"><i class="fas fa-link"></i></a>
+</h3>
+<p>R uses objects to store information that can be accessed and reused throughout an analysis. An object may contain a single value, a collection of values, an entire dataset, a statistical model, or other analytical results.</p>
+<p>The assignment operator (<code>&lt;-</code>) is commonly used to create or modify objects in R. The result of the expression on the right side of the operator is assigned to the object named on the left side. RStudio provides a keyboard shortcut for inserting the assignment operator, including the surrounding spaces:</p>
+<ul>
+<li>
+<strong>Windows/Linux:</strong> Alt + Minus (-)</li>
+<li>
+<strong>Mac:</strong> Option + Minus (-)</li>
+</ul>
+<p>For example, suppose we want to store the spending values for three customers and calculate their average spending.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Store customer spending values to object called "spending"</span></span>
+<span><span class="va">spending</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Calculate average spending and store to object called "average_spending"</span></span>
+<span><span class="va">average_spending</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Display the "average_spending" object</span></span>
+<span><span class="va">average_spending</span></span></code></pre></div>
+<pre><code>## [1] 110</code></pre>
+<p>In this example, <code>spending</code> contains the individual spending values, while <code>average_spending</code> contains the calculated mean. Both objects can be used in subsequent analytical procedures.</p>
+<p>A few important considerations when working with R objects include:</p>
+<ul>
+<li>Object names should be descriptive and meaningful.</li>
+<li>Object names are case-sensitive. For example, <code>spending</code> and <code>Spending</code> are different objects.</li>
+<li>Assigning a new value to an existing object replaces its previous contents.</li>
+<li>Objects must be created or loaded before they can be used.</li>
+</ul>
+<p>Recognizing how objects are created and used is particularly important when reviewing AI-generated code and conducting analyses that build upon previous analytical steps.</p>
+</div>
+<div id="vectors" class="section level3 unnumbered">
+<h3>Vectors<a class="anchor" aria-label="anchor" href="#vectors"><i class="fas fa-link"></i></a>
+</h3>
+<p>A vector is one of the fundamental types of objects in R. Vectors contain individual values organized in a specified order.</p>
+<p>The <code><a href="https://rdrr.io/r/base/c.html">c()</a></code> function, which stands for combine, is commonly used to create vectors. For example, we can create a numeric vector containing customer spending values or a character vector containing variable names.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create a numeric vector</span></span>
+<span><span class="va">spending</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Create a character vector</span></span>
+<span><span class="va">selected_variables</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"membership"</span>, <span class="st">"spending"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">spending</span></span></code></pre></div>
+<pre><code>## [1]  80 110 140</code></pre>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">selected_variables</span></span></code></pre></div>
+<pre><code>## [1] "membership" "spending"</code></pre>
+<p>A standard atomic vector contains values of the same data type. For example, a numeric vector contains numbers, while a character vector contains text.</p>
+<p>Vectors are frequently used in marketing analytics to:</p>
+<ul>
+<li>Store individual data values.</li>
+<li>Specify variables to include in an analysis.</li>
+<li>Identify categories or groups.</li>
+<li>Specify values for predictions or scenario comparisons.</li>
+<li>Provide multiple values to an R function.</li>
+</ul>
+<div id="examining-and-accessing-vectors" class="section level4 unnumbered">
+<h4>Examining and Accessing Vectors<a class="anchor" aria-label="anchor" href="#examining-and-accessing-vectors"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://rdrr.io/r/base/length.html">length()</a></code> function identifies the number of values in a vector.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 3</code></pre>
+<p>Individual values can be accessed using square brackets (<code>[]</code>). R begins numbering vector positions at 1.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Access the second value</span></span>
+<span><span class="va">spending</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span></code></pre></div>
+<pre><code>## [1] 110</code></pre>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Access the first and third values</span></span>
+<span><span class="va">spending</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code>## [1]  80 140</code></pre>
+</div>
+<div id="creating-sequences-of-values" class="section level4 unnumbered">
+<h4>Creating Sequences of Values<a class="anchor" aria-label="anchor" href="#creating-sequences-of-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>The colon operator (<code>:</code>) and the <code><a href="https://rdrr.io/r/base/seq.html">seq()</a></code> function provide convenient ways to create sequences of numeric values.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create a sequence of integers</span></span>
+<span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span></span></code></pre></div>
+<pre><code>## [1] 1 2 3 4 5</code></pre>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create a sequence of spending values</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">0</span>, to <span class="op">=</span> <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1]   0  50 100 150 200</code></pre>
+<p>Numeric sequences are particularly useful when specifying values for predictions, visualizations, and comparisons of alternative marketing scenarios.</p>
+<p>Although you are not expected to memorize all the ways in which vectors can be created or manipulated, recognizing vectors is important for understanding AI-generated R code.</p>
+</div>
+</div>
+<div id="data-frames" class="section level3 unnumbered">
+<h3>Data Frames<a class="anchor" aria-label="anchor" href="#data-frames"><i class="fas fa-link"></i></a>
+</h3>
+<p>One of the most important types of objects used in marketing analytics is the <strong>data frame</strong>. A data frame organizes data into rows and columns, much like a spreadsheet.</p>
+<ul>
+<li>Each <strong>row</strong> typically represents an observation, such as a customer, transaction, product, or retail location.</li>
+<li>Each <strong>column</strong> represents a variable describing those observations.</li>
+<li>Each <strong>cell</strong> contains the value of a particular variable for a particular observation.</li>
+</ul>
+<p>Understanding what each row represents, often referred to as the <strong>unit of analysis</strong>, is essential for conducting and interpreting marketing analyses.</p>
+<div id="an-example-data-frame" class="section level4 unnumbered">
+<h4>An Example Data Frame<a class="anchor" aria-label="anchor" href="#an-example-data-frame"><i class="fas fa-link"></i></a>
+</h4>
+<p>Consider a small hypothetical dataset containing information about six retail customers. The dataset includes a customer identifier, loyalty program membership status, customer spending, and number of purchases.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create an illustrative customer dataset</span></span>
+<span><span class="va">customers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>    customer_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"C001"</span>, <span class="st">"C002"</span>, <span class="st">"C003"</span>, <span class="st">"C004"</span>, <span class="st">"C005"</span>, <span class="st">"C006"</span><span class="op">)</span>,</span>
+<span>    membership <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Nonmember"</span>, <span class="st">"Member"</span>, <span class="st">"Member"</span>,</span>
+<span>                   <span class="st">"Nonmember"</span>, <span class="st">"Member"</span>, <span class="st">"Nonmember"</span><span class="op">)</span>,</span>
+<span>    spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">110</span>, <span class="fl">140</span>, <span class="fl">100</span>, <span class="fl">160</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    purchases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">customers</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4
+## 4        C004  Nonmember      100         2
+## 5        C005     Member      160         5
+## 6        C006  Nonmember       NA         1</code></pre>
+<p>The resulting data frame contains six observations and four variables. Each observation represents an individual customer.</p>
+<p>Although the example above demonstrates how a data frame can be created manually, most analyses in this course will use existing datasets. You are not expected to memorize the syntax for manually creating data frames.</p>
+</div>
+<div id="examining-a-data-frame" class="section level4 unnumbered">
+<h4>Examining a Data Frame<a class="anchor" aria-label="anchor" href="#examining-a-data-frame"><i class="fas fa-link"></i></a>
+</h4>
+<p>Several R functions are useful for becoming familiar with a dataset.</p>
+<p>The <code><a href="https://rdrr.io/r/base/dim.html">dim()</a></code> function reports the dimensions of a data frame, returning the number of rows followed by the number of columns.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine the dimensions of the dataset</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 6 4</code></pre>
+<p>The <code><a href="https://rdrr.io/r/base/names.html">names()</a></code> function returns the names of the variables contained in a data frame.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine variable names</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] "customer_id" "membership"  "spending"    "purchases"</code></pre>
+<p>The <code><a href="https://rdrr.io/r/utils/head.html">head()</a></code> function displays the first few observations of a data frame (six by default). This is particularly useful when working with larger datasets.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine the first few observations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4
+## 4        C004  Nonmember      100         2
+## 5        C005     Member      160         5
+## 6        C006  Nonmember       NA         1</code></pre>
+<p>Within RStudio, the <code><a href="https://rdrr.io/r/utils/View.html">View()</a></code> function opens a data frame in an interactive, spreadsheet-like viewer. This is particularly useful when examining individual observations and variable values.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/View.html">View</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="accessing-individual-variables" class="section level4 unnumbered">
+<h4>Accessing Individual Variables<a class="anchor" aria-label="anchor" href="#accessing-individual-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>The dollar sign (<code>$</code>) can be used to access an individual variable within a data frame. The name of the data frame is specified before the dollar sign, and the name of the variable is specified after it.</p>
+<p>For example, we can access the spending variable within the <code>customers</code> data frame as follows:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Access the spending variable</span></span>
+<span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span></span></code></pre></div>
+<pre><code>## [1]  80 110 140 100 160  NA</code></pre>
+<p>This returns a vector containing the spending values for the individual customers.</p>
+<p>The dollar sign notation is commonly used when performing analytical operations on individual variables. For example, <code>mean(customers$spending)</code> requests the mean of the spending variable.</p>
+<p>Notice that one customer’s spending value is recorded as <code>NA</code>, indicating a missing value. As we will discuss later, missing values can affect the results of analytical operations.</p>
+</div>
+<div id="working-with-variables-using-with" class="section level4 unnumbered">
+<h4>Working with Variables Using <code>with()</code><a class="anchor" aria-label="anchor" href="#working-with-variables-using-with"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://rdrr.io/r/base/with.html">with()</a></code> function provides an alternative to using the dollar sign (<code>$</code>) when working with variables from a data frame.</p>
+<p>The general syntax is <code>with(dataframe, expression)</code>, where the first argument identifies the data frame and the second specifies the operation to perform.</p>
+<p>For example, the following two commands accomplish the same analytical task:</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate mean purchases using dollar sign notation</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">purchases</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 2.833333</code></pre>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate mean purchases using with()</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="va">customers</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">purchases</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 2.833333</code></pre>
+<p>The <code><a href="https://rdrr.io/r/base/with.html">with()</a></code> function is particularly useful when an analytical operation involves multiple variables from the same data frame. For example, the <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> function can be used to examine the frequency of different combinations of loyalty program membership and number of purchases.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="va">customers</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">membership</span>, <span class="va">purchases</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##            purchases
+## membership  1 2 3 4 5
+##   Member    0 0 1 1 1
+##   Nonmember 1 2 0 0 0</code></pre>
+<p>Notice that the individual variable names can be referenced directly within the expression without repeatedly specifying the data frame name.</p>
+<p>Both dollar sign notation and <code><a href="https://rdrr.io/r/base/with.html">with()</a></code> are valid approaches. Recognizing these alternative approaches is useful when reviewing AI-generated R code.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>Before conducting an analysis, understand what the observations represent, which variables are available, and how those variables are measured. This information is also important when communicating analytical requirements to AI.</p>
+</div>
+</div>
+</div>
+<div id="variable-types" class="section level3 unnumbered">
+<h3>Variable Types<a class="anchor" aria-label="anchor" href="#variable-types"><i class="fas fa-link"></i></a>
+</h3>
+<p>Variables in a data frame can contain different types of information. Understanding variable types is important because R may handle variables differently depending on how they are represented.</p>
+<p>The following variable types are particularly relevant to marketing analytics.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Variable Type</th>
+<th align="left">Description</th>
+<th align="left">Marketing Examples</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Numeric</td>
+<td align="left">Numerical values, including integers and decimal values.</td>
+<td align="left">Customer spending, age, number of purchases</td>
+</tr>
+<tr class="even">
+<td align="left">Character</td>
+<td align="left">Text values.</td>
+<td align="left">Customer identifiers, product names, geographic regions</td>
+</tr>
+<tr class="odd">
+<td align="left">Factor</td>
+<td align="left">Categorical values with a defined set of categories (levels).</td>
+<td align="left">Membership status, customer segment, brand choice</td>
+</tr>
+<tr class="even">
+<td align="left">Logical</td>
+<td align="left">Values indicating whether a condition is true or false.</td>
+<td align="left">Purchased or did not purchase, eligible or ineligible</td>
+</tr>
+</tbody>
+</table></div>
+<div id="examining-variable-types" class="section level4 unnumbered">
+<h4>Examining Variable Types<a class="anchor" aria-label="anchor" href="#examining-variable-types"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://rdrr.io/r/utils/str.html">str()</a></code> function provides an overview of the structure of an R object. When applied to a data frame, it displays information about the observations, variables, and variable types.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine the structure of the customer dataset</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html">str</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## 'data.frame':    6 obs. of  4 variables:
+##  $ customer_id: chr  "C001" "C002" "C003" "C004" ...
+##  $ membership : chr  "Nonmember" "Member" "Member" "Nonmember" ...
+##  $ spending   : num  80 110 140 100 160 NA
+##  $ purchases  : num  2 3 4 2 5 1</code></pre>
+<p>When examining the structure of a data frame, common abbreviations include:</p>
+<ul>
+<li>
+<code>num</code>: Numeric</li>
+<li>
+<code>int</code>: Integer</li>
+<li>
+<code>chr</code>: Character</li>
+<li>
+<code>Factor</code>: Factor</li>
+<li>
+<code>logi</code>: Logical</li>
+</ul>
+<p>The <code><a href="https://rdrr.io/r/base/class.html">class()</a></code> function can also be used to identify the class of an individual variable.</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine the classes of individual variables</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] "numeric"</code></pre>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">membership</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] "character"</code></pre>
+</div>
+<div id="numeric-and-character-variables" class="section level4 unnumbered">
+<h4>Numeric and Character Variables<a class="anchor" aria-label="anchor" href="#numeric-and-character-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>Numeric variables contain numerical values that can be used in mathematical operations. Examples include customer spending, product prices, and the number of purchases.</p>
+<p>Character variables contain text. Examples include product names, customer identifiers, and descriptive category labels.</p>
+<p>Although some categorical variables may be represented using numbers, this does not necessarily mean that they should be treated as numeric variables for analytical purposes. For example, customer segments coded as 1, 2, and 3 represent categories rather than meaningful numerical quantities.</p>
+</div>
+<div id="factor-variables" class="section level4 unnumbered">
+<h4>Factor Variables<a class="anchor" aria-label="anchor" href="#factor-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>Factors are particularly important in statistical analysis because they explicitly represent categorical variables. Each category within a factor is referred to as a <strong>level</strong>.</p>
+<p>In our customer dataset, the <code>membership</code> variable is currently stored as a character variable. The <code><a href="https://rdrr.io/r/base/factor.html">factor()</a></code> function can be used to convert it into a factor. The <code>levels</code> argument can be used to specify the categories and their order.</p>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Convert membership status to a factor</span></span>
+<span><span class="va">customers</span><span class="op">$</span><span class="va">membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
+<span>    <span class="va">customers</span><span class="op">$</span><span class="va">membership</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Nonmember"</span>, <span class="st">"Member"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">membership</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] "factor"</code></pre>
+<p>The <code><a href="https://rdrr.io/r/base/levels.html">levels()</a></code> function identifies the categories associated with a factor variable.</p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Examine membership categories</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/levels.html">levels</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">membership</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] "Nonmember" "Member"</code></pre>
+<p>Specifying factor levels can be important because their order may affect the presentation of analytical results and the reference category used by certain statistical methods.</p>
+<p>We will encounter this consideration when analyzing categorical variables in techniques such as linear and logistic regression.</p>
+</div>
+<div id="logical-variables" class="section level4 unnumbered">
+<h4>Logical Variables<a class="anchor" aria-label="anchor" href="#logical-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>Logical variables contain the values <code>TRUE</code> and <code>FALSE</code> and are commonly used to represent whether a particular condition is satisfied.</p>
+<p>For example, the comparison operator <code>==</code> tests whether two values are equal. We can use it to determine which customers are loyalty program members.</p>
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Identify loyalty program members</span></span>
+<span><span class="va">is_member</span> <span class="op">&lt;-</span> <span class="va">customers</span><span class="op">$</span><span class="va">membership</span> <span class="op">==</span> <span class="st">"Member"</span></span>
+<span></span>
+<span><span class="va">is_member</span></span></code></pre></div>
+<pre><code>## [1] FALSE  TRUE  TRUE FALSE  TRUE FALSE</code></pre>
+<p>Notice that R evaluates the condition for each customer and returns a corresponding logical value.</p>
+<p>Logical values are particularly useful when filtering data, identifying observations that meet specific conditions, and creating new variables.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>The way a variable is stored in R does not necessarily reflect how it should be analyzed. For example, numerical codes may represent categories rather than quantitative measurements. Always consider the meaning of a variable before accepting an analytical procedure or AI-generated code that uses it.</p>
+</div>
+</div>
+</div>
+<div id="missing-values" class="section level3 unnumbered">
+<h3>Missing Values<a class="anchor" aria-label="anchor" href="#missing-values"><i class="fas fa-link"></i></a>
+</h3>
+<p>Real-world marketing datasets frequently contain missing information. For example, customers may not respond to particular survey questions, demographic information may be unavailable, or transaction records may be incomplete.</p>
+<p>In R, missing values are typically represented by <code>NA</code>.</p>
+<p>A missing value is not the same as zero. For example, a customer with spending recorded as zero made no purchases during the period, whereas a customer with spending recorded as <code>NA</code> has an unknown or unavailable spending value.</p>
+<div id="identifying-missing-values" class="section level4 unnumbered">
+<h4>Identifying Missing Values<a class="anchor" aria-label="anchor" href="#identifying-missing-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://rdrr.io/r/base/NA.html">is.na()</a></code> function determines whether individual values are missing. It returns <code>TRUE</code> for missing values and <code>FALSE</code> for nonmissing values.</p>
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Identify missing spending values</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] FALSE FALSE FALSE FALSE FALSE  TRUE</code></pre>
+<p>The <code><a href="https://rdrr.io/r/base/sum.html">sum()</a></code> function can be used with <code><a href="https://rdrr.io/r/base/NA.html">is.na()</a></code> to count the number of missing values because R treats logical values of <code>TRUE</code> as 1 and <code>FALSE</code> as 0 when used in this calculation.</p>
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Count missing spending values</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 1</code></pre>
+<p>To examine missing values across an entire data frame, the <code><a href="https://rdrr.io/r/base/colSums.html">colSums()</a></code> function can be combined with <code><a href="https://rdrr.io/r/base/NA.html">is.na()</a></code> to calculate the number of missing values within each column.</p>
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Count missing values for each variable</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## customer_id  membership    spending   purchases 
+##           0           0           1           0</code></pre>
+</div>
+<div id="performing-calculations-with-missing-values" class="section level4 unnumbered">
+<h4>Performing Calculations with Missing Values<a class="anchor" aria-label="anchor" href="#performing-calculations-with-missing-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>Missing values can affect the results of analytical operations. For example, the <code><a href="https://rdrr.io/r/base/mean.html">mean()</a></code> function returns a missing value by default when any of the values being averaged are missing.</p>
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate mean spending</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] NA</code></pre>
+<p>Many R functions include an argument called <code>na.rm</code>, which specifies whether missing values should be removed from the calculation. Setting <code>na.rm = TRUE</code> allows the calculation to be performed using the available, nonmissing values.</p>
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate mean spending using nonmissing observations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 118</code></pre>
+<p>The resulting mean of 118 is based on the five customers with observed spending values rather than all six customers.</p>
+<p>Notice that using <code>na.rm = TRUE</code> does not permanently remove observations from the data frame or replace their missing values. It simply excludes missing values from this particular calculation.</p>
+</div>
+<div id="analytical-implications-of-missing-values" class="section level4 unnumbered">
+<h4>Analytical Implications of Missing Values<a class="anchor" aria-label="anchor" href="#analytical-implications-of-missing-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>Different R functions and analytical methods handle missing values differently. Some return missing results, some automatically exclude observations, and others may require the analyst to specify how missing values should be handled.</p>
+<p>Missing values can have important analytical implications, including:</p>
+<ul>
+<li>Reducing the number of observations available for analysis.</li>
+<li>Causing different analyses to use different sets of observations.</li>
+<li>Introducing potential bias if observations with missing values differ systematically from those with available values.</li>
+</ul>
+<p>Additionally, some datasets use special codes, such as -999 or “Unknown”, to represent missing information. R does not automatically recognize these codes as missing values. The analyst should consult the dataset documentation to determine how missing information is represented.</p>
+<p>The appropriate treatment of missing values depends on the available data, the analytical method, and the marketing objective.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Excluding missing values may be appropriate for a particular calculation, but it is not automatically the best approach for every analysis. When reviewing AI-generated code, understand how missing values are handled and recognize the potential implications for the results.</p>
+</div>
+</div>
+</div>
+<div id="functions-and-arguments" class="section level3 unnumbered">
+<h3>Functions and Arguments<a class="anchor" aria-label="anchor" href="#functions-and-arguments"><i class="fas fa-link"></i></a>
+</h3>
+<p>Functions are used to perform operations in R. Throughout this course, we will use functions to explore data, calculate statistics, create visualizations, estimate statistical models, and evaluate analytical results.</p>
+<p>A typical function consists of a function name followed by parentheses containing one or more <strong>arguments</strong>. Arguments provide information about what the function should do and how it should perform the requested operation.</p>
+<p>For example, the <code><a href="https://rdrr.io/r/base/mean.html">mean()</a></code> function calculates the arithmetic mean of a collection of numerical values.</p>
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">spending</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 118</code></pre>
+<p>In this example:</p>
+<ul>
+<li>
+<code>mean</code> is the function name.</li>
+<li>
+<code>customers$spending</code> identifies the values being analyzed.</li>
+<li>
+<code>na.rm = TRUE</code> instructs the function to exclude missing values from the calculation.</li>
+</ul>
+<p>Understanding function arguments is particularly important when reviewing AI-generated code because different argument values can affect analytical results.</p>
+<div id="default-argument-values" class="section level4 unnumbered">
+<h4>Default Argument Values<a class="anchor" aria-label="anchor" href="#default-argument-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>Many R functions have default values for some of their arguments. If the analyst does not specify a value for an optional argument, the function uses its default value.</p>
+<p>For example, the <code><a href="https://rdrr.io/r/utils/head.html">head()</a></code> function displays the first six observations of a data frame by default. The <code>n</code> argument can be used to specify a different number of observations.</p>
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Display the first six observations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4
+## 4        C004  Nonmember      100         2
+## 5        C005     Member      160         5
+## 6        C006  Nonmember       NA         1</code></pre>
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Display the first three observations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4</code></pre>
+<p>Default argument values are not necessarily appropriate for every analytical task. Analysts should recognize important arguments that can affect the analysis and verify that appropriate values are being used.</p>
+</div>
+<div id="named-and-positional-arguments" class="section level4 unnumbered">
+<h4>Named and Positional Arguments<a class="anchor" aria-label="anchor" href="#named-and-positional-arguments"><i class="fas fa-link"></i></a>
+</h4>
+<p>Arguments can often be specified using either their names or their positions within a function.</p>
+<p>For example, the following commands both request the first three observations of the customer dataset.</p>
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Specify the number of observations by position</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4</code></pre>
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Specify the number of observations by name</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4</code></pre>
+<p>Using named arguments can make code easier to understand, particularly when a function has several arguments.</p>
+<p>Notice that the equals sign (<code>=</code>) is used to specify the value of a named argument. This is different from using the assignment operator (<code>&lt;-</code>) to store a result in an R object.</p>
+</div>
+<div id="nested-functions" class="section level4 unnumbered">
+<h4>Nested Functions<a class="anchor" aria-label="anchor" href="#nested-functions"><i class="fas fa-link"></i></a>
+</h4>
+<p>An R function can be used as an argument within another function. This is commonly referred to as nesting functions.</p>
+<p>For example, the <code><a href="https://rdrr.io/r/base/Round.html">round()</a></code> function rounds a numerical value to a specified number of decimal places. We can combine it with the <code><a href="https://rdrr.io/r/base/mean.html">mean()</a></code> function to calculate mean purchases and round the result to one decimal place.</p>
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate and round mean purchases</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">purchases</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 2.8</code></pre>
+<p>When reading nested functions, it is often helpful to begin with the innermost function and work outward. In this example, R first calculates the mean and then rounds the resulting number.</p>
+<p>Alternatively, the same operations could be performed separately by storing the intermediate result in an object.</p>
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate and store mean purchases</span></span>
+<span><span class="va">average_purchases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">customers</span><span class="op">$</span><span class="va">purchases</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Round the calculated mean</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">average_purchases</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 2.8</code></pre>
+<p>Both approaches produce the same result. Separating operations can sometimes make more complex analytical code easier to understand and troubleshoot.</p>
+</div>
+<div id="accessing-function-documentation" class="section level4 unnumbered">
+<h4>Accessing Function Documentation<a class="anchor" aria-label="anchor" href="#accessing-function-documentation"><i class="fas fa-link"></i></a>
+</h4>
+<p>R provides built-in documentation describing the purpose, arguments, default settings, and expected results of functions.</p>
+<p>The question mark (<code>?</code>) can be placed before a function name to access its documentation in RStudio.</p>
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Open the documentation for the round function</span></span>
+<span><span class="op">?</span><span class="va">round</span></span></code></pre></div>
+<p>Function documentation typically includes:</p>
+<ul>
+<li>
+<strong>Description:</strong> Explains the purpose of the function.</li>
+<li>
+<strong>Usage:</strong> Displays the function syntax, arguments, and default argument values.</li>
+<li>
+<strong>Arguments:</strong> Explains the purpose and available settings of individual arguments.</li>
+<li>
+<strong>Value:</strong> Describes what the function returns.</li>
+<li>
+<strong>Examples:</strong> Demonstrates how the function can be used.</li>
+</ul>
+<div id="identifying-default-argument-values" class="section level5 unnumbered">
+<h5>Identifying Default Argument Values<a class="anchor" aria-label="anchor" href="#identifying-default-argument-values"><i class="fas fa-link"></i></a>
+</h5>
+<p>The Usage section is particularly useful for identifying default argument values. For example, the documentation for <code><a href="https://rdrr.io/r/base/Round.html">round()</a></code> includes the following syntax:</p>
+<p><code>round(x, digits = 0)</code></p>
+<p>In this example:</p>
+<ul>
+<li>
+<code>x</code> identifies the value to be rounded and has no default value.</li>
+<li>
+<code>digits</code> specifies the number of decimal places and has a default value of 0.</li>
+</ul>
+<p>Consequently, if the <code>digits</code> argument is not specified, the function rounds to the nearest integer.</p>
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Use the default number of decimal places</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">2.71828</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 3</code></pre>
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Specify two decimal places</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">2.71828</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 2.72</code></pre>
+<p>RStudio also provides code completion and function assistance as you type. When entering a function name and its opening parenthesis, RStudio may display a pop-up box containing the function’s arguments and default values.</p>
+<p>This provides a convenient way to examine available arguments without opening the full function documentation. When additional information is needed, use the Help pane to examine the purpose of individual arguments and their available settings.</p>
+<p>AI can also assist with explaining functions, arguments, and default settings. However, R’s function documentation provides an important reference for verifying that a function operates as expected.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>You are not expected to memorize every function or argument used in this course. However, you should understand the purpose of the functions used in your analyses, know how to identify their default settings, and recognize arguments that meaningfully affect analytical results.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="r-packages" class="section level3 unnumbered">
+<h3>R Packages<a class="anchor" aria-label="anchor" href="#r-packages"><i class="fas fa-link"></i></a>
+</h3>
+<p>R provides many built-in functions for performing data manipulation, visualization, and statistical analysis. These functions are provided by R’s standard packages.</p>
+<p>Additional functionality is available through <strong>R packages</strong>, which are collections of functions, datasets, and documentation designed to support particular types of tasks.</p>
+<p>Throughout this course, we will use a variety of established R packages, including:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th align="left">Package</th>
+<th align="left">Primary Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>dplyr</code></td>
+<td align="left">Data manipulation and summarization</td>
+</tr>
+<tr class="even">
+<td align="left"><code>tidyr</code></td>
+<td align="left">Organizing and restructuring data</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>ggplot2</code></td>
+<td align="left">Data visualization</td>
+</tr>
+<tr class="even">
+<td align="left"><code>vtable</code></td>
+<td align="left">Descriptive statistics and variable summaries</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>Hmisc</code></td>
+<td align="left">Statistical analysis and data summarization</td>
+</tr>
+<tr class="even">
+<td align="left"><code>MKT4320Data</code></td>
+<td align="left">Accessing course datasets and their documentation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Additional packages will be introduced as we explore specific analytical methods.</p>
+<div id="installing-and-loading-packages" class="section level4 unnumbered">
+<h4>Installing and Loading Packages<a class="anchor" aria-label="anchor" href="#installing-and-loading-packages"><i class="fas fa-link"></i></a>
+</h4>
+<p>There is an important distinction between <strong>installing</strong> a package and <strong>loading</strong> a package.</p>
+<p>Installing a package makes it available within an R computing environment. Many publicly available R packages can be installed using the <code><a href="https://rdrr.io/r/utils/install.packages.html">install.packages()</a></code> function.</p>
+<p>For example, the following command installs the <code>dplyr</code> package.</p>
+<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span></span></code></pre></div>
+<p>Most packages needed for this course will already be installed in our OSC classroom environment. Consequently, you will generally not need to install packages yourself.</p>
+<p>Once a package has been installed, the <code><a href="https://rdrr.io/r/base/library.html">library()</a></code> function can be used to load it into the current R session, making its functions directly available for use.</p>
+<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: package 'dplyr' was built under R version 4.5.2</code></pre>
+<pre><code>## 
+## Attaching package: 'dplyr'</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     filter, lag</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union</code></pre>
+<p>An important distinction is that packages generally need to be installed only once in a particular computing environment, but they must be loaded again in each new R session if their functions are to be accessed directly.</p>
+<p>For this reason, R Notebooks typically contain one or more <code><a href="https://rdrr.io/r/base/library.html">library()</a></code> commands near the beginning of the document.</p>
+</div>
+<div id="identifying-package-specific-functions" class="section level4 unnumbered">
+<h4>Identifying Package-Specific Functions<a class="anchor" aria-label="anchor" href="#identifying-package-specific-functions"><i class="fas fa-link"></i></a>
+</h4>
+<p>Different R packages may contain functions with the same name. R provides the double-colon operator (<code>::</code>) to explicitly identify the package from which a function should be used.</p>
+<p>The general syntax is <code>package::function()</code>.</p>
+<p>For example, the <code><a href="https://dplyr.tidyverse.org/reference/select.html">select()</a></code> function from the <code>dplyr</code> package allows us to select specific variables from a data frame.</p>
+<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Select customer identifiers and spending</span></span>
+<span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">customers</span>, <span class="va">customer_id</span>, <span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id spending
+## 1        C001       80
+## 2        C002      110
+## 3        C003      140
+## 4        C004      100
+## 5        C005      160
+## 6        C006       NA</code></pre>
+<p>In this example, <code><a href="https://dplyr.tidyverse.org/reference/select.html">dplyr::select()</a></code> explicitly instructs R to use the <code><a href="https://dplyr.tidyverse.org/reference/select.html">select()</a></code> function from the <code>dplyr</code> package.</p>
+<p>Using the double-colon operator also allows an analyst to access a function from an installed package without first loading the entire package with <code><a href="https://rdrr.io/r/base/library.html">library()</a></code>.</p>
+<p>You may encounter both approaches when reviewing AI-generated R code. Explicitly identifying a package can be particularly useful when multiple packages contain functions with the same name.</p>
+</div>
+<div id="the-mkt4320data-package" class="section level4 unnumbered">
+<h4>The MKT4320Data Package<a class="anchor" aria-label="anchor" href="#the-mkt4320data-package"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code>MKT4320Data</code> package is a course-specific R package containing marketing datasets and their associated documentation. Unlike analytical packages such as <code>dplyr</code> and <code>ggplot2</code>, its primary purpose is to provide access to the data used throughout this course.</p>
+<p>The package is installed in our OSC classroom environment and can be loaded using the <code><a href="https://rdrr.io/r/base/library.html">library()</a></code> function.</p>
+<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">MKT4320Data</span><span class="op">)</span></span></code></pre></div>
+<p>The <code><a href="https://rdrr.io/r/utils/data.html">data()</a></code> function can be used to identify the datasets available within a particular package.</p>
+<div class="sourceCode" id="cb91"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># List available course datasets</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"MKT4320Data"</span><span class="op">)</span></span></code></pre></div>
+<p>To load a specific dataset, provide its name to the <code><a href="https://rdrr.io/r/utils/data.html">data()</a></code> function. For example, <code>dssales</code> is one of the datasets we will use when studying linear regression.</p>
+<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Load a specific course dataset</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span><span class="st">"dssales"</span>, package <span class="op">=</span> <span class="st">"MKT4320Data"</span><span class="op">)</span></span></code></pre></div>
+<p>Documentation for course datasets can be accessed using the same Help functionality used for R functions.</p>
+<div class="sourceCode" id="cb93"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Access documentation for the dataset</span></span>
+<span><span class="op">?</span><span class="va">dssales</span></span></code></pre></div>
+<p>Dataset documentation provides important information about the marketing context, observations, variables, and variable coding.</p>
+<p>Consulting this documentation is an important part of understanding the data before conducting an analysis. It can also provide valuable context when communicating analytical requirements to AI.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>Packages provide functionality and resources for conducting analyses. When using AI-generated code, recognize which packages are required, whether they are available in your computing environment, and which functions are being used.</p>
+</div>
+</div>
+</div>
+<div id="data-manipulation-with-dplyr" class="section level3 unnumbered">
+<h3>Data Manipulation with <code>dplyr</code><a class="anchor" aria-label="anchor" href="#data-manipulation-with-dplyr"><i class="fas fa-link"></i></a>
+</h3>
+<p>Data manipulation involves organizing, modifying, and summarizing data to prepare it for analysis or address specific analytical questions.</p>
+<p>Although R provides several approaches to data manipulation, we will frequently use functions from the <code>dplyr</code> package throughout this course.</p>
+<p>Some of the most commonly used <code>dplyr</code> functions include:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Function</th>
+<th align="left">Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/select.html">select()</a></code></td>
+<td align="left">Select specific variables (columns).</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/filter.html">filter()</a></code></td>
+<td align="left">Select observations (rows) that satisfy specified conditions.</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange()</a></code></td>
+<td align="left">Sort observations.</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate()</a></code></td>
+<td align="left">Create or modify variables.</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code></td>
+<td align="left">Calculate summary statistics.</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by()</a></code></td>
+<td align="left">Organize observations into groups for subsequent operations.</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="https://dplyr.tidyverse.org/reference/count.html">count()</a></code></td>
+<td align="left">Count observations within groups.</td>
+</tr>
+</tbody>
+</table></div>
+<div id="the-pipe-operator" class="section level4 unnumbered">
+<h4>The Pipe Operator<a class="anchor" aria-label="anchor" href="#the-pipe-operator"><i class="fas fa-link"></i></a>
+</h4>
+<p>The pipe operator (<code>%&gt;%</code>) allows multiple operations to be connected in a logical sequence. The result of one operation is passed as an input to the next operation.</p>
+<p>For example, the following two commands accomplish the same task.</p>
+<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Traditional function notation</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">customers</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4</code></pre>
+<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Pipe notation</span></span>
+<span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4</code></pre>
+<p>The pipe notation can be read as “take the <code>customers</code> data frame and then display its first three observations.”</p>
+<p>Pipelines are particularly useful when performing multiple data manipulation operations because they allow the analyst to read the code in the order in which the operations occur.</p>
+<p>RStudio provides a keyboard shortcut for inserting the configured pipe operator:</p>
+<ul>
+<li>
+<strong>Windows/Linux:</strong> Ctrl + Shift + M</li>
+<li>
+<strong>Mac:</strong> Cmd + Shift + M</li>
+</ul>
+<p>You may also encounter the native R pipe operator (<code>|&gt;</code>) in AI-generated code. Although the two pipe operators have some differences, they can be used interchangeably for many common data manipulation tasks. Most examples in this course will use <code>%&gt;%</code>.</p>
+</div>
+<div id="selecting-variables" class="section level4 unnumbered">
+<h4>Selecting Variables<a class="anchor" aria-label="anchor" href="#selecting-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/select.html">select()</a></code> function allows the analyst to retain specific variables from a data frame.</p>
+<p>For example, suppose we want to examine only customer identifiers, membership status, and spending.</p>
+<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">customer_id</span>, <span class="va">membership</span>, <span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending
+## 1        C001  Nonmember       80
+## 2        C002     Member      110
+## 3        C003     Member      140
+## 4        C004  Nonmember      100
+## 5        C005     Member      160
+## 6        C006  Nonmember       NA</code></pre>
+<p>Variables can also be specified using a character vector. The <code><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of()</a></code> function tells <code><a href="https://dplyr.tidyverse.org/reference/select.html">select()</a></code> to use the variable names contained in that vector and requires those names to exist in the data frame.</p>
+<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Specify variables of interest</span></span>
+<span><span class="va">selected_variables</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"membership"</span>, <span class="st">"spending"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Select the specified variables</span></span>
+<span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">selected_variables</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   membership spending
+## 1  Nonmember       80
+## 2     Member      110
+## 3     Member      140
+## 4  Nonmember      100
+## 5     Member      160
+## 6  Nonmember       NA</code></pre>
+<p>This approach is particularly useful when a collection of variables will be used repeatedly throughout an analysis.</p>
+</div>
+<div id="filtering-observations" class="section level4 unnumbered">
+<h4>Filtering Observations<a class="anchor" aria-label="anchor" href="#filtering-observations"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/filter.html">filter()</a></code> function allows the analyst to retain observations that satisfy one or more specified conditions.</p>
+<p>For example, we can examine only customers who are loyalty program members.</p>
+<div class="sourceCode" id="cb102"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">membership</span> <span class="op">==</span> <span class="st">"Member"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C002     Member      110         3
+## 2        C003     Member      140         4
+## 3        C005     Member      160         5</code></pre>
+<p>Filtering often involves the use of comparison and logical operators.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th align="left">Operator</th>
+<th align="left">Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>==</code></td>
+<td align="left">Equal to</td>
+</tr>
+<tr class="even">
+<td align="left"><code>!=</code></td>
+<td align="left">Not equal to</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>&gt;</code></td>
+<td align="left">Greater than</td>
+</tr>
+<tr class="even">
+<td align="left"><code>&gt;=</code></td>
+<td align="left">Greater than or equal to</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>&lt;</code></td>
+<td align="left">Less than</td>
+</tr>
+<tr class="even">
+<td align="left"><code>&lt;=</code></td>
+<td align="left">Less than or equal to</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>&amp;</code></td>
+<td align="left">And</td>
+</tr>
+<tr class="even">
+<td align="left"><code>\|</code></td>
+<td align="left">Or</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>!</code></td>
+<td align="left">Not</td>
+</tr>
+<tr class="even">
+<td align="left"><code>%in%</code></td>
+<td align="left">Matches a value in a specified collection of values</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiple conditions can be combined to identify observations with particular characteristics.</p>
+<p>For example, we can identify loyalty program members who spent at least $120.</p>
+<div class="sourceCode" id="cb104"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">membership</span> <span class="op">==</span> <span class="st">"Member"</span> <span class="op">&amp;</span> <span class="va">spending</span> <span class="op">&gt;=</span> <span class="fl">120</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C003     Member      140         4
+## 2        C005     Member      160         5</code></pre>
+<p>The <code>!</code> operator reverses a logical condition. When combined with <code><a href="https://rdrr.io/r/base/NA.html">is.na()</a></code>, it can be used to retain observations for which a particular variable is not missing.</p>
+<div class="sourceCode" id="cb106"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Retain customers with observed spending values</span></span>
+<span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C002     Member      110         3
+## 3        C003     Member      140         4
+## 4        C004  Nonmember      100         2
+## 5        C005     Member      160         5</code></pre>
+<p>When filtering data, it is important to verify that the specified conditions retain the intended observations.</p>
+</div>
+<div id="sorting-observations" class="section level4 unnumbered">
+<h4>Sorting Observations<a class="anchor" aria-label="anchor" href="#sorting-observations"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange()</a></code> function sorts observations according to the values of one or more variables. By default, observations are sorted in ascending order.</p>
+<div class="sourceCode" id="cb108"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Sort customers by spending, from lowest to highest</span></span>
+<span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C001  Nonmember       80         2
+## 2        C004  Nonmember      100         2
+## 3        C002     Member      110         3
+## 4        C003     Member      140         4
+## 5        C005     Member      160         5
+## 6        C006  Nonmember       NA         1</code></pre>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/desc.html">desc()</a></code> function can be used within <code><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange()</a></code> to request descending order.</p>
+<div class="sourceCode" id="cb110"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Sort customers by spending, from highest to lowest</span></span>
+<span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html">desc</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C005     Member      160         5
+## 2        C003     Member      140         4
+## 3        C002     Member      110         3
+## 4        C004  Nonmember      100         2
+## 5        C001  Nonmember       80         2
+## 6        C006  Nonmember       NA         1</code></pre>
+<p>Sorting observations can be useful when identifying high-value customers, examining unusual values, or organizing analytical results.</p>
+</div>
+<div id="creating-and-modifying-variables" class="section level4 unnumbered">
+<h4>Creating and Modifying Variables<a class="anchor" aria-label="anchor" href="#creating-and-modifying-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate()</a></code> function allows the analyst to create new variables or modify existing variables.</p>
+<p>For example, we can calculate average spending per purchase by dividing each customer’s total spending by their number of purchases.</p>
+<div class="sourceCode" id="cb112"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>spending_per_purchase <span class="op">=</span> <span class="va">spending</span> <span class="op">/</span> <span class="va">purchases</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases spending_per_purchase
+## 1        C001  Nonmember       80         2              40.00000
+## 2        C002     Member      110         3              36.66667
+## 3        C003     Member      140         4              35.00000
+## 4        C004  Nonmember      100         2              50.00000
+## 5        C005     Member      160         5              32.00000
+## 6        C006  Nonmember       NA         1                    NA</code></pre>
+<p>New variables can also be created based on specified conditions. The <code><a href="https://dplyr.tidyverse.org/reference/if_else.html">if_else()</a></code> function assigns different values depending on whether a condition is true or false.</p>
+<p>For illustrative purposes, suppose we classify customers who spend at least $120 as higher-spending customers and all other customers with observed spending as lower-spending customers.</p>
+<div class="sourceCode" id="cb114"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>        spending_group <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html">if_else</a></span><span class="op">(</span></span>
+<span>            <span class="va">spending</span> <span class="op">&gt;=</span> <span class="fl">120</span>,</span>
+<span>            <span class="st">"Higher Spending"</span>,</span>
+<span>            <span class="st">"Lower Spending"</span></span>
+<span>        <span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases  spending_group
+## 1        C001  Nonmember       80         2  Lower Spending
+## 2        C002     Member      110         3  Lower Spending
+## 3        C003     Member      140         4 Higher Spending
+## 4        C004  Nonmember      100         2  Lower Spending
+## 5        C005     Member      160         5 Higher Spending
+## 6        C006  Nonmember       NA         1            &lt;NA&gt;</code></pre>
+<p>Notice that the customer with missing spending information also has a missing value for the newly created <code>spending_group</code> variable.</p>
+<p>When reviewing code that creates or modifies variables, the analyst should understand both the calculation or condition being used and the analytical meaning of the resulting variable.</p>
+</div>
+<div id="summarizing-data" class="section level4 unnumbered">
+<h4>Summarizing Data<a class="anchor" aria-label="anchor" href="#summarizing-data"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code> function reduces multiple observations to one or more summary statistics.</p>
+<p>For example, we can calculate the average spending and average number of purchases across our customers.</p>
+<div class="sourceCode" id="cb116"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>        average_spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>        average_purchases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">purchases</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>##   average_spending average_purchases
+## 1              118          2.833333</code></pre>
+<p>The resulting data frame contains one row and two variables, corresponding to the requested summary statistics.</p>
+<p>Within <code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code>, the <code><a href="https://dplyr.tidyverse.org/reference/context.html">n()</a></code> function can be used to count the number of observations.</p>
+<div class="sourceCode" id="cb118"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>        number_of_customers <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        observed_spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        average_spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>##   number_of_customers observed_spending average_spending
+## 1                   6                 5              118</code></pre>
+<p>Notice the distinction between the total number of customers and the number of customers with observed spending values. This distinction is important when interpreting summary statistics calculated from data containing missing values.</p>
+</div>
+<div id="summarizing-data-by-groups" class="section level4 unnumbered">
+<h4>Summarizing Data by Groups<a class="anchor" aria-label="anchor" href="#summarizing-data-by-groups"><i class="fas fa-link"></i></a>
+</h4>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by()</a></code> function allows subsequent operations to be performed separately for different groups of observations.</p>
+<p>Combining <code><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by()</a></code> with <code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code> is particularly useful when comparing customer groups, geographic markets, product categories, or other marketing groups.</p>
+<p>For example, we can calculate average spending and average purchases separately for loyalty program members and nonmembers.</p>
+<div class="sourceCode" id="cb120"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>        number_of_customers <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        observed_spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        average_spending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>        average_purchases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">purchases</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>## # A tibble: 2 × 5
+##   membership number_of_customers observed_spending average_spending
+##   &lt;fct&gt;                    &lt;int&gt;             &lt;int&gt;            &lt;dbl&gt;
+## 1 Nonmember                    3                 2              90 
+## 2 Member                       3                 3             137.
+## # ℹ 1 more variable: average_purchases &lt;dbl&gt;</code></pre>
+<p>Rather than calculating a single set of summary statistics for the entire dataset, the resulting data frame contains a separate row for each membership category.</p>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/count.html">count()</a></code> function provides a convenient alternative when the objective is simply to count the observations within each group.</p>
+<div class="sourceCode" id="cb122"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html">count</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   membership n
+## 1  Nonmember 3
+## 2     Member 3</code></pre>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/group_by.html">ungroup()</a></code> function can be used to remove grouping when subsequent operations should apply to the entire dataset rather than separately within each group.</p>
+<p>For example, removing the grouping before calculating a summary statistic results in a single summary for the entire dataset.</p>
+<div class="sourceCode" id="cb124"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>number_of_customers <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## # A tibble: 1 × 1
+##   number_of_customers
+##                 &lt;int&gt;
+## 1                   6</code></pre>
+</div>
+<div id="combining-multiple-operations" class="section level4 unnumbered">
+<h4>Combining Multiple Operations<a class="anchor" aria-label="anchor" href="#combining-multiple-operations"><i class="fas fa-link"></i></a>
+</h4>
+<p>One of the primary advantages of using <code>dplyr</code> is the ability to combine multiple data manipulation operations into a single pipeline.</p>
+<p>For example, suppose we want to examine loyalty program members, calculate their spending per purchase, retain selected variables, and sort the customers from highest to lowest spending per purchase.</p>
+<div class="sourceCode" id="cb126"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">membership</span> <span class="op">==</span> <span class="st">"Member"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>spending_per_purchase <span class="op">=</span> <span class="va">spending</span> <span class="op">/</span> <span class="va">purchases</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">customer_id</span>, <span class="va">spending</span>, <span class="va">purchases</span>, <span class="va">spending_per_purchase</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html">desc</a></span><span class="op">(</span><span class="va">spending_per_purchase</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##   customer_id spending purchases spending_per_purchase
+## 1        C002      110         3              36.66667
+## 2        C003      140         4              35.00000
+## 3        C005      160         5              32.00000</code></pre>
+<p>This pipeline can be read sequentially:</p>
+<ol style="list-style-type: decimal">
+<li>Begin with the <code>customers</code> data frame.</li>
+<li>Retain loyalty program members.</li>
+<li>Calculate spending per purchase.</li>
+<li>Retain the variables of interest.</li>
+<li>Sort the resulting observations.</li>
+</ol>
+<p>Reading a pipeline in this manner can help the analyst understand and verify the individual operations performed by AI-generated code.</p>
+</div>
+<div id="saving-manipulated-data" class="section level4 unnumbered">
+<h4>Saving Manipulated Data<a class="anchor" aria-label="anchor" href="#saving-manipulated-data"><i class="fas fa-link"></i></a>
+</h4>
+<p>By default, the <code>dplyr</code> operations demonstrated above return their results without modifying the original data frame.</p>
+<p>If the analyst wants to retain the results for subsequent use, the resulting data frame can be assigned to a new object.</p>
+<div class="sourceCode" id="cb128"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create a separate data frame for loyalty program members</span></span>
+<span><span class="va">member_customers</span> <span class="op">&lt;-</span> <span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">membership</span> <span class="op">==</span> <span class="st">"Member"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">member_customers</span></span></code></pre></div>
+<pre><code>##   customer_id membership spending purchases
+## 1        C002     Member      110         3
+## 2        C003     Member      140         4
+## 3        C005     Member      160         5</code></pre>
+<p>The original <code>customers</code> data frame remains unchanged, while <code>member_customers</code> contains the selected observations.</p>
+<p>Creating descriptive intermediate objects can make analytical code easier to understand, verify, and troubleshoot.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>When examining AI-generated data manipulation code, focus on understanding which observations and variables are being retained, how variables are being modified, how summaries are being calculated, and where the resulting data are being stored.</p>
+</div>
+</div>
+</div>
+<div id="errors-warnings-and-messages" class="section level3 unnumbered">
+<h3>Errors, Warnings, and Messages<a class="anchor" aria-label="anchor" href="#errors-warnings-and-messages"><i class="fas fa-link"></i></a>
+</h3>
+<p>When executing R code, you may encounter errors, warnings, and informational messages. Understanding the differences between them can help you identify potential problems and troubleshoot your analytical code.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Type</th>
+<th align="left">Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Error</td>
+<td align="left">R could not successfully complete the requested operation.</td>
+</tr>
+<tr class="even">
+<td align="left">Warning</td>
+<td align="left">R detected a potential concern but may still have produced results.</td>
+</tr>
+<tr class="odd">
+<td align="left">Message</td>
+<td align="left">R or an R package is providing information about an operation.</td>
+</tr>
+</tbody>
+</table></div>
+<div id="errors" class="section level4 unnumbered">
+<h4>Errors<a class="anchor" aria-label="anchor" href="#errors"><i class="fas fa-link"></i></a>
+</h4>
+<p>An error indicates that R encountered a problem that prevented it from successfully completing the requested operation.</p>
+<p>For example, recall that R object names are case-sensitive. Although we previously created an object named <code>spending</code>, attempting to reference an object named <code>Spending</code> generates an error.</p>
+<div class="sourceCode" id="cb130"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">Spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Error:
+## ! object 'Spending' not found</code></pre>
+<p>The error indicates that R cannot find an object with the specified name.</p>
+<p>Correcting the object name resolves the problem.</p>
+<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 110</code></pre>
+<p>Some commonly encountered R errors include:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Error Message</th>
+<th align="left">Possible Explanation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Object not found</td>
+<td align="left">An object has not been created, a required code chunk has not been executed, or an object name is incorrect.</td>
+</tr>
+<tr class="even">
+<td align="left">Could not find function</td>
+<td align="left">A required package has not been loaded or a function name is incorrect.</td>
+</tr>
+<tr class="odd">
+<td align="left">There is no package called…</td>
+<td align="left">A required package is not installed in the current computing environment.</td>
+</tr>
+<tr class="even">
+<td align="left">Unexpected symbol</td>
+<td align="left">The code may contain incorrect syntax, such as a missing comma or quotation mark.</td>
+</tr>
+<tr class="odd">
+<td align="left">Unused argument</td>
+<td align="left">An argument may be incorrectly specified or may not be supported by the function.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The error message often provides a useful starting point for identifying the underlying problem.</p>
+</div>
+<div id="warnings" class="section level4 unnumbered">
+<h4>Warnings<a class="anchor" aria-label="anchor" href="#warnings"><i class="fas fa-link"></i></a>
+</h4>
+<p>A warning indicates that R detected a potential problem while executing an operation. Unlike an error, a warning does not necessarily prevent R from producing results.</p>
+<p>For example, the <code><a href="https://rdrr.io/r/base/numeric.html">as.numeric()</a></code> function attempts to convert values to numeric form. If a character value cannot be converted to a number, R produces a missing value and generates a warning.</p>
+<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Attempt to convert character values to numeric values</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"80"</span>, <span class="st">"110"</span>, <span class="st">"Unknown"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: NAs introduced by coercion</code></pre>
+<pre><code>## [1]  80 110  NA</code></pre>
+<p>Although R successfully converts the first two values, it cannot convert “Unknown” to a numeric value. The third value becomes <code>NA</code>.</p>
+<p>In this situation, R has produced a result, but the warning identifies a potentially important issue that should be understood before using that result.</p>
+<p>Warnings may arise for many reasons, including:</p>
+<ul>
+<li>Values being converted to missing values.</li>
+<li>Observations being excluded from an analysis or visualization.</li>
+<li>Difficulties encountered when estimating a statistical model.</li>
+<li>Potential problems with analytical procedures or specifications.</li>
+</ul>
+<p>Not every warning indicates that an analysis is invalid. However, analysts should understand the reason for a warning and determine whether it has important implications for the results.</p>
+</div>
+<div id="informational-messages" class="section level4 unnumbered">
+<h4>Informational Messages<a class="anchor" aria-label="anchor" href="#informational-messages"><i class="fas fa-link"></i></a>
+</h4>
+<p>An informational message provides information about an operation without necessarily indicating a problem.</p>
+<p>For illustrative purposes, the <code><a href="https://rdrr.io/r/base/message.html">message()</a></code> function can be used to display an informational message.</p>
+<div class="sourceCode" id="cb137"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">"Number of customers: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">customers</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Number of customers: 6</code></pre>
+<p>R packages frequently generate informational messages when they are loaded or when particular functions are executed.</p>
+<p>For example, loading a package may produce messages indicating that some of its functions have the same names as functions from other packages. These messages are not necessarily errors, but they may help identify potential conflicts. Recall that the double-colon operator (<code>::</code>) can be used to explicitly identify which package’s function should be used.</p>
+</div>
+<div id="troubleshooting-r-code" class="section level4 unnumbered">
+<h4>Troubleshooting R Code<a class="anchor" aria-label="anchor" href="#troubleshooting-r-code"><i class="fas fa-link"></i></a>
+</h4>
+<p>When an error or warning occurs, the following steps can help identify and address the problem:</p>
+<ol style="list-style-type: decimal">
+<li>Read the complete error or warning message.</li>
+<li>Identify the command or code chunk that produced it.</li>
+<li>Verify relevant object names, variable names, arguments, and loaded packages.</li>
+<li>Determine whether required earlier code chunks have been executed.</li>
+<li>Use R’s documentation or AI assistance to help identify the underlying issue.</li>
+<li>Modify and rerun the code as appropriate.</li>
+<li>Verify that the revised code performs the intended analytical operation.</li>
+</ol>
+<p>When requesting AI assistance, it is generally helpful to provide the relevant R code, the complete error or warning message, and any necessary information about the dataset or analytical task.</p>
+<p>Resolving an error does not necessarily establish that the revised code is analytically appropriate. Always verify that changes to the code have not altered the intended analysis.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Do not simply suppress warnings or modify code until it executes without errors. The objective is to understand and address the underlying problem while preserving the validity of the intended analysis.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="working-effectively-with-ai" class="section level2 unnumbered">
+<h2>Working Effectively with AI<a class="anchor" aria-label="anchor" href="#working-effectively-with-ai"><i class="fas fa-link"></i></a>
+</h2>
+<p><a href="resources/quick-references/using-ai.pdf">Download the Using AI Quick Reference (PDF)</a></p>
+<p>AI can assist with generating analytical code, explaining analytical concepts, and troubleshooting problems. However, the quality and appropriateness of AI-generated responses often depend on the information provided by the analyst.</p>
+<p>Working effectively with AI involves communicating analytical requirements clearly, evaluating the resulting responses, and refining those responses when necessary.</p>
+<div id="communicating-analytical-requirements-to-ai" class="section level3 unnumbered">
+<h3>Communicating Analytical Requirements to AI<a class="anchor" aria-label="anchor" href="#communicating-analytical-requirements-to-ai"><i class="fas fa-link"></i></a>
+</h3>
+<p>When requesting analytical code from AI, it is important to provide sufficient information about the analytical task.</p>
+<p>When requesting assistance with an assignment, students should
+communicate the intended analytical task in their own words.
+Providing only an assignment or question number, or simply
+copying the assignment instructions, does not establish the
+student’s analytical intent.</p>
+<p>Students do not need to know the exact R syntax or functions
+required to conduct an analysis. AI can assist with identifying
+appropriate implementation details, provided that the intended
+analytical requirements are communicated.</p>
+<p>Depending on the task, relevant information may include:</p>
+<ul>
+<li>The marketing question or analytical objective.</li>
+<li>The name and structure of the dataset.</li>
+<li>The unit of analysis.</li>
+<li>Relevant variable names, definitions, and coding.</li>
+<li>Required or preferred analytical methods and R packages.</li>
+<li>Important analytical settings or procedures.</li>
+<li>How missing values should be handled.</li>
+<li>The desired analytical outputs.</li>
+</ul>
+<p>For example, consider the following two prompts.</p>
+<p><strong>Limited context:</strong></p>
+<blockquote>
+<p>Calculate average customer spending by membership status.</p>
+</blockquote>
+<p>Although this prompt communicates the general objective, AI may need to make assumptions about the dataset, variable names, missing-value treatment, and analytical implementation.</p>
+<p><strong>Clear analytical requirements:</strong></p>
+<blockquote>
+<p>I have an R data frame named <code>customers</code>. Each observation represents a customer. The variable <code>membership</code> identifies loyalty program status, and <code>spending</code> contains customer spending.</p>
+<p>Using <code>dplyr</code>, calculate average spending by membership status, excluding missing spending values. Report the number of observations used to calculate each mean.</p>
+</blockquote>
+<p>The second prompt provides more specific analytical requirements and reduces the need for AI to make assumptions about the intended analysis.</p>
+<p>Not every prompt needs to include all relevant information. Within an ongoing AI conversation, the analyst can often build upon information provided previously. However, the analyst should verify that AI is using the appropriate context and analytical requirements.</p>
+<p>The objective is to communicate effectively with AI rather than develop expertise in specialized prompting techniques.</p>
+</div>
+<div id="working-incrementally-with-ai" class="section level3 unnumbered">
+<h3>Working Incrementally with AI<a class="anchor" aria-label="anchor" href="#working-incrementally-with-ai"><i class="fas fa-link"></i></a>
+</h3>
+<p>AI is capable of generating substantial amounts of analytical code in a single response. However, requesting code for an entire analysis at once can make it more difficult to understand, verify, and troubleshoot the individual analytical operations.</p>
+<p>An incremental approach involves dividing an analysis into individual questions or logical analytical tasks. For each task, the analyst communicates the analytical requirements to AI, obtains and examines the code, executes the code in R, and evaluates the resulting output before proceeding.</p>
+<p>For example, an analysis comparing customer spending by loyalty program membership status might involve the following requests:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Examine the data:</strong> Provide R code to examine the structure of <code>customers</code> and identify missing spending values.</li>
+<li>
+<strong>Conduct the analysis:</strong> Calculate average spending by membership status and save the results to an object named <code>spending_summary</code>.</li>
+<li>
+<strong>Visualize the results:</strong> Use <code>ggplot2</code> to create a bar chart of average spending by membership status using <code>spending_summary</code>.</li>
+</ol>
+<p>Each request builds upon the analytical work completed previously.</p>
+<p>Working incrementally provides several advantages:</p>
+<ul>
+<li>Makes AI-generated code easier to understand.</li>
+<li>Allows analytical procedures and results to be verified throughout the process.</li>
+<li>Helps isolate errors and unexpected results.</li>
+<li>Allows subsequent analytical requests to build upon earlier results.</li>
+<li>Reduces the likelihood of conducting an entire analysis based on an incorrect assumption or implementation.</li>
+</ul>
+<p>Working incrementally does not mean that every AI request should produce only a single line of R code. An individual analytical task may require multiple commands, a complete pipeline, or several related analytical operations.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observation</strong></p>
+<p>Focus AI requests on meaningful analytical tasks rather than individual lines of code or entire assignments.</p>
+</div>
+</div>
+<div id="evaluating-and-refining-ai-generated-code" class="section level3 unnumbered">
+<h3>Evaluating and Refining AI-Generated Code<a class="anchor" aria-label="anchor" href="#evaluating-and-refining-ai-generated-code"><i class="fas fa-link"></i></a>
+</h3>
+<p>Although AI can generate R code, analysts remain responsible for
+determining whether that code performs the intended analysis. AI
+may make assumptions about analytical requirements when they are
+not explicitly communicated.</p>
+<p>When reviewing AI-generated code, consider whether it:</p>
+<ul>
+<li>Uses the appropriate data and variables.</li>
+<li>Performs the intended analytical procedure.</li>
+<li>Reflects the intended analytical decisions.</li>
+<li>Produces the desired analytical output.</li>
+</ul>
+<p>For this example, we will examine customers for whom spending
+information is available. First, we create a separate data frame
+containing these customers.</p>
+<div class="sourceCode" id="cb139"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers_spending</span> <span class="op">&lt;-</span> <span class="va">customers</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Now consider the following prompt regarding the
+<code>customers_spending</code> data frame:</p>
+<blockquote>
+<p>Compare spending across loyalty program membership groups.</p>
+</blockquote>
+<p>AI might generate the following code:</p>
+<div class="sourceCode" id="cb140"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers_spending</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## # A tibble: 2 × 2
+##   membership total
+##   &lt;fct&gt;      &lt;dbl&gt;
+## 1 Nonmember    180
+## 2 Member       410</code></pre>
+<p>This code calculates total spending for each membership group.
+Although this is a reasonable response to the original prompt,
+suppose the analyst intended to compare average spending per
+customer instead.</p>
+<p>Rather than rewriting the code, the analyst could clarify the
+analytical requirement by providing a follow-up prompt:</p>
+<blockquote>
+<p>I want to compare average spending per customer rather than
+total spending.</p>
+</blockquote>
+<p>AI could then generate the following revised code:</p>
+<div class="sourceCode" id="cb142"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers_spending</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>avg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## # A tibble: 2 × 2
+##   membership   avg
+##   &lt;fct&gt;      &lt;dbl&gt;
+## 1 Nonmember    90 
+## 2 Member      137.</code></pre>
+<p>The revised code better aligns with the intended analytical
+objective. The original code was not incorrect; it simply
+reflected a different interpretation of the analytical request.</p>
+<p>Working effectively with AI is often an iterative process in
+which analysts evaluate generated code, clarify analytical
+requirements, and refine the implementation.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Principle:</strong> AI assists with analytical implementation,
+but the analyst is responsible for ensuring that the implementation
+aligns with the intended analytical objective.</p>
+</div>
+</div>
+<div id="using-ai-to-troubleshoot-problems" class="section level3 unnumbered">
+<h3>Using AI to Troubleshoot Problems<a class="anchor" aria-label="anchor" href="#using-ai-to-troubleshoot-problems"><i class="fas fa-link"></i></a>
+</h3>
+<p>AI can be a valuable resource for identifying and resolving
+problems encountered when working in R. The effectiveness of
+troubleshooting assistance often depends on the information
+provided to AI.</p>
+<p>When requesting troubleshooting assistance, provide:</p>
+<ul>
+<li>The intended analytical objective.</li>
+<li>The relevant R code.</li>
+<li>The exact error or warning message, if applicable.</li>
+<li>Any additional context that may help identify the problem.</li>
+</ul>
+<p>For example, rather than simply indicating that some R code is
+not working, consider the following prompt:</p>
+<blockquote>
+<p>I’m trying to calculate average spending by membership group
+using the following code:</p>
+</blockquote>
+<div class="sourceCode" id="cb144"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">customers_spending</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">membership</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>avg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">spending</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<blockquote>
+<p>R returns the error: <code>could not find function "%&gt;%"</code>.</p>
+<p>This code worked yesterday. What is causing the problem, and
+how can I resolve it?</p>
+</blockquote>
+<p>In this example, AI might identify that the <code>dplyr</code> package has
+not been loaded in the current R session. The solution may
+simply be to load the package and execute the original code
+again.</p>
+<p>When troubleshooting with AI, analysts should seek to understand
+the source of the problem rather than simply accept replacement
+code. After implementing a suggested solution, execute the code
+again and verify that it produces the intended analytical output.</p>
+</div>
+<div id="appropriate-use-of-ai-in-mkt-4320" class="section level3 unnumbered">
+<h3>Appropriate Use of AI in MKT 4320<a class="anchor" aria-label="anchor" href="#appropriate-use-of-ai-in-mkt-4320"><i class="fas fa-link"></i></a>
+</h3>
+<p>The use of AI is encouraged in MKT 4320. AI provides an
+opportunity to reduce the programming demands associated with
+marketing analytics while allowing students to focus on
+analytical reasoning, interpretation, and managerial
+decision-making.</p>
+<p>The MKT 4320 Analytics Assistant is a preferred resource because
+it has been designed to support the analytical methods,
+procedures, and resources used in this course. However, students
+may also use other AI tools, subject to the same expectations
+regarding appropriate AI assistance and student responsibilities.</p>
+<p>Information about accessing the MKT 4320 Analytics Assistant
+is available through Canvas.</p>
+<div id="appropriate-uses-of-ai" class="section level4 unnumbered">
+<h4>Appropriate Uses of AI<a class="anchor" aria-label="anchor" href="#appropriate-uses-of-ai"><i class="fas fa-link"></i></a>
+</h4>
+<p>Students are encouraged to use AI to:</p>
+<ul>
+<li>Generate and modify R code.</li>
+<li>Understand R code, functions, and function arguments.</li>
+<li>Identify and resolve problems encountered in R.</li>
+<li>Develop their understanding of marketing and analytical concepts.</li>
+<li>Understand analytical methods and how to read analytical output.</li>
+</ul>
+<p>For example, students may ask AI to explain what a p-value
+represents or identify where a particular statistic appears in
+R output. These types of questions help students develop the
+understanding needed to interpret their own analytical results.</p>
+</div>
+<div id="student-responsibilities" class="section level4 unnumbered">
+<h4>Student Responsibilities<a class="anchor" aria-label="anchor" href="#student-responsibilities"><i class="fas fa-link"></i></a>
+</h4>
+<p>Although AI can assist throughout the analytical process, students
+remain responsible for:</p>
+<ul>
+<li>Making appropriate analytical decisions.</li>
+<li>Evaluating the suitability of AI-generated code.</li>
+<li>Verifying the validity of analytical results.</li>
+<li>Interpreting analytical findings.</li>
+<li>Developing and communicating managerial recommendations.</li>
+</ul>
+<p>Students should not use AI to generate, review, or substantially
+revise their written assignment responses, including
+interpretations of analytical findings and managerial
+recommendations.</p>
+<p>The distinction is between using AI to develop one’s understanding
+and using AI to demonstrate that understanding on one’s behalf.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Principle:</strong> You are the analyst. AI is your analytics assistant.</p>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="marketing-analytics-process.html"><span class="header-section-number">1</span> The Marketing Analytics Process</a></div>
+<div class="next"><a href="linear-regression.html"><span class="header-section-number">3</span> Linear Regression</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#getting-to-know-r-and-ai"><span class="header-section-number">2</span> Getting to Know R and AI</a></li>
+<li>
+<a class="nav-link" href="#getting-to-know-r-and-rstudio">Getting to Know R and RStudio</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#our-analytical-environment">Our Analytical Environment</a></li>
+<li><a class="nav-link" href="#navigating-the-rstudio-interface">Navigating the RStudio Interface</a></li>
+<li><a class="nav-link" href="#working-with-r-notebooks">Working with R Notebooks</a></li>
+<li><a class="nav-link" href="#working-with-r-code-chunks">Working with R Code Chunks</a></li>
+<li><a class="nav-link" href="#r-notebooks-vs.-r-sessions">R Notebooks vs. R Sessions</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#understanding-r-code">Understanding R Code</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#r-objects-and-assignment">R Objects and Assignment</a></li>
+<li><a class="nav-link" href="#vectors">Vectors</a></li>
+<li><a class="nav-link" href="#data-frames">Data Frames</a></li>
+<li><a class="nav-link" href="#variable-types">Variable Types</a></li>
+<li><a class="nav-link" href="#missing-values">Missing Values</a></li>
+<li><a class="nav-link" href="#functions-and-arguments">Functions and Arguments</a></li>
+<li><a class="nav-link" href="#r-packages">R Packages</a></li>
+<li><a class="nav-link" href="#data-manipulation-with-dplyr">Data Manipulation with dplyr</a></li>
+<li><a class="nav-link" href="#errors-warnings-and-messages">Errors, Warnings, and Messages</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#working-effectively-with-ai">Working Effectively with AI</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#communicating-analytical-requirements-to-ai">Communicating Analytical Requirements to AI</a></li>
+<li><a class="nav-link" href="#working-incrementally-with-ai">Working Incrementally with AI</a></li>
+<li><a class="nav-link" href="#evaluating-and-refining-ai-generated-code">Evaluating and Refining AI-Generated Code</a></li>
+<li><a class="nav-link" href="#using-ai-to-troubleshoot-problems">Using AI to Troubleshoot Problems</a></li>
+<li><a class="nav-link" href="#appropriate-use-of-ai-in-mkt-4320">Appropriate Use of AI in MKT 4320</a></li>
+</ul>
+</li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>MKT 4320 — Marketing Analytics</strong>: Applied Analytics Handbook" was written by Jeffrey Meyer. </p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

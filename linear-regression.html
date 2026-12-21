@@ -4,16 +4,16 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>1 Linear Regression | MKT 4320 — Marketing Analytics</title>
+<title>3 Linear Regression | MKT 4320 — Marketing Analytics</title>
 <meta name="author" content="Jeffrey Meyer">
-<meta name="description" content="Download the R Notebook (.Rmd) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to better understand how store characteristics and promotional...">
+<meta name="description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
 <meta name="generator" content="bookdown 0.48 with bs4_book()">
-<meta property="og:title" content="1 Linear Regression | MKT 4320 — Marketing Analytics">
+<meta property="og:title" content="3 Linear Regression | MKT 4320 — Marketing Analytics">
 <meta property="og:type" content="book">
-<meta property="og:description" content="Download the R Notebook (.Rmd) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to better understand how store characteristics and promotional...">
+<meta property="og:description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="1 Linear Regression | MKT 4320 — Marketing Analytics">
-<meta name="twitter:description" content="Download the R Notebook (.Rmd) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to better understand how store characteristics and promotional...">
+<meta name="twitter:title" content="3 Linear Regression | MKT 4320 — Marketing Analytics">
+<meta name="twitter:description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
 <!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
 <script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
@@ -46,7 +46,9 @@
       <nav aria-label="Table of contents"><h2>Table of contents</h2>
         <ul class="book-toc list-unstyled">
 <li><a class="" href="index.html">Welcome</a></li>
-<li><a class="active" href="linear-regression.html"><span class="header-section-number">1</span> Linear Regression</a></li>
+<li><a class="" href="marketing-analytics-process.html"><span class="header-section-number">1</span> The Marketing Analytics Process</a></li>
+<li><a class="" href="getting-to-know-r-and-ai.html"><span class="header-section-number">2</span> Getting to Know R and AI</a></li>
+<li><a class="active" href="linear-regression.html"><span class="header-section-number">3</span> Linear Regression</a></li>
 </ul>
 
         <div class="book-extra">
@@ -54,11 +56,12 @@
         </div>
       </nav>
 </div>
-  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="linear-regression" class="section level1" number="1">
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="linear-regression" class="section level1" number="3">
 <h1>
-<span class="header-section-number">1</span> Linear Regression<a class="anchor" aria-label="anchor" href="#linear-regression"><i class="fas fa-link"></i></a>
+<span class="header-section-number">3</span> Linear Regression<a class="anchor" aria-label="anchor" href="#linear-regression"><i class="fas fa-link"></i></a>
 </h1>
 <p><a href="downloads/03-linear-regression.Rmd" download="03-linear-regression.Rmd">Download the R Notebook (.Rmd)</a></p>
+<p><a href="resources/method-references/linear-regression.pdf">Download the Linear Regression Analytical Method Reference (PDF)</a></p>
 <div id="worked-example-1-basic-multiple-regression" class="section level2 unnumbered worked-example">
 <h2>Worked Example 1: Basic Multiple Regression<a class="anchor" aria-label="anchor" href="#worked-example-1-basic-multiple-regression"><i class="fas fa-link"></i></a>
 </h2>
@@ -98,7 +101,7 @@ and promotional activity for a department store chain.</p>
 <p>Each observation represents a particular department within a
 particular store for a particular week.</p>
 <p>Load the dataset and examine its dimensions and structure.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb145"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Access course datasets and documentation</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">MKT4320Data</span><span class="op">)</span></span>
 <span><span class="co"># Manipulate and summarize data</span></span>
@@ -109,7 +112,7 @@ particular store for a particular week.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">dssales</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 74463    14</code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb147"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html">glimpse</a></span><span class="op">(</span><span class="va">dssales</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Rows: 74,463
 Columns: 14
@@ -129,7 +132,7 @@ $ quarter  &lt;fct&gt; 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 
 $ q4       &lt;chr&gt; "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes"…</code></pre>
 <p>Additional information about the dataset and its variables is
 available in the dataset documentation.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb149"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Open the dataset help documentation</span></span>
 <span><span class="op">?</span><span class="va">dssales</span></span></code></pre></div>
 </div>
@@ -139,7 +142,7 @@ available in the dataset documentation.</p>
 <p>For our analysis, we will focus on Department 82. We will create
 a new data frame containing only observations for this department,
 leaving the original dataset unchanged.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb150"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Select Department 82 and check the number of rows</span></span>
 <span><span class="va">ds82</span> <span class="op">&lt;-</span> <span class="va">dssales</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">dept</span> <span class="op">==</span> <span class="fl">82</span><span class="op">)</span></span>
@@ -148,7 +151,7 @@ leaving the original dataset unchanged.</p>
 <pre><code>[1] 1093   14</code></pre>
 <p>Verify that our new data frame contains only observations from
 Department 82 and determine how many stores and weeks are represented.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb152"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Verify the department, store and week counts</span></span>
 <span><span class="va">ds82</span>  <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -169,13 +172,13 @@ among them.</p>
 <p>Store size is measured in square feet. To facilitate
 interpretation of our regression results, we will rescale
 store size to units of 10,000 square feet.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb154"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Express store size in units of 10,000 square feet</span></span>
 <span><span class="va">ds82</span> <span class="op">&lt;-</span> <span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>size10k <span class="op">=</span> <span class="va">size</span> <span class="op">/</span> <span class="fl">10000</span><span class="op">)</span></span></code></pre></div>
 <p>Identify the metric variables that we will examine in our
 preliminary data exploration.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb155"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Identify the metric variables for exploration</span></span>
 <span><span class="va">metric_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"sales"</span>, <span class="st">"size10k"</span>, <span class="st">"clout"</span>, <span class="st">"coup"</span>,</span>
 <span>                 <span class="st">"tpr"</span>, <span class="st">"samp"</span>, <span class="st">"flyer"</span>, <span class="st">"endcap"</span><span class="op">)</span></span></code></pre></div>
@@ -184,7 +187,7 @@ preliminary data exploration.</p>
 </h5>
 <p>Before conducting our analysis, determine whether there
 are missing values in any of the metric variables.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb156"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Count missing values for each metric variable</span></span>
 <span><span class="va">ds82</span>  <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">metric_vars</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
@@ -200,7 +203,7 @@ sales, store size, and promotional activities.</p>
 <p>Consider the magnitude, variability, and range of each
 variable. Keep in mind that the variables are measured
 using different units.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb158"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Generate descriptive statistics</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://nickch-k.github.io/vtable/">vtable</a></span><span class="op">)</span></span>
 <span></span>
@@ -419,8 +422,8 @@ endcap
 </ul>
 <p>These correlations provide preliminary insights that can
 help inform model specification.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Calculate pairwise relationships using complete observations</span></span>
+<div class="sourceCode" id="cb159"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Calculate pairwise correlations using complete observations</span></span>
 <span><span class="va">cor_matrix</span> <span class="op">&lt;-</span> <span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">metric_vars</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span>use <span class="op">=</span> <span class="st">"complete.obs"</span><span class="op">)</span></span>
@@ -437,7 +440,7 @@ flyer    0.00    0.09 -0.35 -0.04  0.02  0.35  1.00   0.95
 endcap   0.01    0.18 -0.34 -0.05  0.02  0.34  0.95   1.00</code></pre>
 <p>Visualize the correlation matrix to help identify patterns
 in the relationships among the variables.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb161"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Visualize correlations</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/taiyun/corrplot">corrplot</a></span><span class="op">)</span></span>
 <span></span>
@@ -476,7 +479,7 @@ in the relationships among the variables.</p>
 weekly department sales. Examine the distribution of sales
 to better understand this variation and identify potentially
 unusual observations.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb162"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create analytical plots</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
@@ -511,7 +514,7 @@ unusual observations.</p>
 </h5>
 <p>The distribution of weekly department sales reveals several unusually high sales values. Before deciding how to handle these observations, we should investigate whether they share any common characteristics.</p>
 <p>Examine the ten observations with the highest weekly department sales.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb163"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect the ten highest weekly sales observations</span></span>
 <span><span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">store</span>, <span class="va">weekdate</span>, <span class="va">quarter</span>, <span class="va">sales</span>, <span class="va">size10k</span>,</span>
@@ -616,7 +619,7 @@ coefficients.</p>
 <p>The <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> function estimates a linear regression model.
 We specify the DV to the left of the tilde (~) and the
 IVs to the right, separated by plus signs.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb165"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate the initial multiple regression model</span></span>
 <span><span class="va">model1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">sales</span> <span class="op">~</span> <span class="va">size10k</span> <span class="op">+</span> <span class="va">clout</span> <span class="op">+</span> <span class="va">coup</span> <span class="op">+</span> <span class="va">tpr</span> <span class="op">+</span> <span class="va">flyer</span>,</span>
 <span>             data <span class="op">=</span> <span class="va">ds82</span><span class="op">)</span></span></code></pre></div>
@@ -630,7 +633,7 @@ re-estimate the model for each analysis.</p>
 <p>First, examine the statistical results for our estimated
 regression model using the built-in <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> function. This is the
 standard base R output for a linear regression model.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb166"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Examine the standard base R regression output</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">model1</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
@@ -663,7 +666,7 @@ F-statistic: 79.43 on 5 and 1087 DF,  p-value: &lt; 2.2e-16</code></pre>
 from the <code>jtools</code> package. Compare the organization of the two outputs:
 both describe the same fitted model, but <code><a href="https://jtools.jacob-long.com/reference/summ.html">summ()</a></code> organizes the results
 into sections that we will use throughout the remaining examples.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb168"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Summarize regression models</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jtools.jacob-long.com">jtools</a></span><span class="op">)</span></span>
 <span></span>
@@ -776,7 +779,7 @@ linearity and homoscedasticity.</p>
 <p>We will use the <code><a href="https://generics.r-lib.org/reference/augment.html">augment()</a></code> function from the <code>broom</code> package
 to create a data frame containing our original observations,
 fitted values, and residuals.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb170"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Organize model results and residuals</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://broom.tidymodels.org/">broom</a></span><span class="op">)</span></span>
 <span></span>
@@ -791,7 +794,7 @@ including:</p>
 <code>.resid</code>: Differences between the observed and predicted values.</li>
 </ul>
 <p>Examine a scatterplot of residuals versus fitted values.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb171"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect residuals against fitted sales for systematic patterns</span></span>
 <span><span class="va">model1_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">.fitted</span>, y <span class="op">=</span> <span class="va">.resid</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -845,7 +848,7 @@ Our model may not adequately account for these observations.</p>
 <p>Examine the ten observations with the largest positive
 residuals to determine whether they share common
 characteristics.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb172"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Identify observations with the largest positive residuals</span></span>
 <span><span class="va">model1_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">store</span>, <span class="va">weekdate</span>, <span class="va">quarter</span>, <span class="va">sales</span>, <span class="va">.fitted</span>, <span class="va">.resid</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -897,7 +900,7 @@ stores over multiple weeks. Sales observations may therefore
 be related to one another across time or within stores.</p>
 <p>Examine the residuals over time to identify potential
 systematic temporal patterns.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb174"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect residual patterns over time and the weekly mean residual</span></span>
 <span><span class="va">model1_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">weekdate</span>, y <span class="op">=</span> <span class="va">.resid</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -963,7 +966,7 @@ displays.</p>
 <p>We will now examine variance inflation factors (VIFs) to
 determine whether multicollinearity remains a concern among
 the IVs included in our model.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb175"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Examine variance inflation factors for Model 1</span></span>
 <span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model1</span>,</span>
@@ -986,16 +989,16 @@ flyer                   37.52     46.37     0.81   0.42   1.17
 multicollinearity.</p>
 <p>As general guidelines:</p>
 <ul>
-<li>VIF = 1: No variance inflation due to multicollinearity.</li>
-<li>VIF above 5: Potential concern.</li>
-<li>VIF above 10: Substantial concern.</li>
+<li>1 <span class="math inline">\(\le\)</span> VIF $&lt;$5: Little concern</li>
+<li>5 <span class="math inline">\(\le\)</span> VIF $&lt;$10: Investigate</li>
+<li>VIF <span class="math inline">\(\ge\)</span> 10: Greater concern</li>
 </ul>
 <p>These values are guidelines rather than strict thresholds.</p>
 <div class="instructional-callout key-observation">
 <p><strong>Key Observations</strong></p>
 <ul>
 <li>VIFs range from 1.02 to 1.31.</li>
-<li>All VIFs are well below the suggested threshold of 5.</li>
+<li>All VIFs are well below 5.</li>
 <li>Multicollinearity does not appear to be a concern in
 our initial regression model.</li>
 </ul>
@@ -1013,7 +1016,7 @@ correlations with other promotional variables.</p>
 variables, estimate an alternative regression model that
 includes all seven potential IVs. We can compare that with
 our earlier results.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb177"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate the alternative model including sampling and endcaps</span></span>
 <span><span class="va">model1_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">sales</span> <span class="op">~</span> <span class="va">size10k</span> <span class="op">+</span> <span class="va">clout</span> <span class="op">+</span> <span class="va">coup</span> <span class="op">+</span> <span class="va">tpr</span> <span class="op">+</span></span>
 <span>                      <span class="va">flyer</span> <span class="op">+</span> <span class="va">samp</span> <span class="op">+</span> <span class="va">endcap</span>,</span>
@@ -1087,7 +1090,7 @@ and repeated observations from the same stores.</li>
 <p><strong>Analytical Decision</strong></p>
 <p>Although our regression model is statistically significant
 and provides good explanatory value, our evaluation reveals
-several concernsregarding model appropriateness.</p>
+several concerns regarding model appropriateness.</p>
 <p>We will proceed with our initial model for instructional
 purposes but exercise caution when interpreting the results
 and developing managerial recommendations. In particular,
@@ -1098,8 +1101,8 @@ incorporating seasonality improves model fit and appropriateness.</p>
 </div>
 </div>
 </div>
-<div id="step-4-interpret-the-results" class="section level3 unnumbered analytical-stage">
-<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results"><i class="fas fa-link"></i></a>
+<div id="step-4-interpret-the-results-1" class="section level3 unnumbered analytical-stage">
+<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results-1"><i class="fas fa-link"></i></a>
 </h3>
 <p>Having evaluated our regression model, we will now interpret
 the individual relationships, compare their relative strength,
@@ -1163,7 +1166,7 @@ examine standardized regression coefficients to compare the
 relative strength of their relationships with sales.</p>
 <p>Using the <code><a href="https://jtools.jacob-long.com/reference/summ.html">summ()</a></code> function, standardize both the IVs and
 the DV.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb179"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare standardized regression coefficients</span></span>
 <span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model1</span>,</span>
@@ -1225,7 +1228,7 @@ for expected sales.</p>
 <li>Temporary price reductions</li>
 <li>Flyers</li>
 </ul>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb181"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Calculate model-adjusted predictions</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://strengejacke.github.io/ggeffects/">ggeffects</a></span><span class="op">)</span></span>
 <span></span>
@@ -1234,13 +1237,13 @@ for expected sales.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">mp_size</span><span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="linear-regression_files/figure-html/e1_model1-margin-store-size-1.png" alt="Expected weekly sales across store sizes with confidence intervals." width="672"></div>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb182"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate expected sales across observed TPR index values</span></span>
 <span><span class="va">mp_tpr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model1</span>, terms <span class="op">=</span> <span class="st">"tpr [all]"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">mp_tpr</span><span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="linear-regression_files/figure-html/e1_model1-margin-tpr-1.png" alt="Expected weekly sales across TPR index values with confidence intervals." width="672"></div>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb183"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate expected sales across observed flyer index values</span></span>
 <span><span class="va">mp_flyer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model1</span>, terms <span class="op">=</span> <span class="st">"flyer [all]"</span><span class="op">)</span></span>
 <span></span>
@@ -1290,7 +1293,7 @@ price reduction activity.</li>
 </ul>
 <p>Create a data frame containing the values of the IVs for
 each scenario.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb184"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define the baseline and alternative promotional scenarios</span></span>
 <span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
 <span>    scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Baseline"</span>, <span class="st">"Scenario A"</span>,</span>
@@ -1310,7 +1313,7 @@ each scenario.</p>
 4 Scenario C      17   110  110 110   100</code></pre>
 <p>Generate predicted weekly department sales and associated
 95% confidence intervals for each scenario.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb186"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Predict expected sales and confidence intervals for each scenario</span></span>
 <span><span class="va">predictions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model1</span>,</span>
 <span>                       newdata <span class="op">=</span> <span class="va">scenarios</span>,</span>
@@ -1339,7 +1342,7 @@ department sales under each scenario. The confidence
 intervals reflect uncertainty surrounding these estimates.</p>
 <p>Visualize the predicted sales and associated confidence
 intervals for each scenario.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb188"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Visualize expected sales and confidence intervals by scenario</span></span>
 <span><span class="va">prediction_results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">scenario</span>,</span>
@@ -1381,8 +1384,8 @@ uncertainty in the estimated mean sales.</li>
 </div>
 </div>
 </div>
-<div id="step-5-develop-managerial-recommendations" class="section level3 unnumbered analytical-stage">
-<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations"><i class="fas fa-link"></i></a>
+<div id="step-5-develop-managerial-recommendations-1" class="section level3 unnumbered analytical-stage">
+<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations-1"><i class="fas fa-link"></i></a>
 </h3>
 <p>Having evaluated our regression model and interpreted
 the results, we will now translate our analytical findings
@@ -1546,7 +1549,7 @@ we will examine how weekly department sales differ across
 the four calendar quarters.</p>
 <p>Generate descriptive statistics for weekly department
 sales by quarter.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb189"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare descriptive sales statistics across quarters</span></span>
 <span><span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">quarter</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -1565,7 +1568,7 @@ sales by quarter.</p>
 4 4         242 31883. 22184. 24206.</code></pre>
 <p>Visualize the distribution of weekly department sales
 across calendar quarters.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb191"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare sales distributions across quarters</span></span>
 <span><span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">quarter</span>, y <span class="op">=</span> <span class="va">sales</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1631,7 +1634,7 @@ regression model.</p>
 <code>q4</code> as an additional IV.</p>
 <p>Before estimating the model, verify that the dummy variable
 is coded appropriately.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb192"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Verify the coding of the fourth-quarter indicator</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ds82</span><span class="op">$</span><span class="va">quarter</span>, <span class="va">ds82</span><span class="op">$</span><span class="va">q4</span><span class="op">)</span></span></code></pre></div>
 <pre><code>   
@@ -1648,7 +1651,7 @@ represents this categorical variable using a dummy
 variable, with No serving as the reference category.</p>
 <p>Estimate Model 2 by adding <code>q4</code> to our original regression
 model.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb194"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate Model 2 with a fourth-quarter indicator</span></span>
 <span><span class="va">model2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">sales</span> <span class="op">~</span> <span class="va">size10k</span> <span class="op">+</span> <span class="va">clout</span> <span class="op">+</span> <span class="va">coup</span> <span class="op">+</span> <span class="va">tpr</span> <span class="op">+</span></span>
 <span>                 <span class="va">flyer</span> <span class="op">+</span> <span class="va">q4</span>, data <span class="op">=</span> <span class="va">ds82</span><span class="op">)</span></span>
@@ -1694,17 +1697,17 @@ sales to differ among all four calendar quarters.</p>
 serving as our reference category.</p>
 <p>First, examine the levels of the categorical variable
 and their frequencies.</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb196"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect calendar-quarter levels and frequencies</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/levels.html">levels</a></span><span class="op">(</span><span class="va">ds82</span><span class="op">$</span><span class="va">quarter</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] "1" "2" "3" "4"</code></pre>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb198"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ds82</span><span class="op">$</span><span class="va">quarter</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
   1   2   3   4 
 315 240 296 242 </code></pre>
 <p>Change the reference category to Q4 using <code><a href="https://rdrr.io/r/stats/relevel.html">relevel()</a></code>.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb200"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set Q4 as the reference category and verify the change</span></span>
 <span><span class="va">ds82</span> <span class="op">&lt;-</span> <span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>quarter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/relevel.html">relevel</a></span><span class="op">(</span><span class="va">quarter</span>, ref <span class="op">=</span> <span class="st">"4"</span><span class="op">)</span><span class="op">)</span></span>
@@ -1716,7 +1719,7 @@ and will serve as the reference category under R’s
 default dummy variable coding.</p>
 <p>Estimate Model 3 by incorporating <code>quarter</code> in
 place of <code>q4</code> from Model 2.</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb202"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate Model 3 with separate quarter effects</span></span>
 <span><span class="va">model3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">sales</span> <span class="op">~</span> <span class="va">size10k</span> <span class="op">+</span> <span class="va">clout</span> <span class="op">+</span> <span class="va">coup</span> <span class="op">+</span> <span class="va">tpr</span> <span class="op">+</span></span>
 <span>                 <span class="va">flyer</span> <span class="op">+</span> <span class="va">quarter</span>, data <span class="op">=</span> <span class="va">ds82</span><span class="op">)</span></span>
@@ -1768,7 +1771,7 @@ comparing their results with those of our original
 regression model.</p>
 <p>First, compare overall model significance and goodness
 of fit across all three models.</p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb204"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare overall fit across the first three models</span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">model1</span><span class="op">)</span>,</span>
@@ -1829,7 +1832,7 @@ of Model 1.</p>
 </h5>
 <p>Compare the residuals versus predicted values plots
 across all three models.</p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb206"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare residual patterns across the three models</span></span>
 <span><span class="va">residual_comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://generics.r-lib.org/reference/augment.html">augment</a></span><span class="op">(</span><span class="va">model1</span>, data <span class="op">=</span> <span class="va">ds82</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -1904,7 +1907,7 @@ patterns in the residuals over time, particularly during
 the holiday shopping season.</p>
 <p>Examine whether incorporating seasonality reduces these
 patterns.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb207"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare residual patterns over time across models</span></span>
 <span><span class="va">residual_comparison</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">weekdate</span>, y <span class="op">=</span> <span class="va">.resid</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1951,7 +1954,7 @@ from the same store locations.</p>
 <p>Adding new IVs to a regression model may introduce
 concerns regarding multicollinearity.</p>
 <p>Examine the VIFs for our three alternative models.</p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb208"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare variance inflation factors across models</span></span>
 <span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model1</span>, vifs <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -1967,7 +1970,7 @@ coup                   100.98     24.43     4.13   0.00   1.02
 tpr                    219.08     26.45     8.28   0.00   1.14
 flyer                   37.52     46.37     0.81   0.42   1.17
 --------------------------------------------------------------</code></pre>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb210"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model2</span>, vifs <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>     model.info <span class="op">=</span> <span class="cn">FALSE</span>, model.fit <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1983,7 +1986,7 @@ tpr                      7.41     30.17     0.25   0.81   1.69
 flyer                  -98.46     44.84    -2.20   0.03   1.24
 q4Yes                12771.45   1037.80    12.31   0.00   1.86
 --------------------------------------------------------------</code></pre>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb212"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model3</span>, vifs <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>     model.info <span class="op">=</span> <span class="cn">FALSE</span>, model.fit <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2045,8 +2048,8 @@ models to better understand how accounting for
 seasonality changes our marketing insights.</p>
 </div>
 </div>
-<div id="step-4-interpret-the-results-1" class="section level3 unnumbered analytical-stage">
-<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results-1"><i class="fas fa-link"></i></a>
+<div id="step-4-interpret-the-results-2" class="section level3 unnumbered analytical-stage">
+<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results-2"><i class="fas fa-link"></i></a>
 </h3>
 <div id="comparing-metric-iv-coefficients" class="section level4 unnumbered">
 <h4>Comparing Metric IV Coefficients<a class="anchor" aria-label="anchor" href="#comparing-metric-iv-coefficients"><i class="fas fa-link"></i></a>
@@ -2056,7 +2059,7 @@ of the relationships between the original five IVs
 and weekly department sales.</p>
 <p>Compare the estimated coefficients and p-values for
 the metric IVs across all three models.</p>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb214"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Reshape data for model comparisons</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span>
 <span></span>
@@ -2180,7 +2183,7 @@ continuous range of IV values, we will display
 expected sales for each category while holding
 the metric IVs at their mean values.</p>
 <p><strong>Model 2: Fourth Quarter</strong></p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb216"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate and plot adjusted sales for Q4 versus Q1–Q3</span></span>
 <span><span class="va">mp_q4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model2</span>, terms <span class="op">=</span> <span class="st">"q4"</span><span class="op">)</span></span>
 <span></span>
@@ -2205,7 +2208,7 @@ the metric IVs at their mean values.</p>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_classic</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="linear-regression_files/figure-html/e2_model2-margin-q4-1.png" alt="Adjusted expected sales for Q1–Q3 and Q4 with confidence intervals." width="672"></div>
 <p><strong>Model 3: Calendar Quarter</strong></p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb217"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate and plot adjusted sales for each calendar quarter</span></span>
 <span><span class="va">mp_quarter</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model3</span>, terms <span class="op">=</span> <span class="st">"quarter"</span><span class="op">)</span></span>
 <span></span>
@@ -2285,7 +2288,7 @@ that includes categorical IVs, we must also specify
 the categories for which we wish to generate predictions.</p>
 <p>Create two sets of promotional scenarios, one for
 Q1-Q3 and another for Q4.</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb218"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Construct comparable promotional scenarios for both seasonal groups</span></span>
 <span><span class="va">scenarios2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="va">scenarios</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>q4 <span class="op">=</span> <span class="st">"No"</span><span class="op">)</span>,</span>
@@ -2304,7 +2307,7 @@ Q1-Q3 and another for Q4.</p>
 8 Scenario C      17   110  110 110   100 Yes</code></pre>
 <p>Generate predicted weekly department sales and
 associated 95% confidence intervals using Model 2.</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb220"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Predict expected sales and changes from each seasonal baseline</span></span>
 <span><span class="va">predictions2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span></span>
 <span>    <span class="va">model2</span>,</span>
@@ -2344,7 +2347,7 @@ associated 95% confidence intervals using Model 2.</p>
 8 Yes   Scenario C    34472. 32950. 35995. 2313.        7.19</code></pre>
 <p>Compare the predicted sales increases from baseline
 across our two regression models.</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb222"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare predicted changes across model specifications</span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="va">prediction_results</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -2394,8 +2397,8 @@ have the same relationship with sales regardless
 of season?</p>
 </div>
 </div>
-<div id="step-5-develop-managerial-recommendations-1" class="section level3 unnumbered analytical-stage">
-<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations-1"><i class="fas fa-link"></i></a>
+<div id="step-5-develop-managerial-recommendations-2" class="section level3 unnumbered analytical-stage">
+<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations-2"><i class="fas fa-link"></i></a>
 </h3>
 <p>Accounting for seasonality changes our understanding
 of weekly department sales and warrants reconsideration
@@ -2500,7 +2503,7 @@ sales separately for Q1-Q3 and Q4.</p>
 <p>We are particularly interested in whether the slopes
 of these relationships appear to differ across
 seasonal categories.</p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb224"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Reshape the promotional indices and examine seasonal relationships</span></span>
 <span><span class="va">seasonal_promo</span> <span class="op">&lt;-</span> <span class="va">ds82</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">sales</span>, <span class="va">q4</span>, <span class="va">clout</span>, <span class="va">coup</span>, <span class="va">tpr</span>, <span class="va">flyer</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -2544,7 +2547,7 @@ seasonal categories.</p>
 <span>        strip.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="linear-regression_files/figure-html/e3_explore-seasonal-promotional-relationships-1.png" alt="Scatterplots and fitted lines for promotional indices and weekly sales by seasonal group." width="672"></div>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb225"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seasonal_promo</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">promotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"TPRs"</span>, <span class="st">"Flyers"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">index</span>, y <span class="op">=</span> <span class="va">sales</span>, color <span class="op">=</span> <span class="va">q4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2643,7 +2646,7 @@ interaction term.</li>
 <code>clout + q4 + clout:q4</code>.</p>
 <p>Estimate Model 4 using the four promotional
 interaction terms.</p>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb226"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate Model 4 with season-specific promotional slopes</span></span>
 <span><span class="co"># The following model specification is equivalent to:</span></span>
 <span><span class="co"># sales ~ size10k + (clout + coup + tpr + flyer) * q4</span></span>
@@ -2706,7 +2709,7 @@ regression models.</p>
 <p>Our primary interest is whether incorporating
 interaction effects improves our model relative
 to Model 2.</p>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb228"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare overall fit across the four models</span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">model1</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>Model <span class="op">=</span> <span class="st">"Model 1"</span><span class="op">)</span>,</span>
@@ -2753,7 +2756,7 @@ effects has also addressed our earlier concerns
 regarding model appropriateness.</p>
 <p>Compare the residuals versus fitted values for
 Models 2 and 4.</p>
-<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb230"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare residual patterns for Models 2 and 4</span></span>
 <span><span class="va">residual_comparison4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/augment.html">augment</a></span><span class="op">(</span><span class="va">model2</span>, data <span class="op">=</span> <span class="va">ds82</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -2817,7 +2820,7 @@ our earlier concerns regarding model appropriateness.</p>
 </h5>
 <p>Examine whether incorporating interaction effects
 reduces systematic patterns in residuals over time.</p>
-<div class="sourceCode" id="cb87"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb231"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare mean weekly residuals for Models 2 and 4</span></span>
 <span><span class="va">residual_comparison4</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">Model</span>, <span class="va">weekdate</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -2870,7 +2873,7 @@ given our repeated observations from the same stores.</p></li>
 <p>Evaluate whether incorporating interaction terms
 introduces additional concerns regarding
 multicollinearity.</p>
-<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb232"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Examine VIFs for the additive seasonal model</span></span>
 <span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model2</span>,</span>
@@ -2890,7 +2893,7 @@ tpr                      7.41     30.17     0.25   0.81   1.69
 flyer                  -98.46     44.84    -2.20   0.03   1.24
 q4Yes                12771.45   1037.80    12.31   0.00   1.86
 --------------------------------------------------------------</code></pre>
-<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb234"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Examine VIFs for the interaction model</span></span>
 <span><span class="co"># NOTE: print() is optional; retains console-style output.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://jtools.jacob-long.com/reference/summ.html">summ</a></span><span class="op">(</span><span class="va">model4</span>,</span>
@@ -2939,8 +2942,8 @@ interpreting our regression results.</p>
 </div>
 </div>
 </div>
-<div id="step-4-interpret-the-results-2" class="section level3 unnumbered analytical-stage">
-<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results-2"><i class="fas fa-link"></i></a>
+<div id="step-4-interpret-the-results-3" class="section level3 unnumbered analytical-stage">
+<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#step-4-interpret-the-results-3"><i class="fas fa-link"></i></a>
 </h3>
 <div id="interpreting-regression-coefficients" class="section level4 unnumbered">
 <h4>Interpreting Regression Coefficients<a class="anchor" aria-label="anchor" href="#interpreting-regression-coefficients"><i class="fas fa-link"></i></a>
@@ -2961,7 +2964,7 @@ interaction coefficients.</p></li>
 </ul>
 <p>Calculate the promotional slopes for each seasonal
 category.</p>
-<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb236"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Calculate promotional slopes for each seasonal group</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">model4</span><span class="op">)</span></span>
 <span></span>
@@ -3023,7 +3026,7 @@ other category (Q4)?</p></li>
 the first two questions directly.</p>
 <p>To answer the third question, we can change the
 reference category of <code>q4</code> and re-estimate Model 4.</p>
-<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb238"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Reestimate Model 4 with Q4 as the reference group</span></span>
 <span><span class="va">model4_q4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span></span>
 <span>    <span class="va">sales</span> <span class="op">~</span> <span class="va">size10k</span> <span class="op">+</span> <span class="va">clout</span> <span class="op">+</span> <span class="va">coup</span> <span class="op">+</span> <span class="va">tpr</span> <span class="op">+</span> <span class="va">flyer</span> <span class="op">+</span> <span class="va">q4</span> <span class="op">+</span></span>
@@ -3069,7 +3072,7 @@ predicted values.</p>
 <p>However, the individual promotional coefficients
 now represent the slopes during Q4. We can therefore
 directly evaluate their statistical significance.</p>
-<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb240"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare seasonal slope estimates and significance tests</span></span>
 <span><span class="va">promotional_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"clout"</span>, <span class="st">"coup"</span>, <span class="st">"tpr"</span>, <span class="st">"flyer"</span><span class="op">)</span></span>
 <span></span>
@@ -3131,7 +3134,7 @@ between each promotional IV and sales separately
 for Q1-Q3 and Q4, holding the other IVs constant.</p>
 <p>When visualizing interactions, specify both IVs
 in the <code>terms</code> argument.</p>
-<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb242"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Estimate promotional margins for each seasonal group</span></span>
 <span><span class="va">mp_clout</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model4</span>, terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"clout [all]"</span>, <span class="st">"q4"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -3142,7 +3145,7 @@ in the <code>terms</code> argument.</p>
 <span><span class="va">mp_flyer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span><span class="va">model4</span>, terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"flyer [all]"</span>, <span class="st">"q4"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Combine the predicted values and confidence intervals
 for the four promotional activities.</p>
-<div class="sourceCode" id="cb99"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb243"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Combine the four sets of promotional margins</span></span>
 <span><span class="va">promotion_margins</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">mp_clout</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>Promotion <span class="op">=</span> <span class="st">"Clearance"</span><span class="op">)</span>,</span>
@@ -3156,7 +3159,7 @@ for the four promotional activities.</p>
 <span>            levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Clearance"</span>, <span class="st">"Coupons"</span>, <span class="st">"TPRs"</span>, <span class="st">"Flyers"</span><span class="op">)</span></span>
 <span>        <span class="op">)</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb244"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare seasonal clearance and coupon margins</span></span>
 <span><span class="va">promotion_margins</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Promotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Clearance"</span>, <span class="st">"Coupons"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -3193,7 +3196,7 @@ for the four promotional activities.</p>
 <span>        strip.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="linear-regression_files/figure-html/e3_model4-clearance-coupon-margins-1.png" alt="Expected sales and confidence bands for clearance and coupon indices by seasonal group." width="864"></div>
-<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb245"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare seasonal TPR and flyer margins</span></span>
 <span><span class="va">promotion_margins</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Promotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"TPRs"</span>, <span class="st">"Flyers"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -3265,7 +3268,7 @@ from baseline were identical across seasonal categories.</p>
 <p>Model 4 incorporates interaction terms, allowing the
 promotional slopes to differ by season.</p>
 <p>Revisit our promotional scenarios using Model 4.</p>
-<div class="sourceCode" id="cb102"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb246"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Predict sales and changes from baseline using Model 4</span></span>
 <span><span class="va">predictions4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span></span>
 <span>    <span class="va">model4</span>,</span>
@@ -3309,7 +3312,7 @@ predictions. R automatically accounts for them based
 on our model specification.</p>
 <p>Compare the predicted changes in weekly department
 sales from baseline across our two regression models.</p>
-<div class="sourceCode" id="cb104"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb248"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Compare scenario changes for Models 2 and 4</span></span>
 <span><span class="va">prediction_change_comparison4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="va">prediction_results2</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -3361,8 +3364,8 @@ relationships and do not establish the causal
 effects of promotional activities.</p>
 </div>
 </div>
-<div id="step-5-develop-managerial-recommendations-2" class="section level3 unnumbered analytical-stage">
-<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations-2"><i class="fas fa-link"></i></a>
+<div id="step-5-develop-managerial-recommendations-3" class="section level3 unnumbered analytical-stage">
+<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#step-5-develop-managerial-recommendations-3"><i class="fas fa-link"></i></a>
 </h3>
 <p>Incorporating interaction effects has further changed
 our understanding of the relationships between
@@ -3427,12 +3430,12 @@ and the iterative nature of regression analysis.</p>
 </div>
 </div>
   <div class="chapter-nav">
-<div class="prev"><a href="index.html">Welcome</a></div>
+<div class="prev"><a href="getting-to-know-r-and-ai.html"><span class="header-section-number">2</span> Getting to Know R and AI</a></div>
 <div class="empty"></div>
 </div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
     <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
       <ul class="nav navbar-nav">
-<li><a class="nav-link" href="#linear-regression"><span class="header-section-number">1</span> Linear Regression</a></li>
+<li><a class="nav-link" href="#linear-regression"><span class="header-section-number">3</span> Linear Regression</a></li>
 <li>
 <a class="nav-link" href="#worked-example-1-basic-multiple-regression">Worked Example 1: Basic Multiple Regression</a><ul class="nav navbar-nav">
 <li><a class="nav-link" href="#marketing-context">Marketing Context</a></li>
@@ -3440,8 +3443,8 @@ and the iterative nature of regression analysis.</p>
 <li><a class="nav-link" href="#step-1-prepare-the-data-and-specify-the-model">Step 1 — Prepare the Data and Specify the Model</a></li>
 <li><a class="nav-link" href="#step-2-estimate-the-model">Step 2 — Estimate the Model</a></li>
 <li><a class="nav-link" href="#step-3-evaluate-the-model">Step 3 — Evaluate the Model</a></li>
-<li><a class="nav-link" href="#step-4-interpret-the-results">Step 4 — Interpret the Results</a></li>
-<li><a class="nav-link" href="#step-5-develop-managerial-recommendations">Step 5 — Develop Managerial Recommendations</a></li>
+<li><a class="nav-link" href="#step-4-interpret-the-results-1">Step 4 — Interpret the Results</a></li>
+<li><a class="nav-link" href="#step-5-develop-managerial-recommendations-1">Step 5 — Develop Managerial Recommendations</a></li>
 </ul>
 </li>
 <li>
@@ -3450,8 +3453,8 @@ and the iterative nature of regression analysis.</p>
 <li><a class="nav-link" href="#step-1-prepare-the-data-and-specify-the-model-1">Step 1 — Prepare the Data and Specify the Model</a></li>
 <li><a class="nav-link" href="#step-2-estimate-the-model-1">Step 2 — Estimate the Model</a></li>
 <li><a class="nav-link" href="#step-3-evaluate-the-model-1">Step 3 — Evaluate the Model</a></li>
-<li><a class="nav-link" href="#step-4-interpret-the-results-1">Step 4 — Interpret the Results</a></li>
-<li><a class="nav-link" href="#step-5-develop-managerial-recommendations-1">Step 5 — Develop Managerial Recommendations</a></li>
+<li><a class="nav-link" href="#step-4-interpret-the-results-2">Step 4 — Interpret the Results</a></li>
+<li><a class="nav-link" href="#step-5-develop-managerial-recommendations-2">Step 5 — Develop Managerial Recommendations</a></li>
 </ul>
 </li>
 <li>
@@ -3460,8 +3463,8 @@ and the iterative nature of regression analysis.</p>
 <li><a class="nav-link" href="#step-1-prepare-the-data-and-specify-the-model-2">Step 1 — Prepare the Data and Specify the Model</a></li>
 <li><a class="nav-link" href="#step-2-estimate-the-model-2">Step 2 — Estimate the Model</a></li>
 <li><a class="nav-link" href="#step-3-evaluate-the-model-2">Step 3 — Evaluate the Model</a></li>
-<li><a class="nav-link" href="#step-4-interpret-the-results-2">Step 4 — Interpret the Results</a></li>
-<li><a class="nav-link" href="#step-5-develop-managerial-recommendations-2">Step 5 — Develop Managerial Recommendations</a></li>
+<li><a class="nav-link" href="#step-4-interpret-the-results-3">Step 4 — Interpret the Results</a></li>
+<li><a class="nav-link" href="#step-5-develop-managerial-recommendations-3">Step 5 — Develop Managerial Recommendations</a></li>
 </ul>
 </li>
 </ul>
@@ -3488,6 +3491,34 @@ and the iterative nature of regression analysis.</p>
   </div>
 
 </div></div>
-</footer>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
 </body>
 </html>

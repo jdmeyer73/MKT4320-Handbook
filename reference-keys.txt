@@ -1,1 +1,3 @@
+marketing-analytics-process
+getting-to-know-r-and-ai
 linear-regression
