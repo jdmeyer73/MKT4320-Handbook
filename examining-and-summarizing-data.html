@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>3 Examining and Summarizing Data | MKT 4320 — Marketing Analytics</title>
+<meta name="author" content="Jeffrey Meyer">
+<meta name="description" content="Download the R Notebook (.Rmd) Examining and Summarizing Data — Quick Reference (PDF) Motivation Before conducting more advanced analyses, marketing analysts need to develop an understanding of...">
+<meta name="generator" content="bookdown 0.48 with bs4_book()">
+<meta property="og:title" content="3 Examining and Summarizing Data | MKT 4320 — Marketing Analytics">
+<meta property="og:type" content="book">
+<meta property="og:description" content="Download the R Notebook (.Rmd) Examining and Summarizing Data — Quick Reference (PDF) Motivation Before conducting more advanced analyses, marketing analysts need to develop an understanding of...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="3 Examining and Summarizing Data | MKT 4320 — Marketing Analytics">
+<meta name="twitter:description" content="Download the R Notebook (.Rmd) Examining and Summarizing Data — Quick Reference (PDF) Motivation Before conducting more advanced analyses, marketing analysts need to develop an understanding of...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="libs/kePrint-0.0.1/kePrint.js"></script><link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="Applied Analytics Handbook">MKT 4320 — Marketing Analytics</a>:
+        <small class="text-muted">Applied Analytics Handbook</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">Welcome</a></li>
+<li><a class="" href="marketing-analytics-process.html"><span class="header-section-number">1</span> The Marketing Analytics Process</a></li>
+<li><a class="" href="getting-to-know-r-and-ai.html"><span class="header-section-number">2</span> Getting to Know R and AI</a></li>
+<li><a class="active" href="examining-and-summarizing-data.html"><span class="header-section-number">3</span> Examining and Summarizing Data</a></li>
+<li><a class="" href="linear-regression.html"><span class="header-section-number">4</span> Linear Regression</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="examining-and-summarizing-data" class="section level1" number="3">
+<h1>
+<span class="header-section-number">3</span> Examining and Summarizing Data<a class="anchor" aria-label="anchor" href="#examining-and-summarizing-data"><i class="fas fa-link"></i></a>
+</h1>
+<p><a href="downloads/03-examining-and-summarizing-data.Rmd" download="03-examining-and-summarizing-data.Rmd">Download the R Notebook (.Rmd)</a></p>
+<p><a href="resources/quick-references/examining-and-summarizing-data.pdf" target="_blank" rel="noopener noreferrer">Examining and Summarizing Data — Quick Reference (PDF)</a></p>
+<div id="motivation" class="section level2 unnumbered">
+<h2>Motivation<a class="anchor" aria-label="anchor" href="#motivation"><i class="fas fa-link"></i></a>
+</h2>
+<p>Before conducting more advanced analyses, marketing analysts need to develop an understanding of their data. Examining and summarizing data, often referred to as <em>exploratory data analysis (EDA)</em>, allows marketers to:</p>
+<ul>
+<li>Understand the characteristics and distributions of variables.</li>
+<li>Identify patterns and relationships between variables.</li>
+<li>Recognize potential data-quality concerns.</li>
+<li>Make more informed decisions about subsequent analyses.</li>
+</ul>
+<p>Examining the data can reveal missing observations, unexpected values, unusual observations, and potential coding errors. It also helps analysts determine which analytical techniques are appropriate for their data and analytical objectives.</p>
+<p>Throughout this course, examining and summarizing data will be an important component of <strong>Step 1 — Prepare the Data and Specify the Analysis</strong> of the Five-Step Analytical Process. Insights gained during this step help inform subsequent analytical decisions.</p>
+</div>
+<div id="examining-the-dataset" class="section level2 unnumbered">
+<h2>Examining the Dataset<a class="anchor" aria-label="anchor" href="#examining-the-dataset"><i class="fas fa-link"></i></a>
+</h2>
+<p>Before examining distributions or relationships, analysts need to understand the characteristics of their dataset. Important considerations include:</p>
+<ul>
+<li>
+<strong>Unit of observation:</strong> What does each row of the dataset represent (e.g., a customer, transaction, product, or store-week)?</li>
+<li>
+<strong>Dataset dimensions:</strong> How many observations and variables are included?</li>
+<li>
+<strong>Variable descriptions:</strong> What does each variable measure, and what units of measurement are used?</li>
+<li>
+<strong>Variable types and coding:</strong> How are variables represented in the dataset?</li>
+<li>
+<strong>Data quality:</strong> Are there missing, unusual, or unexpected values that could affect the analysis?</li>
+</ul>
+<div id="airline-satisfaction-data" class="section level3 unnumbered">
+<h3>Airline Satisfaction Data<a class="anchor" aria-label="anchor" href="#airline-satisfaction-data"><i class="fas fa-link"></i></a>
+</h3>
+<p>Throughout this chapter, we will use data from a customer satisfaction survey for a fictional airline, Oddjob Airways. The <code>airlinesat</code> dataset, available in the <code>MKT4320Data</code> package, contains information about respondents, flight characteristics, loyalty program status, and customer satisfaction.</p>
+<p>The original dataset contains 1,065 observations and 70 variables. Each observation represents an individual survey respondent. To focus on the analytical techniques introduced in this chapter, we will create a working data frame containing a subset of 13 variables.</p>
+<div class="sourceCode" id="cb145"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">MKT4320Data</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: package 'dplyr' was built under R version 4.5.2</code></pre>
+<pre><code>## 
+## Attaching package: 'dplyr'</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     filter, lag</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union</code></pre>
+<div class="sourceCode" id="cb150"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span><span class="st">"airlinesat"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Select variables for our exploratory analysis</span></span>
+<span><span class="va">airline_data</span> <span class="op">&lt;-</span> <span class="va">airlinesat</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">gender</span>, <span class="va">nflights</span>, <span class="va">status</span>,</span>
+<span>           <span class="va">flight_class</span>, <span class="va">flight_type</span>, <span class="va">flight_purpose</span>,</span>
+<span>           <span class="va">s1</span>, <span class="va">s11</span>, <span class="va">s17</span>, <span class="va">s18</span>, <span class="va">overall_sat</span>, <span class="va">reputation</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="dataset-dimensions-and-structure" class="section level3 unnumbered">
+<h3>Dataset Dimensions and Structure<a class="anchor" aria-label="anchor" href="#dataset-dimensions-and-structure"><i class="fas fa-link"></i></a>
+</h3>
+<p>The <code><a href="https://rdrr.io/r/base/dim.html">dim()</a></code> function provides the number of observations and variables in a data frame.</p>
+<div class="sourceCode" id="cb151"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 1065   13</code></pre>
+<p>The <code><a href="https://rdrr.io/r/utils/str.html">str()</a></code> function provides information about the structure of the data frame, including variable names, how variables are stored in R, and examples of their values.</p>
+<div class="sourceCode" id="cb153"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html">str</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## 'data.frame':    1065 obs. of  13 variables:
+##  $ age           : num  30 55 56 43 44 40 39 41 33 51 ...
+##  $ gender        : Factor w/ 2 levels "female","male": 2 2 1 1 1 2 2 2 2 2 ...
+##  $ nflights      : num  2 6 8 7 25 16 35 9 3 4 ...
+##  $ status        : Factor w/ 3 levels "Blue","Gold",..: 1 2 1 1 2 2 1 2 1 2 ...
+##  $ flight_class  : Factor w/ 3 levels "Business","Economy",..: 2 1 2 2 1 3 2 1 2 1 ...
+##  $ flight_type   : Factor w/ 2 levels "Domestic","International": 1 2 1 1 2 2 1 2 1 2 ...
+##  $ flight_purpose: Factor w/ 2 levels "Business","Leisure": 2 1 1 2 1 2 1 1 2 1 ...
+##  $ s1            : num  50 100 50 83 38 100 1 94 89 50 ...
+##  $ s11           : num  24 100 1 69 58 47 73 77 38 50 ...
+##  $ s17           : num  78 86 10 73 40 39 59 80 64 55 ...
+##  $ s18           : num  50 96 38 70 42 42 39 68 80 58 ...
+##  $ overall_sat   : num  2 6 2 4 2 4 4 4 4 3 ...
+##  $ reputation    : num  3 6 4 6 5 3 3 4 2 4 ...</code></pre>
+<p>Examining the structure helps us verify that the dataset contains the expected variables and that they are represented appropriately.</p>
+<p>However, how a variable is stored in R does not necessarily determine its analytical type. For example, a categorical variable may be represented using numerical codes. Understanding what a variable measures and how it is coded is essential when selecting an appropriate analytical technique.</p>
+</div>
+<div id="understanding-variable-types" class="section level3 unnumbered">
+<h3>Understanding Variable Types<a class="anchor" aria-label="anchor" href="#understanding-variable-types"><i class="fas fa-link"></i></a>
+</h3>
+<p>Understanding variable types is important because the appropriate descriptive statistics, visualizations, and analytical methods depend on the types of variables being examined.</p>
+<p>Throughout this course, we will primarily distinguish between <strong>categorical</strong> and <strong>metric</strong> variables.</p>
+<div id="categorical-variables" class="section level4 unnumbered">
+<h4>Categorical Variables<a class="anchor" aria-label="anchor" href="#categorical-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>Categorical variables represent categories or groups and can be further classified as nominal or ordinal.</p>
+<ul>
+<li>
+<strong>Nominal variables:</strong> Categories with no meaningful order. Examples include brand, geographic region, and flight purpose.</li>
+<li>
+<strong>Ordinal variables:</strong> Categories with a meaningful order, but the differences between categories are not necessarily equal. Examples include loyalty program status, flight class, and satisfaction ratings on an ordered response scale.</li>
+</ul>
+<p>For example, customers with Gold loyalty status have a higher loyalty status than customers with Silver status. However, the difference between Gold and Silver is not necessarily equivalent to the difference between Silver and Blue.</p>
+</div>
+<div id="metric-variables" class="section level4 unnumbered">
+<h4>Metric Variables<a class="anchor" aria-label="anchor" href="#metric-variables"><i class="fas fa-link"></i></a>
+</h4>
+<p>Metric variables represent numerical quantities for which differences between values have meaningful interpretations. Metric variables can be further classified as discrete or continuous.</p>
+<ul>
+<li>
+<strong>Discrete variables:</strong> Take distinct, countable numerical values, such as the number of purchases or flights taken.</li>
+<li>
+<strong>Continuous variables:</strong> Can theoretically take any value within a range, such as age, weight, or sales revenue.</li>
+</ul>
+<p>The precision with which a variable is recorded does not necessarily determine its underlying analytical type. For example, age may be recorded in whole years even though it represents a continuous characteristic.</p>
+</div>
+<div id="variable-types-in-the-airline-data" class="section level4 unnumbered">
+<h4>Variable Types in the Airline Data<a class="anchor" aria-label="anchor" href="#variable-types-in-the-airline-data"><i class="fas fa-link"></i></a>
+</h4>
+<p>The airline satisfaction data contain examples of several variable types.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Variable Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>flight_purpose</code></td>
+<td>Business or leisure</td>
+<td>Nominal</td>
+</tr>
+<tr class="even">
+<td><code>flight_type</code></td>
+<td>Domestic or international</td>
+<td>Nominal</td>
+</tr>
+<tr class="odd">
+<td><code>status</code></td>
+<td>Loyalty program status</td>
+<td>Ordinal</td>
+</tr>
+<tr class="even">
+<td><code>flight_class</code></td>
+<td>Class of flight</td>
+<td>Ordinal</td>
+</tr>
+<tr class="odd">
+<td><code>nflights</code></td>
+<td>Number of flights taken in the past 12 months</td>
+<td>Metric (discrete)</td>
+</tr>
+<tr class="even">
+<td><code>age</code></td>
+<td>Respondent age in years</td>
+<td>Metric (continuous)</td>
+</tr>
+<tr class="odd">
+<td><code>overall_sat</code></td>
+<td>Overall satisfaction on a 7-point rating scale</td>
+<td>Metric</td>
+</tr>
+<tr class="even">
+<td><code>s1</code></td>
+<td>Satisfaction with getting to the destination on time, measured on a 1–100 scale</td>
+<td>Metric</td>
+</tr>
+</tbody>
+</table></div>
+<p>Although rating scales consist of ordered response options, we will treat numeric rating scales as metric variables throughout this course. For example, customer satisfaction ratings measured on a 7-point scale or a 1–100 scale will be analyzed using techniques appropriate for metric variables.</p>
+</div>
+<div id="variable-types-versus-r-data-types" class="section level4 unnumbered">
+<h4>Variable Types versus R Data Types<a class="anchor" aria-label="anchor" href="#variable-types-versus-r-data-types"><i class="fas fa-link"></i></a>
+</h4>
+<p>How a variable is stored in R does not necessarily determine its analytical type.</p>
+<p>For example, a categorical variable representing brands could be coded using the numerical values 1, 2, and 3. Although R might recognize the variable as numeric, calculating the mean of these brand codes would not provide a meaningful result.</p>
+<p>Similarly, a variable representing ordered categories may be stored in R as an unordered factor. Analysts must understand what a variable measures and how it is coded rather than relying solely on its R data type.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Numerically coded variables are not necessarily metric variables. Select analytical techniques based on the meaning and measurement of a variable, not simply how it is stored in R.</p>
+</div>
+</div>
+</div>
+<div id="examining-data-quality" class="section level3 unnumbered">
+<h3>Examining Data Quality<a class="anchor" aria-label="anchor" href="#examining-data-quality"><i class="fas fa-link"></i></a>
+</h3>
+<p>Before conducting an analysis, analysts should examine their data for potential quality concerns. Three common concerns are missing values, unusual values, and invalid or unexpected values.</p>
+<div id="missing-values-1" class="section level4 unnumbered">
+<h4>Missing Values<a class="anchor" aria-label="anchor" href="#missing-values-1"><i class="fas fa-link"></i></a>
+</h4>
+<p>Missing values occur when information is unavailable for an observation. In marketing research, for example, survey respondents may choose not to answer certain questions.</p>
+<p>In R, missing values are generally represented by <code>NA</code>. The <code><a href="https://rdrr.io/r/base/NA.html">is.na()</a></code> function identifies missing values, and <code><a href="https://rdrr.io/r/base/colSums.html">colSums()</a></code> can be used to calculate the number of missing values for each variable in a data frame.</p>
+<div class="sourceCode" id="cb155"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##            age         gender       nflights         status   flight_class 
+##              0              0              0              0              0 
+##    flight_type flight_purpose             s1            s11            s17 
+##              0              0             27             20             24 
+##            s18    overall_sat     reputation 
+##             31              0              0</code></pre>
+<p>Several customer satisfaction variables contain missing values. For example, 27 respondents have missing values for <code>s1</code> (satisfaction with getting to the destination on time).</p>
+<p>We can calculate the proportion of missing values for this variable.</p>
+<div class="sourceCode" id="cb157"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">s1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 0.02535211</code></pre>
+<p>Approximately 2.5% of respondents have missing values for <code>s1</code>.</p>
+<p>Missing values can affect the number of observations available for an analysis. For example, when calculating the mean of <code>s1</code>, we can use the <code>na.rm = TRUE</code> argument to exclude missing values from the calculation.</p>
+<div class="sourceCode" id="cb159"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">s1</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 60.91137</code></pre>
+<p>The mean is calculated using the 1,038 respondents with valid responses for <code>s1</code>, rather than all 1,065 respondents.</p>
+</div>
+<div id="unusual-values" class="section level4 unnumbered">
+<h4>Unusual Values<a class="anchor" aria-label="anchor" href="#unusual-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>Unusual values are observations that differ substantially from most other observations. They may reflect data-entry errors, but they may also represent valid and potentially important characteristics of the data.</p>
+<p>The <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> function provides an initial examination of numerical variables, including their minimum and maximum values.</p>
+<div class="sourceCode" id="cb161"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">nflights</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##       age            nflights     
+##  Min.   : 19.00   Min.   :  1.00  
+##  1st Qu.: 42.00   1st Qu.:  4.00  
+##  Median : 50.00   Median :  8.00  
+##  Mean   : 50.42   Mean   : 13.42  
+##  3rd Qu.: 58.00   3rd Qu.: 16.00  
+##  Max.   :101.00   Max.   :457.00</code></pre>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Respondent ages range from 19 to 101 years.</li>
+<li>The median number of flights taken in the past 12 months is 8, while the maximum is 457.</li>
+<li>Both maximum values warrant further examination, but neither is necessarily an error.</li>
+</ul>
+</div>
+<p>Visualizations such as histograms and boxplots, introduced later in this chapter, can also help identify potentially unusual observations.</p>
+</div>
+<div id="invalid-or-unexpected-values" class="section level4 unnumbered">
+<h4>Invalid or Unexpected Values<a class="anchor" aria-label="anchor" href="#invalid-or-unexpected-values"><i class="fas fa-link"></i></a>
+</h4>
+<p>Invalid or unexpected values are values that are inconsistent with the expected measurement scale, categories, or coding of a variable.</p>
+<p>For example:</p>
+<ul>
+<li>A negative value for respondent age.</li>
+<li>A satisfaction rating of 12 on a 1–7 scale.</li>
+<li>An unexpected category in a categorical variable.</li>
+</ul>
+<p>We can use the <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> function to examine the observed categories and their frequencies for a categorical variable.</p>
+<div class="sourceCode" id="cb163"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">flight_class</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## 
+## Business  Economy    First 
+##      185      865       15</code></pre>
+<p>The results indicate that there are three flight classes represented in the dataset: Business, Economy, and First. Examining the observed categories helps us verify the coding and identify categories that we may not have anticipated.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Identifying a potential data-quality concern does not automatically mean that the data should be modified or that observations should be removed. Analysts should investigate the concern and consider its implications for the intended analysis before deciding how to address it.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="choosing-an-analytical-technique" class="section level2 unnumbered">
+<h2>Choosing an Analytical Technique<a class="anchor" aria-label="anchor" href="#choosing-an-analytical-technique"><i class="fas fa-link"></i></a>
+</h2>
+<p>The appropriate technique for examining and summarizing data depends on the analytical objective, the number of variables being examined, and the types of those variables.</p>
+<p>We will distinguish between two general approaches:</p>
+<ul>
+<li>
+<strong>Univariate analysis:</strong> Examines one variable at a time to understand its distribution and characteristics.</li>
+<li>
+<strong>Bivariate analysis:</strong> Examines two variables together to understand relationships or differences between groups.</li>
+</ul>
+<p>For univariate analysis, the primary consideration is whether the variable is categorical or metric. For bivariate analysis, we need to consider the combination of variable types.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Number of Variables</th>
+<th>Variable Type(s)</th>
+<th>Appropriate Analytical Techniques</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Univariate</td>
+<td>Categorical</td>
+<td>Frequency tables and bar charts</td>
+</tr>
+<tr class="even">
+<td>Univariate</td>
+<td>Metric</td>
+<td>Measures of central tendency and dispersion, histograms, and boxplots</td>
+</tr>
+<tr class="odd">
+<td>Bivariate</td>
+<td>Categorical × Categorical</td>
+<td>Crosstabs, grouped bar charts, and stacked bar charts</td>
+</tr>
+<tr class="even">
+<td>Bivariate</td>
+<td>Categorical × Metric</td>
+<td>Grouped summary statistics, grouped boxplots, and bar charts of group means</td>
+</tr>
+<tr class="odd">
+<td>Bivariate</td>
+<td>Metric × Metric</td>
+<td>Scatterplots and correlation analysis</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiple techniques may be appropriate for the same analytical objective. For example, when examining a metric variable, descriptive statistics provide numerical summaries of the distribution, while a histogram provides information about its shape.</p>
+<p>Throughout the remainder of this chapter, we will use the airline satisfaction data to demonstrate these analytical techniques and examine how the resulting outputs can be interpreted.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Principle</strong></p>
+<p>Select an analytical technique based on what you want to learn from the data and the types of variables being examined. The ability to generate a table or visualization does not necessarily mean that it is appropriate for the analytical objective.</p>
+</div>
+</div>
+<div id="univariate-analysis" class="section level2 unnumbered">
+<h2>Univariate Analysis<a class="anchor" aria-label="anchor" href="#univariate-analysis"><i class="fas fa-link"></i></a>
+</h2>
+<p>Univariate analysis examines one variable at a time. The appropriate analytical techniques depend on whether the variable being examined is categorical or metric.</p>
+<div id="categorical-variables-1" class="section level3 unnumbered">
+<h3>Categorical Variables<a class="anchor" aria-label="anchor" href="#categorical-variables-1"><i class="fas fa-link"></i></a>
+</h3>
+<p>Two common techniques for examining and summarizing categorical variables are frequency tables and bar charts.</p>
+<div id="frequency-tables" class="section level4 unnumbered">
+<h4>Frequency Tables<a class="anchor" aria-label="anchor" href="#frequency-tables"><i class="fas fa-link"></i></a>
+</h4>
+<p>A frequency table summarizes the distribution of a categorical variable by displaying the number of observations belonging to each category. Frequency tables often include proportions or percentages to communicate the relative representation of each category.</p>
+<p>For example, management at Oddjob Airways may want to understand the distribution of loyalty program status among survey respondents.</p>
+<p>The <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> function in R calculates the frequency of each category.</p>
+<div class="sourceCode" id="cb165"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">status_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
+<span><span class="va">status_counts</span></span></code></pre></div>
+<pre><code>## 
+##   Blue   Gold Silver 
+##    677    143    245</code></pre>
+<p>Although frequencies are useful, percentages often make it easier to interpret the relative representation of each category.</p>
+<p>The <code><a href="https://rdrr.io/r/base/proportions.html">proportions()</a></code> function calculates the proportion of observations belonging to each category. Multiplying these proportions by 100 converts them to percentages.</p>
+<div class="sourceCode" id="cb167"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">status_counts</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## 
+##     Blue     Gold   Silver 
+## 63.56808 13.42723 23.00469</code></pre>
+<p>The <code>summarytools</code> package provides a convenient alternative for creating frequency tables that display frequencies and percentages together.</p>
+<div class="sourceCode" id="cb169"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create a frequency table using summarytools</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/dcomtois/summarytools">summarytools</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: package 'summarytools' was built under R version 4.5.2</code></pre>
+<div class="sourceCode" id="cb171"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/summarytools/man/freq.html">freq</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">status</span>,</span>
+<span>     cumul <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>     report.nas <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>     round.digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Frequencies  
+## airline_data$status  
+## Type: Factor  
+## 
+##                Freq       %
+## ------------ ------ -------
+##         Blue    677    63.6
+##         Gold    143    13.4
+##       Silver    245    23.0
+##        Total   1065   100.0</code></pre>
+<p>The <code>cumul = FALSE</code> argument omits cumulative percentages.
+The <code>report.nas = FALSE</code> argument omits missing-value
+reporting because we previously verified that <code>status</code>
+contains no missing values.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Blue is the most common loyalty status, accounting for 63.6% of respondents.</li>
+<li>Gold is the least common loyalty status, accounting for 13.4% of respondents.</li>
+<li>Approximately 36.4% of respondents have either Silver or Gold loyalty status.</li>
+</ul>
+</div>
+<p>Frequency tables can help marketers understand customer characteristics, identify underrepresented categories, and recognize potential differences in group sizes that may affect subsequent analyses.</p>
+<p>By default, <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> excludes missing values. When calculating percentages, analysts should verify whether the intended denominator is the entire sample or only those observations with valid values for the variable being examined.</p>
+</div>
+<div id="bar-charts" class="section level4 unnumbered">
+<h4>Bar Charts<a class="anchor" aria-label="anchor" href="#bar-charts"><i class="fas fa-link"></i></a>
+</h4>
+<p>A bar chart visually compares values across categories. The height of each bar represents a numerical value associated with that category.</p>
+<p>When examining a single categorical variable, bar heights typically represent the frequency, proportion, or percentage of observations belonging to each category. When examining relationships between variables, bar heights may represent other calculated statistics, such as the mean of a metric variable within each category.</p>
+<p>For now, we will focus on using bar charts to examine the distribution of a single categorical variable.</p>
+<div id="building-visualizations-with-ggplot2" class="section level5 unnumbered">
+<h5>Building Visualizations with ggplot2<a class="anchor" aria-label="anchor" href="#building-visualizations-with-ggplot2"><i class="fas fa-link"></i></a>
+</h5>
+<p>Throughout this course, we will use the <code>ggplot2</code> package to create data visualizations. Visualizations in <code>ggplot2</code> are constructed using several components:</p>
+<ul>
+<li>
+<strong>Data:</strong> The data frame containing the information to be visualized.</li>
+<li>
+<strong>Aesthetic mappings:</strong> Identify which variables determine visual characteristics, such as position, color, or size.</li>
+<li>
+<strong>Geometric objects (geoms):</strong> Determine how the data are displayed, such as bars, points, or lines.</li>
+<li>
+<strong>Additional layers and components:</strong> Modify or enhance the visualization through labels, scales, reference lines, and other features.</li>
+</ul>
+<p>These components can be added incrementally using the <code>+</code> operator.</p>
+<p>To demonstrate this process, we will first summarize the distribution of loyalty program status.</p>
+<div class="sourceCode" id="cb173"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: package 'ggplot2' was built under R version 4.5.2</code></pre>
+<div class="sourceCode" id="cb175"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">status_summary</span> <span class="op">&lt;-</span> <span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html">count</a></span><span class="op">(</span><span class="va">status</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">status_summary</span></span></code></pre></div>
+<pre><code>##   status   n
+## 1   Blue 677
+## 2   Gold 143
+## 3 Silver 245</code></pre>
+<p><strong>Data and aesthetic mappings</strong></p>
+<p>The <code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot()</a></code> function identifies the data frame, while <code><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes()</a></code> specifies which variables are mapped to visual characteristics.</p>
+<div class="sourceCode" id="cb177"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">status_summary</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-ggplot-mappings-1.png" alt="" width="672"></div>
+<p>Notice that the coordinate system is displayed, but no bars or other geometric objects appear because we have not yet specified how the data should be displayed.</p>
+<p><strong>Geometric objects</strong></p>
+<p>We can add a geometric object using the <code>+</code> operator. In this example, the <code><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col()</a></code> function creates bars whose heights correspond to the specified values.</p>
+<div class="sourceCode" id="cb178"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">status_summary</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-ggplot-geom-1.png" alt="" width="672"></div>
+<p><strong>Additional layers and components</strong></p>
+<p>We can continue adding components to enhance the visualization. For example, the <code><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs()</a></code> function allows us to provide more informative axis labels.</p>
+<div class="sourceCode" id="cb179"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">status_summary</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Loyalty Status"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Frequency"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-ggplot-labels-1.png" alt="" width="672"></div>
+<p>Although <code>ggplot2</code> provides considerable flexibility for customizing visualizations, our primary focus will be on creating analytically appropriate visualizations that clearly communicate information.</p>
+<p>When using AI to generate visualization code, analysts should understand:</p>
+<ul>
+<li>What data are being visualized.</li>
+<li>How variables are mapped to visual characteristics.</li>
+<li>Which geometric objects are being used.</li>
+<li>What additional layers and components accomplish.</li>
+</ul>
+</div>
+<div id="combining-dplyr-and-ggplot2" class="section level5 unnumbered">
+<h5>Combining dplyr and ggplot2<a class="anchor" aria-label="anchor" href="#combining-dplyr-and-ggplot2"><i class="fas fa-link"></i></a>
+</h5>
+<p>The <code>dplyr</code> and <code>ggplot2</code> packages work well together. We can combine data summarization and visualization into a single pipeline rather than creating a separate summarized data frame.</p>
+<p>For example, we can calculate the proportion of respondents belonging to each loyalty program status and then create a bar chart.</p>
+<div class="sourceCode" id="cb180"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html">count</a></span><span class="op">(</span><span class="va">status</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">prop</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">(</span><span class="va">prop</span>, accuracy <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>              vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html">label_percent</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                       expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Loyalty Status"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Percent of Respondents"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-status-bar-percentages-1.png" alt="" width="672"></div>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate()</a></code> function creates a variable named <code>prop</code>, representing the proportion of respondents belonging to each loyalty program status. The <code><a href="https://scales.r-lib.org/reference/label_percent.html">scales::label_percent()</a></code> function formats the vertical axis labels as percentages without changing the underlying values. The <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text()</a></code> layer adds data labels to the bars.</p>
+<ul>
+<li>The <code>label</code> aesthetic identifies the values to display.</li>
+<li>The <code><a href="https://scales.r-lib.org/reference/percent_format.html">scales::percent()</a></code> function formats the labels as percentages, with <code>accuracy = 0.1</code> displaying one decimal place.</li>
+<li>The <code>vjust</code> argument controls the vertical positioning of the labels.</li>
+</ul>
+<p>The <code>expand</code> argument within <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous()</a></code> provides additional space above the bars to accommodate the data labels.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Blue is the most common loyalty program status.</li>
+<li>Silver is more common than Gold.</li>
+<li>The bar chart communicates the relative sizes of the loyalty program categories more visually than the frequency table.</li>
+</ul>
+</div>
+<p>When creating bar charts, analysts should ensure that the bar heights represent the intended statistic, the axes are appropriately labeled, and the percentages use the intended denominator. Bar charts should generally have a zero baseline to avoid exaggerating differences between categories.</p>
+</div>
+</div>
+</div>
+<div id="metric-variables-1" class="section level3 unnumbered">
+<h3>Metric Variables<a class="anchor" aria-label="anchor" href="#metric-variables-1"><i class="fas fa-link"></i></a>
+</h3>
+<p>When examining metric variables, analysts are often interested in understanding the central tendency, dispersion, and shape of their distributions.</p>
+<p>Descriptive statistics provide numerical summaries of these characteristics, while visualizations such as histograms and boxplots help analysts examine distributions more closely.</p>
+<div id="measures-of-central-tendency" class="section level4 unnumbered">
+<h4>Measures of Central Tendency<a class="anchor" aria-label="anchor" href="#measures-of-central-tendency"><i class="fas fa-link"></i></a>
+</h4>
+<p>Measures of central tendency describe a typical or central value of a distribution.</p>
+<ul>
+<li>
+<strong>Mean:</strong> The sum of the observed values divided by the number of observations with valid values.</li>
+<li>
+<strong>Median:</strong> The middle value of an ordered distribution, also known as the 50th percentile. When there is an even number of observations, it is calculated as the average of the two middle values.</li>
+</ul>
+<p>The mean incorporates the magnitude of every observed value and can therefore be sensitive to extreme observations. The median is less sensitive to extreme observations because it depends on the relative positions of values within the distribution.</p>
+</div>
+<div id="measures-of-dispersion" class="section level4 unnumbered">
+<h4>Measures of Dispersion<a class="anchor" aria-label="anchor" href="#measures-of-dispersion"><i class="fas fa-link"></i></a>
+</h4>
+<p>Measures of dispersion describe the variability or spread of observations within a distribution.</p>
+<ul>
+<li>
+<strong>Range:</strong> The difference between the maximum and minimum observed values. Although simple to calculate and interpret, the range can be heavily influenced by extreme observations.</li>
+<li>
+<strong>Interquartile Range (IQR):</strong> The difference between the 75th percentile (Q3) and the 25th percentile (Q1). The IQR describes the spread of the middle 50% of observations and is less sensitive to extreme values.</li>
+<li>
+<strong>Standard Deviation:</strong> A measure of how much observations vary around the mean. Larger standard deviations indicate greater dispersion. The standard deviation is expressed in the same units as the original variable.</li>
+</ul>
+</div>
+<div id="calculating-descriptive-statistics" class="section level4 unnumbered">
+<h4>Calculating Descriptive Statistics<a class="anchor" aria-label="anchor" href="#calculating-descriptive-statistics"><i class="fas fa-link"></i></a>
+</h4>
+<p>We can use several base R functions to calculate measures of central tendency and dispersion.</p>
+<div class="sourceCode" id="cb181"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>        Mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        Median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        Range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        IQR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/IQR.html">IQR</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        SD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>##       Mean Median Range IQR       SD
+## 1 13.41878      8   456  12 20.22647</code></pre>
+<p>The <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> function also provides several useful descriptive statistics and can be used to examine multiple variables simultaneously.</p>
+<div class="sourceCode" id="cb183"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">nflights</span>, <span class="va">s1</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##       age            nflights            s1        
+##  Min.   : 19.00   Min.   :  1.00   Min.   :  1.00  
+##  1st Qu.: 42.00   1st Qu.:  4.00   1st Qu.: 46.00  
+##  Median : 50.00   Median :  8.00   Median : 58.00  
+##  Mean   : 50.42   Mean   : 13.42   Mean   : 60.91  
+##  3rd Qu.: 58.00   3rd Qu.: 16.00   3rd Qu.: 84.00  
+##  Max.   :101.00   Max.   :457.00   Max.   :100.00  
+##                                    NA's   :27</code></pre>
+<p>The <code>vtable</code> package provides a convenient function, <code><a href="https://nickch-k.github.io/vtable/reference/sumtable.html">sumtable()</a></code>, for creating comprehensive descriptive statistics tables.</p>
+<div class="sourceCode" id="cb185"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://nickch-k.github.io/vtable/">vtable</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Warning: package 'vtable' was built under R version 4.5.2</code></pre>
+<pre><code>## Loading required package: kableExtra</code></pre>
+<pre><code>## Warning: package 'kableExtra' was built under R version 4.5.2</code></pre>
+<pre><code>## 
+## Attaching package: 'kableExtra'</code></pre>
+<pre><code>## The following object is masked from 'package:dplyr':
+## 
+##     group_rows</code></pre>
+<div class="sourceCode" id="cb191"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://nickch-k.github.io/vtable/reference/sumtable.html">sumtable</a></span><span class="op">(</span><span class="va">airline_data</span>,</span>
+<span>         vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"nflights"</span>, <span class="st">"s1"</span><span class="op">)</span>,</span>
+<span>         add.median <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:eda-descriptive-table">Table 3.1: </span>Summary Statistics
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+Variable
+</th>
+<th style="text-align:left;">
+N
+</th>
+<th style="text-align:left;">
+Mean
+</th>
+<th style="text-align:left;">
+Std. Dev.
+</th>
+<th style="text-align:left;">
+Min
+</th>
+<th style="text-align:left;">
+Pctl. 25
+</th>
+<th style="text-align:left;">
+Pctl. 50
+</th>
+<th style="text-align:left;">
+Pctl. 75
+</th>
+<th style="text-align:left;">
+Max
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+age
+</td>
+<td style="text-align:left;">
+1065
+</td>
+<td style="text-align:left;">
+50
+</td>
+<td style="text-align:left;">
+12
+</td>
+<td style="text-align:left;">
+19
+</td>
+<td style="text-align:left;">
+42
+</td>
+<td style="text-align:left;">
+50
+</td>
+<td style="text-align:left;">
+58
+</td>
+<td style="text-align:left;">
+101
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+nflights
+</td>
+<td style="text-align:left;">
+1065
+</td>
+<td style="text-align:left;">
+13
+</td>
+<td style="text-align:left;">
+20
+</td>
+<td style="text-align:left;">
+1
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+8
+</td>
+<td style="text-align:left;">
+16
+</td>
+<td style="text-align:left;">
+457
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+s1
+</td>
+<td style="text-align:left;">
+1038
+</td>
+<td style="text-align:left;">
+61
+</td>
+<td style="text-align:left;">
+26
+</td>
+<td style="text-align:left;">
+1
+</td>
+<td style="text-align:left;">
+46
+</td>
+<td style="text-align:left;">
+58
+</td>
+<td style="text-align:left;">
+84
+</td>
+<td style="text-align:left;">
+100
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>vars</code> argument identifies the variables to summarize, while <code>add.median = TRUE</code> includes the median in addition to the default descriptive statistics.</p>
+<p>The table also reports the number of observations with valid values for each variable.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>The mean and median ages are very similar, at 50.42 and 50 years, respectively.</li>
+<li>The mean number of flights (13.42) is considerably higher than the median (8).</li>
+<li>The number of flights has a range of 456 but an interquartile range of only 12, indicating that the overall range is substantially wider than the spread of the middle 50% of observations.</li>
+<li>The on-time satisfaction rating (<code>s1</code>) is summarized using 1,038 valid observations because 27 respondents have missing values for this variable.</li>
+</ul>
+</div>
+<p>Measures of central tendency and dispersion should be examined together. Two variables may have similar measures of central tendency but very different amounts of variability.</p>
+<p>Descriptive statistics provide useful numerical summaries, but visualizations are also important for understanding distribution shape and identifying potentially unusual observations.</p>
+</div>
+<div id="histograms" class="section level4 unnumbered">
+<h4>Histograms<a class="anchor" aria-label="anchor" href="#histograms"><i class="fas fa-link"></i></a>
+</h4>
+<p>A histogram provides a visual representation of the distribution of a metric variable. Unlike a bar chart displaying distinct categories, a histogram divides numerical values into non-overlapping intervals, referred to as <em>bins</em>.</p>
+<p>The height of each bar typically represents the frequency of observations falling within the corresponding interval, although histograms may also display proportions or density.</p>
+<p>Histograms can help analysts examine:</p>
+<ul>
+<li>Distribution shape, including symmetry and skewness.</li>
+<li>Concentrations of observations.</li>
+<li>Variability in observed values.</li>
+<li>Potentially unusual observations.</li>
+</ul>
+<div id="examining-distribution-shape" class="section level5 unnumbered">
+<h5>Examining Distribution Shape<a class="anchor" aria-label="anchor" href="#examining-distribution-shape"><i class="fas fa-link"></i></a>
+</h5>
+<p>We can create histograms using the <code><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram()</a></code> function from the <code>ggplot2</code> package.</p>
+<p>Unlike <code><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col()</a></code>, which displays previously calculated values, <code><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram()</a></code> divides the observed values into bins and calculates their frequencies automatically.</p>
+<p>First, we will examine the distribution of respondent age.</p>
+<div class="sourceCode" id="cb192"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">20</span>, color <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Age (Years)"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Frequency"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-histogram-age-1.png" alt="" width="672"></div>
+<p>Next, we will examine the distribution of the number of flights taken in the past 12 months.</p>
+<div class="sourceCode" id="cb193"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">nflights</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">20</span>, color <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Number of Flights"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Frequency"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-histogram-flights-1.png" alt="" width="672"></div>
+<p>The <code>bins</code> argument specifies the desired number of intervals. Alternatively, the <code>binwidth</code> argument can be used to specify the width of each interval.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>The distribution of age is relatively symmetric, consistent with its similar mean and median values.</li>
+<li>The distribution of the number of flights is strongly right-skewed, with most respondents taking relatively few flights.</li>
+<li>A small number of respondents reported taking substantially more flights. These observations contribute to the relatively large mean and overall range.</li>
+</ul>
+</div>
+<p>When a distribution is right-skewed, the mean is often greater than the median. When a distribution is left-skewed, the mean is often less than the median.</p>
+</div>
+<div id="examining-rating-scale-distributions" class="section level5 unnumbered">
+<h5>Examining Rating Scale Distributions<a class="anchor" aria-label="anchor" href="#examining-rating-scale-distributions"><i class="fas fa-link"></i></a>
+</h5>
+<p>Histograms can also help marketers understand how respondents use numerical rating scales.</p>
+<p>For example, we can examine satisfaction with getting to the destination on time (<code>s1</code>), measured using a 1–100 rating scale.</p>
+<div class="sourceCode" id="cb194"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">s1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>binwidth <span class="op">=</span> <span class="fl">5</span>, color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>                   na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"On-Time Satisfaction Rating"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Frequency"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-histogram-satisfaction-1.png" alt="" width="672"></div>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Satisfaction ratings are concentrated around several particular values, including 50 and 100.</li>
+<li>The distribution is not well represented by a single measure of central tendency.</li>
+<li>The histogram provides information about response patterns that would not be apparent from the mean alone.</li>
+</ul>
+</div>
+<p>The <code>na.rm = TRUE</code> argument excludes missing values without generating a warning about their removal. We previously identified 27 missing values for <code>s1</code>.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>The appearance of a histogram can be influenced by the number, width, and boundaries of its bins. Analysts should examine alternative bin configurations when appropriate and avoid drawing conclusions based on arbitrary visualization settings.</p>
+</div>
+</div>
+</div>
+<div id="boxplots" class="section level4 unnumbered">
+<h4>Boxplots<a class="anchor" aria-label="anchor" href="#boxplots"><i class="fas fa-link"></i></a>
+</h4>
+<p>A boxplot provides a compact visual summary of the distribution of a metric variable. Boxplots are particularly useful for examining central tendency, dispersion, and potentially unusual observations.</p>
+<p>The primary components of a boxplot include:</p>
+<ul>
+<li>
+<strong>Median:</strong> The line inside the box, representing the 50th percentile.</li>
+<li>
+<strong>First Quartile (Q1):</strong> The lower boundary of the box, representing the 25th percentile.</li>
+<li>
+<strong>Third Quartile (Q3):</strong> The upper boundary of the box, representing the 75th percentile.</li>
+<li>
+<strong>Interquartile Range (IQR):</strong> The length of the box (Q3 minus Q1), representing the spread of the middle 50% of observations.</li>
+<li>
+<strong>Whiskers:</strong> Lines extending from the box to the lower and upper adjacent values.</li>
+<li>
+<strong>Potential Outliers:</strong> Individual observations beyond the whiskers.</li>
+</ul>
+<p>We can create a boxplot of respondent age using the <code><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot()</a></code> function from the <code>ggplot2</code> package.</p>
+<div class="sourceCode" id="cb195"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot</a></span><span class="op">(</span>staplewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Age (Years)"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-boxplot-age-1.png" alt="" width="672"></div>
+<p>The <code>staplewidth</code> argument adds horizontal markers at the ends of the whiskers, making the adjacent values easier to identify.</p>
+<div id="identifying-potential-outliers" class="section level5 unnumbered">
+<h5>Identifying Potential Outliers<a class="anchor" aria-label="anchor" href="#identifying-potential-outliers"><i class="fas fa-link"></i></a>
+</h5>
+<p>A commonly used guideline for identifying potentially unusual observations is based on the interquartile range.</p>
+<ul>
+<li>
+<strong>Lower boundary:</strong> Q1 minus 1.5 times the IQR.</li>
+<li>
+<strong>Upper boundary:</strong> Q3 plus 1.5 times the IQR.</li>
+</ul>
+<p>The whiskers extend to the most extreme observed values within these boundaries, while observations beyond these boundaries are displayed individually.</p>
+<p>For example, the age variable has a first quartile of 42 years and a third quartile of 58 years. Therefore, its interquartile range is 16 years.</p>
+<ul>
+<li>Lower boundary: 42 - (1.5 x 16) = 18 years.</li>
+<li>Upper boundary: 58 + (1.5 x 16) = 82 years.</li>
+</ul>
+<p>Observations with ages below 18 or above 82 years would therefore be identified as potential outliers.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>The median respondent age is 50 years.</li>
+<li>The middle 50% of respondent ages fall between 42 and 58 years.</li>
+<li>Several respondents are identified as potential outliers at the upper end of the age distribution.</li>
+</ul>
+</div>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Observations identified as potential outliers by a boxplot are not necessarily invalid or incorrect. The 1.5 IQR guideline identifies unusual observations that may warrant further examination. Decisions about retaining or excluding observations should consider the marketing context, data quality, and analytical objective.</p>
+</div>
+</div>
+<div id="comparing-histograms-and-boxplots" class="section level5 unnumbered">
+<h5>Comparing Histograms and Boxplots<a class="anchor" aria-label="anchor" href="#comparing-histograms-and-boxplots"><i class="fas fa-link"></i></a>
+</h5>
+<p>Histograms and boxplots provide complementary information about distributions.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Histogram</th>
+<th>Boxplot</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Provides detailed information about distribution shape</td>
+<td>Provides a compact summary of the distribution</td>
+</tr>
+<tr class="even">
+<td>Reveals concentrations, gaps, and multiple peaks</td>
+<td>Highlights the median, quartiles, and IQR</td>
+</tr>
+<tr class="odd">
+<td>Helps identify skewness and unusual values</td>
+<td>Helps identify potential outliers</td>
+</tr>
+<tr class="even">
+<td>Appearance depends on bin selection</td>
+<td>Does not require bin selection</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both visualizations can be useful when examining a metric variable. Boxplots are particularly convenient when comparing distributions across multiple groups.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="bivariate-analysis" class="section level2 unnumbered">
+<h2>Bivariate Analysis<a class="anchor" aria-label="anchor" href="#bivariate-analysis"><i class="fas fa-link"></i></a>
+</h2>
+<p>Bivariate analysis examines two variables simultaneously to understand relationships between variables or differences between groups.</p>
+<p>The appropriate analytical techniques depend on the types of variables being examined.</p>
+<div id="categorical-categorical" class="section level3 unnumbered">
+<h3>Categorical × Categorical<a class="anchor" aria-label="anchor" href="#categorical-categorical"><i class="fas fa-link"></i></a>
+</h3>
+<p>Crosstabs and bar charts are useful techniques for examining relationships between two categorical variables.</p>
+<div id="crosstabs" class="section level4 unnumbered">
+<h4>Crosstabs<a class="anchor" aria-label="anchor" href="#crosstabs"><i class="fas fa-link"></i></a>
+</h4>
+<p>A crosstab, also known as a cross-tabulation or contingency table, summarizes the distribution of observations across combinations of categories from two categorical variables.</p>
+<p>For example, management at Oddjob Airways may want to understand whether the purpose of travel differs by gender.</p>
+<p>We can use the <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> function in R to create a crosstab of frequencies. The first variable specifies the rows, while the second variable specifies the columns.</p>
+<div class="sourceCode" id="cb196"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">flight_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="va">airline_data</span>,</span>
+<span>                     <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">flight_purpose</span>, <span class="va">flight_type</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">flight_table</span></span></code></pre></div>
+<pre><code>##               flight_type
+## flight_purpose Domestic International
+##       Business      330           195
+##       Leisure       228           312</code></pre>
+<p>Although frequencies provide useful information, percentages often make it easier to compare distributions across groups.</p>
+<div id="calculating-crosstab-percentages" class="section level5 unnumbered">
+<h5>Calculating Crosstab Percentages<a class="anchor" aria-label="anchor" href="#calculating-crosstab-percentages"><i class="fas fa-link"></i></a>
+</h5>
+<p>There are three common approaches to calculating percentages in a crosstab.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Percentage</th>
+<th>Denominator</th>
+<th>Interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Total percentage</td>
+<td>Total number of observations in the table</td>
+<td>Percentage belonging to a particular combination of categories</td>
+</tr>
+<tr class="even">
+<td>Row percentage</td>
+<td>Total number of observations in the row</td>
+<td>Distribution of observations within a row category</td>
+</tr>
+<tr class="odd">
+<td>Column percentage</td>
+<td>Total number of observations in the column</td>
+<td>Distribution of observations within a column category</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code><a href="https://rdrr.io/r/base/proportions.html">proportions()</a></code> function can calculate each of these percentages.</p>
+<div class="sourceCode" id="cb198"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Total percentages</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##               flight_type
+## flight_purpose Domestic International
+##       Business     31.0          18.3
+##       Leisure      21.4          29.3</code></pre>
+<div class="sourceCode" id="cb200"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Row percentages</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span>, margin <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##               flight_type
+## flight_purpose Domestic International
+##       Business     62.9          37.1
+##       Leisure      42.2          57.8</code></pre>
+<div class="sourceCode" id="cb202"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Column percentages</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span>, margin <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##               flight_type
+## flight_purpose Domestic International
+##       Business     59.1          38.5
+##       Leisure      40.9          61.5</code></pre>
+<p>The appropriate percentage depends on the analytical question. For example, if we want to understand how flight purpose differs by gender, column percentages are appropriate because gender is represented by the columns.</p>
+</div>
+<div id="creating-crosstabs-with-sjplot" class="section level5 unnumbered">
+<h5>Creating Crosstabs with sjPlot<a class="anchor" aria-label="anchor" href="#creating-crosstabs-with-sjplot"><i class="fas fa-link"></i></a>
+</h5>
+<p>The <code>sjPlot</code> package provides a convenient function, <code><a href="https://strengejacke.github.io/sjPlot/reference/tab_xtab.html">tab_xtab()</a></code>, for creating formatted crosstabs containing frequencies, percentages, and totals.</p>
+<div class="sourceCode" id="cb204"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://strengejacke.github.io/sjPlot/">sjPlot</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>## 
+## Attaching package: 'sjPlot'</code></pre>
+<pre><code>## The following object is masked from 'package:ggplot2':
+## 
+##     set_theme</code></pre>
+<div class="sourceCode" id="cb207"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://strengejacke.github.io/sjPlot/reference/tab_xtab.html">tab_xtab</a></span><span class="op">(</span><span class="va">airline_data</span><span class="op">$</span><span class="va">flight_purpose</span>,</span>
+<span>         <span class="va">airline_data</span><span class="op">$</span><span class="va">gender</span>,</span>
+<span>         show.col.prc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>         show.summary <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table style="border-collapse:collapse; border:none;" class="table table-sm">
+<tr>
+<th style="border-top:double; text-align:center; font-style:italic; font-weight:normal; border-bottom:1px solid;" rowspan="2">
+flight_purpose
+</th>
+<th style="border-top:double; text-align:center; font-style:italic; font-weight:normal;" colspan="2">
+gender
+</th>
+<th style="border-top:double; text-align:center; font-style:italic; font-weight:normal; font-weight:bolder; font-style:italic; border-bottom:1px solid; " rowspan="2">
+Total
+</th>
+</tr>
+<tr>
+<td style="border-bottom:1px solid; text-align:center; padding:0.2cm;">
+female
+</td>
+<td style="border-bottom:1px solid; text-align:center; padding:0.2cm;">
+male
+</td>
+</tr>
+<tr>
+<td style="padding:0.2cm;  text-align:left; vertical-align:middle;">
+Business
+</td>
+<td style="padding:0.2cm; text-align:center; ">
+<span style="color:black;">76</span><br><span style="color:#339933;">27.1 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center; ">
+<span style="color:black;">449</span><br><span style="color:#339933;">57.2 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center;  ">
+<span style="color:black;">525</span><br><span style="color:#339933;">49.3 %</span>
+</td>
+</tr>
+<tr>
+<td style="padding:0.2cm;  text-align:left; vertical-align:middle;">
+Leisure
+</td>
+<td style="padding:0.2cm; text-align:center; ">
+<span style="color:black;">204</span><br><span style="color:#339933;">72.9 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center; ">
+<span style="color:black;">336</span><br><span style="color:#339933;">42.8 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center;  ">
+<span style="color:black;">540</span><br><span style="color:#339933;">50.7 %</span>
+</td>
+</tr>
+<tr>
+<td style="padding:0.2cm;  border-bottom:double; font-weight:bolder; font-style:italic; text-align:left; vertical-align:middle;">
+Total
+</td>
+<td style="padding:0.2cm; text-align:center;   border-bottom:double;">
+<span style="color:black;">280</span><br><span style="color:#339933;">100 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center;   border-bottom:double;">
+<span style="color:black;">785</span><br><span style="color:#339933;">100 %</span>
+</td>
+<td style="padding:0.2cm; text-align:center;   border-bottom:double;">
+<span style="color:black;">1065</span><br><span style="color:#339933;">100 %</span>
+</td>
+</tr>
+</table></div>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Among female respondents, 27.1% traveled for business purposes and 72.9% traveled for leisure purposes.</li>
+<li>Among male respondents, 57.2% traveled for business purposes and 42.8% traveled for leisure purposes.</li>
+<li>The proportion of respondents traveling for business purposes is approximately 30 percentage points higher among male respondents than among female respondents.</li>
+</ul>
+</div>
+<p>These findings may help management understand the differing characteristics of males and females.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Always verify the denominator when interpreting percentages in a crosstab. Row, column, and total percentages can all be calculated correctly from the same data but answer different analytical questions.</p>
+</div>
+</div>
+</div>
+<div id="stacked-and-grouped-bar-charts" class="section level4 unnumbered">
+<h4>Stacked and Grouped Bar Charts<a class="anchor" aria-label="anchor" href="#stacked-and-grouped-bar-charts"><i class="fas fa-link"></i></a>
+</h4>
+<p>Stacked and grouped bar charts provide visual representations of relationships between two categorical variables. They communicate much of the same information as crosstabs, but facilitate visual comparisons across categories.</p>
+<p>Both types of bar charts can display frequencies, proportions, or percentages.</p>
+<p>We will continue examining flight purpose by gender using the airline satisfaction data.</p>
+<p>First, we need to summarize the data by calculating the frequency of each combination of categories and the corresponding proportion within each gender category.</p>
+<div class="sourceCode" id="cb208"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">flight_summary</span> <span class="op">&lt;-</span> <span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html">count</a></span><span class="op">(</span><span class="va">gender</span>, <span class="va">flight_purpose</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">gender</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">flight_summary</span></span></code></pre></div>
+<pre><code>## # A tibble: 4 × 4
+##   gender flight_purpose     n  prop
+##   &lt;fct&gt;  &lt;fct&gt;          &lt;int&gt; &lt;dbl&gt;
+## 1 female Business          76 0.271
+## 2 female Leisure          204 0.729
+## 3 male   Business         449 0.572
+## 4 male   Leisure          336 0.428</code></pre>
+<p>Grouping by <code>gender</code> before calculating the proportions ensures that the proportions are calculated within each gender category, consistent with the column percentages in our previous crosstab.</p>
+<div id="stacked-bar-charts" class="section level5 unnumbered">
+<h5>Stacked Bar Charts<a class="anchor" aria-label="anchor" href="#stacked-bar-charts"><i class="fas fa-link"></i></a>
+</h5>
+<p>A stacked bar chart displays categories of the second variable as segments within each bar. When displaying percentages calculated within each category of the first variable, each bar totals 100%.</p>
+<div class="sourceCode" id="cb210"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">flight_summary</span>,</span>
+<span>       <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">gender</span>, y <span class="op">=</span> <span class="va">prop</span>, fill <span class="op">=</span> <span class="va">flight_purpose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span></span>
+<span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">(</span><span class="va">prop</span>, accuracy <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_stack.html">position_stack</a></span><span class="op">(</span>vjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Gender"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Percent of Respondents"</span>,</span>
+<span>         fill <span class="op">=</span> <span class="st">"Flight Purpose"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-flight-purpose-stacked-1.png" alt="" width="672"></div>
+<p>The <code>fill</code> aesthetic identifies the variable used to distinguish segments within each bar. The <code>position_stack(vjust = 0.5)</code> argument centers the data labels within their corresponding segments.</p>
+<p>Stacked bar charts are particularly useful when examining the composition of groups.</p>
+</div>
+<div id="grouped-bar-charts" class="section level5 unnumbered">
+<h5>Grouped Bar Charts<a class="anchor" aria-label="anchor" href="#grouped-bar-charts"><i class="fas fa-link"></i></a>
+</h5>
+<p>A grouped bar chart, also known as a side-by-side bar chart, displays separate bars for each combination of categories.</p>
+<p>We can modify our previous visualization by specifying the <code><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html">position_dodge()</a></code> function to position the bars and their corresponding data labels side by side.</p>
+<div class="sourceCode" id="cb211"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">flight_summary</span>,</span>
+<span>       <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">gender</span>, y <span class="op">=</span> <span class="va">prop</span>, fill <span class="op">=</span> <span class="va">flight_purpose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span></span>
+<span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">(</span><span class="va">prop</span>, accuracy <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span>,</span>
+<span>        vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>        labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html">label_percent</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Gender"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Percent of Respondents"</span>,</span>
+<span>         fill <span class="op">=</span> <span class="st">"Flight Purpose"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-flight-purpose-grouped-1.png" alt="" width="672"></div>
+<p>Grouped bar charts are particularly useful when comparing individual categories across groups because the bars share a common baseline.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Business travel is more common than leisure travel among male respondents.</li>
+<li>Leisure travel is considerably more common than business travel among female respondents.</li>
+<li>Both visualizations communicate the same relationship between flight purpose and gender.</li>
+</ul>
+</div>
+<p>The choice between stacked and grouped bar charts depends on which comparisons the analyst wants to emphasize.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>When creating grouped or stacked bar charts displaying percentages, verify that the percentages are calculated using the intended denominator. In these examples, percentages are calculated within each gender category rather than across the entire sample.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="categorical-metric" class="section level3 unnumbered">
+<h3>Categorical × Metric<a class="anchor" aria-label="anchor" href="#categorical-metric"><i class="fas fa-link"></i></a>
+</h3>
+<p>When examining the relationship between a categorical variable and a metric variable, analysts are often interested in understanding how the distribution of the metric variable differs across categories.</p>
+<p>Grouped descriptive statistics, grouped boxplots, and bar charts displaying calculated statistics are useful techniques for examining these relationships.</p>
+<div id="grouped-descriptive-statistics" class="section level4 unnumbered">
+<h4>Grouped Descriptive Statistics<a class="anchor" aria-label="anchor" href="#grouped-descriptive-statistics"><i class="fas fa-link"></i></a>
+</h4>
+<p>Grouped descriptive statistics summarize a metric variable separately for each category of another variable. Analysts can compare measures of central tendency and dispersion to understand similarities and differences across groups.</p>
+<p>For example, management at Oddjob Airways may be interested in understanding how the number of flights taken in the past 12 months differs by loyalty program status.</p>
+<p>We can use the <code><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by()</a></code> and <code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code> functions from the <code>dplyr</code> package to calculate descriptive statistics within each loyalty status category.</p>
+<div class="sourceCode" id="cb212"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">status</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>        N <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        Mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        Median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span>,</span>
+<span>        SD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span></code></pre></div>
+<pre><code>## # A tibble: 3 × 5
+##   status     N  Mean Median    SD
+##   &lt;fct&gt;  &lt;int&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+## 1 Blue     677  8.23      5  19.2
+## 2 Gold     143 24.6      20  20.9
+## 3 Silver   245 21.2      16  17.2</code></pre>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by()</a></code> function identifies the categorical variable defining the groups. The <code><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise()</a></code> function then calculates the requested descriptive statistics separately for each group.</p>
+<p>Because we previously verified that <code>nflights</code> contains no missing values, <code><a href="https://dplyr.tidyverse.org/reference/context.html">n()</a></code> provides the number of valid observations within each group.</p>
+<p>The <code><a href="https://nickch-k.github.io/vtable/reference/sumtable.html">sumtable()</a></code> function from the <code>vtable</code> package can also produce grouped descriptive statistics tables.</p>
+<div class="sourceCode" id="cb214"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://nickch-k.github.io/vtable/reference/sumtable.html">sumtable</a></span><span class="op">(</span><span class="va">airline_data</span>,</span>
+<span>         vars <span class="op">=</span> <span class="st">"nflights"</span>,</span>
+<span>         group <span class="op">=</span> <span class="st">"status"</span>,</span>
+<span>         add.median <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>         group.long <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:eda-grouped-sumtable">Table 3.2: </span>Summary Statistics
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+Variable
+</th>
+<th style="text-align:left;">
+N
+</th>
+<th style="text-align:left;">
+Mean
+</th>
+<th style="text-align:left;">
+Std. Dev.
+</th>
+<th style="text-align:left;">
+Min
+</th>
+<th style="text-align:left;">
+Pctl. 25
+</th>
+<th style="text-align:left;">
+Pctl. 50
+</th>
+<th style="text-align:left;">
+Pctl. 75
+</th>
+<th style="text-align:left;">
+Max
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+status: Blue
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+nflights
+</td>
+<td style="text-align:left;">
+677
+</td>
+<td style="text-align:left;">
+8.2
+</td>
+<td style="text-align:left;">
+19
+</td>
+<td style="text-align:left;">
+1
+</td>
+<td style="text-align:left;">
+3
+</td>
+<td style="text-align:left;">
+5
+</td>
+<td style="text-align:left;">
+9
+</td>
+<td style="text-align:left;">
+457
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+status: Gold
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+nflights
+</td>
+<td style="text-align:left;">
+143
+</td>
+<td style="text-align:left;">
+25
+</td>
+<td style="text-align:left;">
+21
+</td>
+<td style="text-align:left;">
+2
+</td>
+<td style="text-align:left;">
+10
+</td>
+<td style="text-align:left;">
+20
+</td>
+<td style="text-align:left;">
+30
+</td>
+<td style="text-align:left;">
+120
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+status: Silver
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+<td style="text-align:left;">
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+nflights
+</td>
+<td style="text-align:left;">
+245
+</td>
+<td style="text-align:left;">
+21
+</td>
+<td style="text-align:left;">
+17
+</td>
+<td style="text-align:left;">
+1
+</td>
+<td style="text-align:left;">
+9
+</td>
+<td style="text-align:left;">
+16
+</td>
+<td style="text-align:left;">
+30
+</td>
+<td style="text-align:left;">
+100
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>group</code> argument identifies the categorical variable defining the groups, while the <code>group.long = TRUE</code> argument displays the summary statistics for each group vertically.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Gold members take the most flights, averaging 24.64 flights in the past 12 months.</li>
+<li>Silver members average 21.20 flights.</li>
+<li>Blue members average only 8.23 flights.</li>
+<li>There is substantial variability in the number of flights within all three loyalty status categories.</li>
+<li>The mean exceeds the median for all three categories, suggesting that relatively frequent travelers may be influencing the group means.</li>
+</ul>
+</div>
+<p>Grouped descriptive statistics indicate that loyalty status is associated with the number of flights taken. However, these results do not establish that loyalty status causes customers to fly more frequently.</p>
+<p>Visualizations can provide additional insight into these differences, particularly when distributions contain substantial variability or potentially unusual observations.</p>
+</div>
+<div id="grouped-boxplots" class="section level4 unnumbered">
+<h4>Grouped Boxplots<a class="anchor" aria-label="anchor" href="#grouped-boxplots"><i class="fas fa-link"></i></a>
+</h4>
+<p>Grouped boxplots display the distribution of a metric variable separately for each category of another variable. They allow analysts to compare medians, quartiles, measures of dispersion, and potential outliers across groups.</p>
+<p>We can examine how the number of flights taken differs by loyalty program status.</p>
+<div class="sourceCode" id="cb215"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">nflights</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot</a></span><span class="op">(</span>staplewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Loyalty Status"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Number of Flights"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-flights-grouped-boxplots-1.png" alt="" width="672"></div>
+<p>Notice that the extreme observation of 457 flights substantially increases the range of the vertical axis, making it difficult to examine the differences between groups.</p>
+<p>We can use <code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html">coord_cartesian()</a></code> to zoom in on the portion of the visualization containing most observations without excluding observations from the calculations underlying the boxplots.</p>
+<div class="sourceCode" id="cb216"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">nflights</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot</a></span><span class="op">(</span>staplewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html">coord_cartesian</a></span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Loyalty Status"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Number of Flights"</span>,</span>
+<span>         caption <span class="op">=</span> <span class="st">"Two observations above 100 flights are not displayed."</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-flights-grouped-boxplots-zoomed-1.png" alt="" width="672"></div>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>The median number of flights is highest among Gold members (20), followed by Silver members (16) and Blue members (5).</li>
+<li>Blue members have a smaller interquartile range than Gold and Silver members.</li>
+<li>Despite differences in the medians, there is considerable overlap in the distributions across loyalty status categories.</li>
+<li>All three groups contain potentially unusual observations.</li>
+</ul>
+</div>
+</div>
+<div id="bar-charts-of-group-means" class="section level4 unnumbered">
+<h4>Bar Charts of Group Means<a class="anchor" aria-label="anchor" href="#bar-charts-of-group-means"><i class="fas fa-link"></i></a>
+</h4>
+<p>When examining the relationship between a categorical variable and a metric variable, bar charts can be used to visually compare mean values across categories.</p>
+<p>Unlike the bar charts used earlier to examine the distribution of a categorical variable, the heights of the bars now represent calculated means rather than frequencies or percentages.</p>
+<p>We can calculate the mean number of flights within each loyalty status category and then pass the summarized data to <code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot()</a></code>.</p>
+<div class="sourceCode" id="cb217"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">status</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>mean_flights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">nflights</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">status</span>, y <span class="op">=</span> <span class="va">mean_flights</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">mean_flights</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>              vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>        expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Loyalty Status"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Mean Number of Flights"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-flights-grouped-means-1.png" alt="" width="672"></div>
+<p>The visualization code is similar to the code used for univariate bar charts. However, instead of calculating frequencies or proportions within each category, we calculate the mean of a metric variable within each category.</p>
+<div id="comparing-grouped-boxplots-and-bar-charts-of-group-means" class="section level5 unnumbered">
+<h5>Comparing Grouped Boxplots and Bar Charts of Group Means<a class="anchor" aria-label="anchor" href="#comparing-grouped-boxplots-and-bar-charts-of-group-means"><i class="fas fa-link"></i></a>
+</h5>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Grouped Boxplots</th>
+<th>Bar Charts of Group Means</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Display distributions within groups</td>
+<td>Display mean values within groups</td>
+</tr>
+<tr class="even">
+<td>Compare medians and dispersion</td>
+<td>Compare means</td>
+</tr>
+<tr class="odd">
+<td>Identify potential outliers</td>
+<td>Do not reveal potential outliers</td>
+</tr>
+<tr class="even">
+<td>Provide more information about individual observations</td>
+<td>Provide a simpler summary of group differences</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both visualizations can be useful when examining relationships between categorical and metric variables. The appropriate choice depends on which characteristics of the distributions the analyst wants to communicate.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Differences in group means do not necessarily indicate that individual observations within the groups are substantially different. Examine the variability and overlap of the distributions when interpreting group differences.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="metric-metric" class="section level3 unnumbered">
+<h3>Metric × Metric<a class="anchor" aria-label="anchor" href="#metric-metric"><i class="fas fa-link"></i></a>
+</h3>
+<p>When examining two metric variables, analysts are often interested in understanding whether and how the values of one variable are associated with the values of another variable.</p>
+<p>Correlation analysis and scatterplots are two commonly used techniques for examining these relationships.</p>
+<div id="correlation-analysis" class="section level4 unnumbered">
+<h4>Correlation Analysis<a class="anchor" aria-label="anchor" href="#correlation-analysis"><i class="fas fa-link"></i></a>
+</h4>
+<p>Correlation analysis provides a numerical measure of the strength and direction of the relationship between two variables.</p>
+<p>The <strong>Pearson correlation coefficient</strong>, represented by <span class="math inline">\(r\)</span>, measures the strength and direction of a linear relationship between two metric variables. Its values range from -1 to +1.</p>
+<ul>
+<li>
+<strong>Direction:</strong> The sign of the correlation coefficient indicates whether the linear relationship is positive or negative.</li>
+<li>
+<strong>Strength:</strong> The absolute value of the correlation coefficient indicates the strength of the linear relationship. Values farther from zero indicate stronger linear relationships.</li>
+</ul>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Correlation</th>
+<th>Interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td>Perfect positive linear relationship</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>No linear relationship</td>
+</tr>
+<tr class="odd">
+<td>-1</td>
+<td>Perfect negative linear relationship</td>
+</tr>
+</tbody>
+</table></div>
+<p>Correlation coefficients are unitless, allowing analysts to compare the strength of linear relationships involving variables measured on different scales.</p>
+<div id="calculating-correlations" class="section level5 unnumbered">
+<h5>Calculating Correlations<a class="anchor" aria-label="anchor" href="#calculating-correlations"><i class="fas fa-link"></i></a>
+</h5>
+<p>We can use the <code><a href="https://rdrr.io/r/stats/cor.html">cor()</a></code> function in R to calculate the Pearson correlation coefficient between two metric variables.</p>
+<p>For example, we can examine the relationship between employee friendliness (<code>s17</code>) and employee service orientation (<code>s18</code>).</p>
+<div class="sourceCode" id="cb218"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="va">airline_data</span>,</span>
+<span>     <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">s17</span>, <span class="va">s18</span>, use <span class="op">=</span> <span class="st">"complete.obs"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## [1] 0.8152845</code></pre>
+<p>The <code>use = "complete.obs"</code> argument specifies that only observations with valid values for both variables are included in the calculation.</p>
+<p>The correlation coefficient of approximately 0.815 indicates a strong positive linear relationship between the two service satisfaction measures.</p>
+</div>
+<div id="correlation-matrices" class="section level5 unnumbered">
+<h5>Correlation Matrices<a class="anchor" aria-label="anchor" href="#correlation-matrices"><i class="fas fa-link"></i></a>
+</h5>
+<p>A correlation matrix displays the pairwise correlations among a set of variables, allowing analysts to examine multiple relationships simultaneously.</p>
+<p>First, we will select several metric variables from the airline satisfaction data.</p>
+<div class="sourceCode" id="cb220"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">corr_data</span> <span class="op">&lt;-</span> <span class="va">airline_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">nflights</span>, <span class="va">s11</span>, <span class="va">s17</span>, <span class="va">s18</span><span class="op">)</span></span></code></pre></div>
+<p>We can then calculate a correlation matrix using the <code><a href="https://rdrr.io/r/stats/cor.html">cor()</a></code> function.</p>
+<div class="sourceCode" id="cb221"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">corr_data</span>, use <span class="op">=</span> <span class="st">"pairwise.complete.obs"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>##                  age   nflights        s11         s17         s18
+## age       1.00000000 -0.1157630  0.1701369  0.08597948  0.08848354
+## nflights -0.11576301  1.0000000 -0.1055760 -0.15234776 -0.17948698
+## s11       0.17013691 -0.1055760  1.0000000  0.56168254  0.51898587
+## s17       0.08597948 -0.1523478  0.5616825  1.00000000  0.81528454
+## s18       0.08848354 -0.1794870  0.5189859  0.81528454  1.00000000</code></pre>
+<p>The <code>use = "pairwise.complete.obs"</code> argument calculates each correlation using the observations with valid values for the corresponding pair of variables. As a result, different correlations may be calculated using different numbers of observations.</p>
+<p>The <code>sjPlot</code> package also provides a convenient function, <code><a href="https://strengejacke.github.io/sjPlot/reference/tab_corr.html">tab_corr()</a></code>, for creating formatted correlation matrices.</p>
+<div class="sourceCode" id="cb223"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://strengejacke.github.io/sjPlot/reference/tab_corr.html">tab_corr</a></span><span class="op">(</span><span class="va">corr_data</span>,</span>
+<span>         triangle <span class="op">=</span> <span class="st">"lower"</span>,</span>
+<span>         na.deletion <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
+<span>         show.p <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>         fade.ns <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table style="border-collapse:collapse; border:none;" class="table table-sm">
+<tr>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+ 
+</th>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+age
+</th>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+nflights
+</th>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+s11
+</th>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+s17
+</th>
+<th style="font-style:italic; font-weight:normal; border-top:double black; border-bottom:1px solid black; padding:0.2cm;">
+s18
+</th>
+</tr>
+<tr>
+<td style="font-style:italic;">
+age
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+</tr>
+<tr>
+<td style="font-style:italic;">
+nflights
+</td>
+<td style="padding:0.2cm; text-align:center;">
+-0.116
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+</tr>
+<tr>
+<td style="font-style:italic;">
+s11
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.170
+</td>
+<td style="padding:0.2cm; text-align:center;">
+-0.106
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+</tr>
+<tr>
+<td style="font-style:italic;">
+s17
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.086
+</td>
+<td style="padding:0.2cm; text-align:center;">
+-0.152
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.562
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+</tr>
+<tr>
+<td style="font-style:italic;">
+s18
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.088
+</td>
+<td style="padding:0.2cm; text-align:center;">
+-0.179
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.519
+</td>
+<td style="padding:0.2cm; text-align:center;">
+0.815
+</td>
+<td style="padding:0.2cm; text-align:center;">
+ 
+</td>
+</tr>
+<tr>
+<td colspan="6" style="border-bottom:double black; border-top:1px solid black; font-style:italic; font-size:0.9em; text-align:right;">
+Computed correlation used pearson-method with pairwise-deletion.
+</td>
+</tr>
+</table></div>
+<p>The <code>triangle = "lower"</code> argument displays only the lower portion of the correlation matrix, avoiding the duplication of correlation coefficients.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>Employee friendliness (<code>s17</code>) and employee service orientation (<code>s18</code>) have a strong positive correlation of 0.815.</li>
+<li>Age and aircraft interior maintenance satisfaction (<code>s11</code>) have a relatively weak positive correlation of 0.170.</li>
+<li>Age and the number of flights taken have a relatively weak negative correlation of -0.116.</li>
+</ul>
+</div>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Correlation coefficients measure linear relationships. A correlation close to zero does not necessarily indicate that two variables are unrelated, as their relationship may be nonlinear. In addition, correlation does not establish causality.</p>
+</div>
+<p>Scatterplots provide complementary visual information about the relationships summarized by correlation coefficients.</p>
+</div>
+</div>
+<div id="scatterplots" class="section level4 unnumbered">
+<h4>Scatterplots<a class="anchor" aria-label="anchor" href="#scatterplots"><i class="fas fa-link"></i></a>
+</h4>
+<p>A scatterplot visually displays the relationship between two metric variables. Each point represents an observation, with its position determined by the values of the two variables.</p>
+<p>Scatterplots can help analysts examine several characteristics of a relationship:</p>
+<ul>
+<li>
+<strong>Direction:</strong> Whether the relationship is positive or negative.</li>
+<li>
+<strong>Strength:</strong> How closely observations follow a pattern.</li>
+<li>
+<strong>Form:</strong> Whether the relationship appears linear or nonlinear.</li>
+<li>
+<strong>Unusual observations:</strong> Whether certain observations differ substantially from the general pattern.</li>
+</ul>
+<div id="examining-a-strong-positive-relationship" class="section level5 unnumbered">
+<h5>Examining a Strong Positive Relationship<a class="anchor" aria-label="anchor" href="#examining-a-strong-positive-relationship"><i class="fas fa-link"></i></a>
+</h5>
+<p>We will first examine the relationship between two customer satisfaction measures:</p>
+<ul>
+<li>
+<code>s18</code>: Employee service orientation.</li>
+<li>
+<code>s17</code>: Employee friendliness.</li>
+</ul>
+<p>We can create a scatterplot using the <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point()</a></code> function from the <code>ggplot2</code> package.</p>
+<div class="sourceCode" id="cb224"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">s18</span>, y <span class="op">=</span> <span class="va">s17</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.4</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Employee Service Orientation"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Employee Friendliness"</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-scatterplot-service-1.png" alt="" width="672"></div>
+<p>The <code>alpha</code> argument controls the transparency of the points. Using partially transparent points can help analysts identify areas in which multiple observations overlap.</p>
+<p>We can also add a fitted linear trend line using <code><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html">geom_smooth()</a></code> to help visualize the relationship.</p>
+<div class="sourceCode" id="cb225"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">s18</span>, y <span class="op">=</span> <span class="va">s17</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.4</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Employee Service Orientation"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Employee Friendliness"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## `geom_smooth()` using formula = 'y ~ x'</code></pre>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-scatterplot-service-trend-1.png" alt="" width="672"></div>
+<p>The <code>method = "lm"</code> argument specifies a linear trend line, while <code>se = FALSE</code> omits the confidence band. We will examine linear regression and confidence intervals in the next chapter.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>There is a strong positive relationship between employee service orientation and employee friendliness.</li>
+<li>Respondents providing higher ratings for employee service orientation tend to provide higher ratings for employee friendliness.</li>
+<li>Although the observations generally follow a linear pattern, there is still some variability around the fitted line.</li>
+</ul>
+</div>
+</div>
+<div id="examining-a-weak-positive-relationship" class="section level5 unnumbered">
+<h5>Examining a Weak Positive Relationship<a class="anchor" aria-label="anchor" href="#examining-a-weak-positive-relationship"><i class="fas fa-link"></i></a>
+</h5>
+<p>Next, we will examine the relationship between respondent age and satisfaction with aircraft interior maintenance (<code>s11</code>).</p>
+<div class="sourceCode" id="cb227"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">airline_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span>, y <span class="op">=</span> <span class="va">s11</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.4</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Age (Years)"</span>,</span>
+<span>         y <span class="op">=</span> <span class="st">"Aircraft Interior Maintenance Satisfaction"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## `geom_smooth()` using formula = 'y ~ x'</code></pre>
+<div class="inline-figure"><img src="examining-and-summarizing-data_files/figure-html/eda-scatterplot-age-satisfaction-1.png" alt="" width="672"></div>
+<div class="instructional-callout key-observation">
+<p><strong>Key Observations</strong></p>
+<ul>
+<li>The relationship between age and aircraft interior maintenance satisfaction is relatively weak.</li>
+<li>Respondents of similar ages provide a wide range of satisfaction ratings.</li>
+<li>The points are more dispersed around the fitted line than in the previous scatterplot.</li>
+</ul>
+</div>
+<p>The two scatterplots illustrate how relationships can differ in strength.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>A scatterplot that does not reveal a strong linear pattern does not necessarily indicate that the variables are unrelated. The relationship may be nonlinear or influenced by other variables. In addition, an observed relationship between two variables does not establish causality.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="summary-choosing-an-analytical-technique" class="section level2" number="3.1">
+<h2>
+<span class="header-section-number">3.1</span> Summary: Choosing an Analytical Technique<a class="anchor" aria-label="anchor" href="#summary-choosing-an-analytical-technique"><i class="fas fa-link"></i></a>
+</h2>
+<p>The appropriate analytical technique depends on the
+types of variables being examined and the analytical
+objective.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Variable Type(s)</th>
+<th>Numerical Summaries</th>
+<th>Graphical Summaries</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>One categorical</td>
+<td>Frequency table</td>
+<td>Bar chart</td>
+</tr>
+<tr class="even">
+<td>One metric</td>
+<td>Descriptive statistics</td>
+<td>Histogram, boxplot</td>
+</tr>
+<tr class="odd">
+<td>Two categorical</td>
+<td>Cross-tabulation</td>
+<td>Grouped or stacked bar chart</td>
+</tr>
+<tr class="even">
+<td>Categorical and metric</td>
+<td>Grouped descriptive statistics</td>
+<td>Mean bar chart, grouped boxplots</td>
+</tr>
+<tr class="odd">
+<td>Two metric</td>
+<td>Correlation</td>
+<td>Scatterplot</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numerical and graphical summaries provide
+complementary information. Using them together helps
+analysts develop a better understanding of their data
+and make informed decisions about subsequent analyses.</p>
+
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="getting-to-know-r-and-ai.html"><span class="header-section-number">2</span> Getting to Know R and AI</a></div>
+<div class="next"><a href="linear-regression.html"><span class="header-section-number">4</span> Linear Regression</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#examining-and-summarizing-data"><span class="header-section-number">3</span> Examining and Summarizing Data</a></li>
+<li><a class="nav-link" href="#motivation">Motivation</a></li>
+<li>
+<a class="nav-link" href="#examining-the-dataset">Examining the Dataset</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#airline-satisfaction-data">Airline Satisfaction Data</a></li>
+<li><a class="nav-link" href="#dataset-dimensions-and-structure">Dataset Dimensions and Structure</a></li>
+<li><a class="nav-link" href="#understanding-variable-types">Understanding Variable Types</a></li>
+<li><a class="nav-link" href="#examining-data-quality">Examining Data Quality</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#choosing-an-analytical-technique">Choosing an Analytical Technique</a></li>
+<li>
+<a class="nav-link" href="#univariate-analysis">Univariate Analysis</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#categorical-variables-1">Categorical Variables</a></li>
+<li><a class="nav-link" href="#metric-variables-1">Metric Variables</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#bivariate-analysis">Bivariate Analysis</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#categorical-categorical">Categorical × Categorical</a></li>
+<li><a class="nav-link" href="#categorical-metric">Categorical × Metric</a></li>
+<li><a class="nav-link" href="#metric-metric">Metric × Metric</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#summary-choosing-an-analytical-technique"><span class="header-section-number">3.1</span> Summary: Choosing an Analytical Technique</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>MKT 4320 — Marketing Analytics</strong>: Applied Analytics Handbook" was written by Jeffrey Meyer. </p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

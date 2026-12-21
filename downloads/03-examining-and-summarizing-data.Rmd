@@ -1,0 +1,1069 @@
+---
+title: "Examining and Summarizing Data"
+output:
+  html_document:
+    toc: true
+    toc_depth: '3'
+    df_print: paged
+  html_notebook:
+    toc: true
+    toc_depth: 3
+editor_options:
+  chunk_output_type: inline
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+    echo = TRUE,
+    error = FALSE,
+    cache = FALSE,
+    message = FALSE,
+    warning = FALSE,
+    comment = NA
+)
+options(pillar.width = Inf)
+```
+
+[Examining and Summarizing Data — Quick Reference (PDF)](https://jdmeyer73.github.io/MKT4320-Handbook/resources/quick-references/examining-and-summarizing-data.pdf)
+
+Run the code chunks in order in RStudio, examining the results as you go.
+
+## Motivation
+
+Before conducting more advanced analyses, marketing analysts need to develop an understanding of their data. Examining and summarizing data, often referred to as *exploratory data analysis (EDA)*, allows marketers to:
+
+- Understand the characteristics and distributions of variables.
+- Identify patterns and relationships between variables.
+- Recognize potential data-quality concerns.
+- Make more informed decisions about subsequent analyses.
+
+Examining the data can reveal missing observations, unexpected values, unusual observations, and potential coding errors. It also helps analysts determine which analytical techniques are appropriate for their data and analytical objectives.
+
+Throughout this course, examining and summarizing data will be an important component of **Step 1 — Prepare the Data and Specify the Analysis** of the Five-Step Analytical Process. Insights gained during this step help inform subsequent analytical decisions.
+
+## Examining the Dataset
+
+Before examining distributions or relationships, analysts need to understand the characteristics of their dataset. Important considerations include:
+
+- **Unit of observation:** What does each row of the dataset represent (e.g., a customer, transaction, product, or store-week)?
+- **Dataset dimensions:** How many observations and variables are included?
+- **Variable descriptions:** What does each variable measure, and what units of measurement are used?
+- **Variable types and coding:** How are variables represented in the dataset?
+- **Data quality:** Are there missing, unusual, or unexpected values that could affect the analysis?
+
+### Airline Satisfaction Data
+
+Throughout this Notebook, we will use data from a customer satisfaction survey for a fictional airline, Oddjob Airways. The `airlinesat` dataset, available in the `MKT4320Data` package, contains information about respondents, flight characteristics, loyalty program status, and customer satisfaction.
+
+The original dataset contains 1,065 observations and 70 variables. Each observation represents an individual survey respondent. To focus on the analytical techniques introduced in this Notebook, we will create a working data frame containing a subset of 13 variables.
+
+```{r eda-load-data}
+library(MKT4320Data)
+library(dplyr)
+
+data("airlinesat")
+
+# Select variables for our exploratory analysis
+airline_data <- airlinesat %>%
+    select(age, gender, nflights, status,
+           flight_class, flight_type, flight_purpose,
+           s1, s11, s17, s18, overall_sat, reputation)
+```
+
+### Dataset Dimensions and Structure
+
+The `dim()` function provides the number of observations and variables in a data frame.
+
+```{r eda-data-dimensions}
+dim(airline_data)
+```
+
+The `str()` function provides information about the structure of the data frame, including variable names, how variables are stored in R, and examples of their values.
+
+```{r eda-data-structure}
+str(airline_data)
+```
+
+Examining the structure helps us verify that the dataset contains the expected variables and that they are represented appropriately.
+
+However, how a variable is stored in R does not necessarily determine its analytical type. For example, a categorical variable may be represented using numerical codes. Understanding what a variable measures and how it is coded is essential when selecting an appropriate analytical technique.
+
+### Understanding Variable Types
+
+Understanding variable types is important because the appropriate descriptive statistics, visualizations, and analytical methods depend on the types of variables being examined.
+
+Throughout this course, we will primarily distinguish between **categorical** and **metric** variables.
+
+#### Categorical Variables
+
+Categorical variables represent categories or groups and can be further classified as nominal or ordinal.
+
+- **Nominal variables:** Categories with no meaningful order. Examples include brand, geographic region, and flight purpose.
+- **Ordinal variables:** Categories with a meaningful order, but the differences between categories are not necessarily equal. Examples include loyalty program status, flight class, and satisfaction ratings on an ordered response scale.
+
+For example, customers with Gold loyalty status have a higher loyalty status than customers with Silver status. However, the difference between Gold and Silver is not necessarily equivalent to the difference between Silver and Blue.
+
+#### Metric Variables
+
+Metric variables represent numerical quantities for which differences between values have meaningful interpretations. Metric variables can be further classified as discrete or continuous.
+
+- **Discrete variables:** Take distinct, countable numerical values, such as the number of purchases or flights taken.
+- **Continuous variables:** Can theoretically take any value within a range, such as age, weight, or sales revenue.
+
+The precision with which a variable is recorded does not necessarily determine its underlying analytical type. For example, age may be recorded in whole years even though it represents a continuous characteristic.
+
+#### Variable Types in the Airline Data
+
+The airline satisfaction data contain examples of several variable types.
+
+| Variable | Description | Variable Type |
+|---|---|---|
+| `flight_purpose` | Business or leisure | Nominal |
+| `flight_type` | Domestic or international | Nominal |
+| `status` | Loyalty program status | Ordinal |
+| `flight_class` | Class of flight | Ordinal |
+| `nflights` | Number of flights taken in the past 12 months | Metric (discrete) |
+| `age` | Respondent age in years | Metric (continuous) |
+| `overall_sat` | Overall satisfaction on a 7-point rating scale | Metric |
+| `s1` | Satisfaction with getting to the destination on time, measured on a 1–100 scale | Metric |
+
+Although rating scales consist of ordered response options, we will treat numeric rating scales as metric variables throughout this course. For example, customer satisfaction ratings measured on a 7-point scale or a 1–100 scale will be analyzed using techniques appropriate for metric variables.
+
+#### Variable Types versus R Data Types
+
+How a variable is stored in R does not necessarily determine its analytical type.
+
+For example, a categorical variable representing brands could be coded using the numerical values 1, 2, and 3. Although R might recognize the variable as numeric, calculating the mean of these brand codes would not provide a meaningful result.
+
+Similarly, a variable representing ordered categories may be stored in R as an unordered factor. Analysts must understand what a variable measures and how it is coded rather than relying solely on its R data type.
+
+**Analytical Caution**
+
+Numerically coded variables are not necessarily metric variables. Select analytical techniques based on the meaning and measurement of a variable, not simply how it is stored in R.
+
+### Examining Data Quality
+
+Before conducting an analysis, analysts should examine their data for potential quality concerns. Three common concerns are missing values, unusual values, and invalid or unexpected values.
+
+#### Missing Values
+
+Missing values occur when information is unavailable for an observation. In marketing research, for example, survey respondents may choose not to answer certain questions.
+
+In R, missing values are generally represented by `NA`. The `is.na()` function identifies missing values, and `colSums()` can be used to calculate the number of missing values for each variable in a data frame.
+
+```{r eda-missing-values}
+colSums(is.na(airline_data))
+```
+
+Several customer satisfaction variables contain missing values. For example, 27 respondents have missing values for `s1` (satisfaction with getting to the destination on time).
+
+We can calculate the proportion of missing values for this variable.
+
+```{r eda-missing-proportion}
+mean(is.na(airline_data$s1))
+```
+
+Approximately 2.5% of respondents have missing values for `s1`.
+
+Missing values can affect the number of observations available for an analysis. For example, when calculating the mean of `s1`, we can use the `na.rm = TRUE` argument to exclude missing values from the calculation.
+
+```{r eda-missing-mean}
+mean(airline_data$s1, na.rm = TRUE)
+```
+
+The mean is calculated using the 1,038 respondents with valid responses for `s1`, rather than all 1,065 respondents.
+
+#### Unusual Values
+
+Unusual values are observations that differ substantially from most other observations. They may reflect data-entry errors, but they may also represent valid and potentially important characteristics of the data.
+
+The `summary()` function provides an initial examination of numerical variables, including their minimum and maximum values.
+
+```{r eda-unusual-values}
+airline_data %>%
+    select(age, nflights) %>%
+    summary()
+```
+
+**Key Observations**
+
+- Respondent ages range from 19 to 101 years.
+- The median number of flights taken in the past 12 months is 8, while the maximum is 457.
+- Both maximum values warrant further examination, but neither is necessarily an error.
+
+Visualizations such as histograms and boxplots, introduced later in this Notebook, can also help identify potentially unusual observations.
+
+#### Invalid or Unexpected Values
+
+Invalid or unexpected values are values that are inconsistent with the expected measurement scale, categories, or coding of a variable.
+
+For example:
+
+- A negative value for respondent age.
+- A satisfaction rating of 12 on a 1–7 scale.
+- An unexpected category in a categorical variable.
+
+We can use the `table()` function to examine the observed categories and their frequencies for a categorical variable.
+
+```{r eda-check-categories}
+table(airline_data$flight_class, useNA = "ifany")
+```
+
+The results indicate that there are three flight classes represented in the dataset: Business, Economy, and First. Examining the observed categories helps us verify the coding and identify categories that we may not have anticipated.
+
+**Analytical Caution**
+
+Identifying a potential data-quality concern does not automatically mean that the data should be modified or that observations should be removed. Analysts should investigate the concern and consider its implications for the intended analysis before deciding how to address it.
+
+## Choosing an Analytical Technique
+
+The appropriate technique for examining and summarizing data depends on the analytical objective, the number of variables being examined, and the types of those variables.
+
+We will distinguish between two general approaches:
+
+- **Univariate analysis:** Examines one variable at a time to understand its distribution and characteristics.
+- **Bivariate analysis:** Examines two variables together to understand relationships or differences between groups.
+
+For univariate analysis, the primary consideration is whether the variable is categorical or metric. For bivariate analysis, we need to consider the combination of variable types.
+
+| Number of Variables | Variable Type(s) | Appropriate Analytical Techniques |
+|---|---|---|
+| Univariate | Categorical | Frequency tables and bar charts |
+| Univariate | Metric | Measures of central tendency and dispersion, histograms, and boxplots |
+| Bivariate | Categorical × Categorical | Crosstabs, grouped bar charts, and stacked bar charts |
+| Bivariate | Categorical × Metric | Grouped summary statistics, grouped boxplots, and bar charts of group means |
+| Bivariate | Metric × Metric | Scatterplots and correlation analysis |
+
+Multiple techniques may be appropriate for the same analytical objective. For example, when examining a metric variable, descriptive statistics provide numerical summaries of the distribution, while a histogram provides information about its shape.
+
+Throughout the remainder of this Notebook, we will use the airline satisfaction data to demonstrate these analytical techniques and examine how the resulting outputs can be interpreted.
+
+**Key Principle**
+
+Select an analytical technique based on what you want to learn from the data and the types of variables being examined. The ability to generate a table or visualization does not necessarily mean that it is appropriate for the analytical objective.
+
+## Univariate Analysis
+
+Univariate analysis examines one variable at a time. The appropriate analytical techniques depend on whether the variable being examined is categorical or metric.
+
+### Categorical Variables
+
+Two common techniques for examining and summarizing categorical variables are frequency tables and bar charts.
+
+#### Frequency Tables
+
+A frequency table summarizes the distribution of a categorical variable by displaying the number of observations belonging to each category. Frequency tables often include proportions or percentages to communicate the relative representation of each category.
+
+For example, management at Oddjob Airways may want to understand the distribution of loyalty program status among survey respondents.
+
+The `table()` function in R calculates the frequency of each category.
+
+```{r eda-status-frequencies}
+status_counts <- table(airline_data$status)
+status_counts
+```
+
+Although frequencies are useful, percentages often make it easier to interpret the relative representation of each category.
+
+The `proportions()` function calculates the proportion of observations belonging to each category. Multiplying these proportions by 100 converts them to percentages.
+
+```{r eda-status-percentages}
+100 * proportions(status_counts)
+```
+
+The `summarytools` package provides a convenient alternative for creating frequency tables that display frequencies and percentages together.
+
+```{r eda-status-frequency-table}
+# Create a frequency table using summarytools
+library(summarytools)
+
+freq(airline_data$status,
+     cumul = FALSE,
+     report.nas = FALSE,
+     round.digits = 1)
+```
+
+The `cumul = FALSE` argument omits cumulative percentages. 
+The `report.nas = FALSE` argument omits missing-value 
+reporting because we previously verified that `status` 
+contains no missing values.
+
+**Key Observations**
+
+- Blue is the most common loyalty status, accounting for 63.6% of respondents.
+- Gold is the least common loyalty status, accounting for 13.4% of respondents.
+- Approximately 36.4% of respondents have either Silver or Gold loyalty status.
+
+Frequency tables can help marketers understand customer characteristics, identify underrepresented categories, and recognize potential differences in group sizes that may affect subsequent analyses.
+
+By default, `table()` excludes missing values. When calculating percentages, analysts should verify whether the intended denominator is the entire sample or only those observations with valid values for the variable being examined.
+
+#### Bar Charts
+
+A bar chart visually compares values across categories. The height of each bar represents a numerical value associated with that category.
+
+When examining a single categorical variable, bar heights typically represent the frequency, proportion, or percentage of observations belonging to each category. When examining relationships between variables, bar heights may represent other calculated statistics, such as the mean of a metric variable within each category.
+
+For now, we will focus on using bar charts to examine the distribution of a single categorical variable.
+
+##### Building Visualizations with ggplot2
+
+Throughout this course, we will use the `ggplot2` package to create data visualizations. Visualizations in `ggplot2` are constructed using several components:
+
+- **Data:** The data frame containing the information to be visualized.
+- **Aesthetic mappings:** Identify which variables determine visual characteristics, such as position, color, or size.
+- **Geometric objects (geoms):** Determine how the data are displayed, such as bars, points, or lines.
+- **Additional layers and components:** Modify or enhance the visualization through labels, scales, reference lines, and other features.
+
+These components can be added incrementally using the `+` operator.
+
+To demonstrate this process, we will first summarize the distribution of loyalty program status.
+
+```{r eda-status-summary}
+library(ggplot2)
+
+status_summary <- airline_data %>%
+    count(status)
+
+status_summary
+```
+
+**Data and aesthetic mappings**
+
+The `ggplot()` function identifies the data frame, while `aes()` specifies which variables are mapped to visual characteristics.
+
+```{r eda-ggplot-mappings}
+ggplot(status_summary, aes(x = status, y = n))
+```
+
+Notice that the coordinate system is displayed, but no bars or other geometric objects appear because we have not yet specified how the data should be displayed.
+
+**Geometric objects**
+
+We can add a geometric object using the `+` operator. In this example, the `geom_col()` function creates bars whose heights correspond to the specified values.
+
+```{r eda-ggplot-geom}
+ggplot(status_summary, aes(x = status, y = n)) +
+    geom_col()
+```
+
+**Additional layers and components**
+
+We can continue adding components to enhance the visualization. For example, the `labs()` function allows us to provide more informative axis labels.
+
+```{r eda-ggplot-labels}
+ggplot(status_summary, aes(x = status, y = n)) +
+    geom_col() +
+    labs(x = "Loyalty Status",
+         y = "Frequency")
+```
+
+Although `ggplot2` provides considerable flexibility for customizing visualizations, our primary focus will be on creating analytically appropriate visualizations that clearly communicate information.
+
+When using AI to generate visualization code, analysts should understand:
+
+- What data are being visualized.
+- How variables are mapped to visual characteristics.
+- Which geometric objects are being used.
+- What additional layers and components accomplish.
+
+##### Combining dplyr and ggplot2
+
+The `dplyr` and `ggplot2` packages work well together. We can combine data summarization and visualization into a single pipeline rather than creating a separate summarized data frame.
+
+For example, we can calculate the proportion of respondents belonging to each loyalty program status and then create a bar chart.
+
+```{r eda-status-bar-percentages}
+airline_data %>%
+    count(status) %>%
+    mutate(prop = n / sum(n)) %>%
+    ggplot(aes(x = status, y = prop)) +
+    geom_col() +
+    geom_text(aes(label = scales::percent(prop, accuracy = 0.1)),
+              vjust = -0.5) +
+    scale_y_continuous(labels = scales::label_percent(),
+                       expand = expansion(mult = c(0, 0.1))) +
+    labs(x = "Loyalty Status",
+         y = "Percent of Respondents")
+```
+
+The `mutate()` function creates a variable named `prop`, representing the proportion of respondents belonging to each loyalty program status. The `scales::label_percent()` function formats the vertical axis labels as percentages without changing the underlying values. The `geom_text()` layer adds data labels to the bars.
+
+- The `label` aesthetic identifies the values to display.
+- The `scales::percent()` function formats the labels as percentages, with `accuracy = 0.1` displaying one decimal place.
+- The `vjust` argument controls the vertical positioning of the labels.
+
+The `expand` argument within `scale_y_continuous()` provides additional space above the bars to accommodate the data labels.
+
+**Key Observations**
+
+- Blue is the most common loyalty program status.
+- Silver is more common than Gold.
+- The bar chart communicates the relative sizes of the loyalty program categories more visually than the frequency table.
+
+When creating bar charts, analysts should ensure that the bar heights represent the intended statistic, the axes are appropriately labeled, and the percentages use the intended denominator. Bar charts should generally have a zero baseline to avoid exaggerating differences between categories.
+
+### Metric Variables
+
+When examining metric variables, analysts are often interested in understanding the central tendency, dispersion, and shape of their distributions.
+
+Descriptive statistics provide numerical summaries of these characteristics, while visualizations such as histograms and boxplots help analysts examine distributions more closely.
+
+#### Measures of Central Tendency
+
+Measures of central tendency describe a typical or central value of a distribution.
+
+- **Mean:** The sum of the observed values divided by the number of observations with valid values.
+- **Median:** The middle value of an ordered distribution, also known as the 50th percentile. When there is an even number of observations, it is calculated as the average of the two middle values.
+
+The mean incorporates the magnitude of every observed value and can therefore be sensitive to extreme observations. The median is less sensitive to extreme observations because it depends on the relative positions of values within the distribution.
+
+#### Measures of Dispersion
+
+Measures of dispersion describe the variability or spread of observations within a distribution.
+
+- **Range:** The difference between the maximum and minimum observed values. Although simple to calculate and interpret, the range can be heavily influenced by extreme observations.
+- **Interquartile Range (IQR):** The difference between the 75th percentile (Q3) and the 25th percentile (Q1). The IQR describes the spread of the middle 50% of observations and is less sensitive to extreme values.
+- **Standard Deviation:** A measure of how much observations vary around the mean. Larger standard deviations indicate greater dispersion. The standard deviation is expressed in the same units as the original variable.
+
+#### Calculating Descriptive Statistics
+
+We can use several base R functions to calculate measures of central tendency and dispersion.
+
+```{r eda-descriptive-statistics}
+airline_data %>%
+    summarise(
+        Mean = mean(nflights),
+        Median = median(nflights),
+        Range = max(nflights) - min(nflights),
+        IQR = IQR(nflights),
+        SD = sd(nflights)
+    )
+```
+
+The `summary()` function also provides several useful descriptive statistics and can be used to examine multiple variables simultaneously.
+
+```{r eda-metric-summary}
+airline_data %>%
+    select(age, nflights, s1) %>%
+    summary()
+```
+
+The `vtable` package provides a convenient function, `sumtable()`, for creating comprehensive descriptive statistics tables.
+
+```{r eda-descriptive-table}
+library(vtable)
+
+sumtable(airline_data,
+         vars = c("age", "nflights", "s1"),
+         add.median = TRUE)
+```
+
+The `vars` argument identifies the variables to summarize, while `add.median = TRUE` includes the median in addition to the default descriptive statistics.
+
+The table also reports the number of observations with valid values for each variable.
+
+**Key Observations**
+
+- The mean and median ages are very similar, at 50.42 and 50 years, respectively.
+- The mean number of flights (13.42) is considerably higher than the median (8).
+- The number of flights has a range of 456 but an interquartile range of only 12, indicating that the overall range is substantially wider than the spread of the middle 50% of observations.
+- The on-time satisfaction rating (`s1`) is summarized using 1,038 valid observations because 27 respondents have missing values for this variable.
+
+Measures of central tendency and dispersion should be examined together. Two variables may have similar measures of central tendency but very different amounts of variability.
+
+Descriptive statistics provide useful numerical summaries, but visualizations are also important for understanding distribution shape and identifying potentially unusual observations.
+
+#### Histograms
+
+A histogram provides a visual representation of the distribution of a metric variable. Unlike a bar chart displaying distinct categories, a histogram divides numerical values into non-overlapping intervals, referred to as *bins*.
+
+The height of each bar typically represents the frequency of observations falling within the corresponding interval, although histograms may also display proportions or density.
+
+Histograms can help analysts examine:
+
+- Distribution shape, including symmetry and skewness.
+- Concentrations of observations.
+- Variability in observed values.
+- Potentially unusual observations.
+
+##### Examining Distribution Shape
+
+We can create histograms using the `geom_histogram()` function from the `ggplot2` package.
+
+Unlike `geom_col()`, which displays previously calculated values, `geom_histogram()` divides the observed values into bins and calculates their frequencies automatically.
+
+First, we will examine the distribution of respondent age.
+
+```{r eda-histogram-age}
+ggplot(airline_data, aes(x = age)) +
+    geom_histogram(bins = 20, color = "white") +
+    labs(x = "Age (Years)",
+         y = "Frequency")
+```
+
+Next, we will examine the distribution of the number of flights taken in the past 12 months.
+
+```{r eda-histogram-flights}
+ggplot(airline_data, aes(x = nflights)) +
+    geom_histogram(bins = 20, color = "white") +
+    labs(x = "Number of Flights",
+         y = "Frequency")
+```
+
+The `bins` argument specifies the desired number of intervals. Alternatively, the `binwidth` argument can be used to specify the width of each interval.
+
+**Key Observations**
+
+- The distribution of age is relatively symmetric, consistent with its similar mean and median values.
+- The distribution of the number of flights is strongly right-skewed, with most respondents taking relatively few flights.
+- A small number of respondents reported taking substantially more flights. These observations contribute to the relatively large mean and overall range.
+
+When a distribution is right-skewed, the mean is often greater than the median. When a distribution is left-skewed, the mean is often less than the median.
+
+##### Examining Rating Scale Distributions
+
+Histograms can also help marketers understand how respondents use numerical rating scales.
+
+For example, we can examine satisfaction with getting to the destination on time (`s1`), measured using a 1–100 rating scale.
+
+```{r eda-histogram-satisfaction}
+ggplot(airline_data, aes(x = s1)) +
+    geom_histogram(binwidth = 5, color = "white",
+                   na.rm = TRUE) +
+    labs(x = "On-Time Satisfaction Rating",
+         y = "Frequency")
+```
+
+**Key Observations**
+
+- Satisfaction ratings are concentrated around several particular values, including 50 and 100.
+- The distribution is not well represented by a single measure of central tendency.
+- The histogram provides information about response patterns that would not be apparent from the mean alone.
+
+The `na.rm = TRUE` argument excludes missing values without generating a warning about their removal. We previously identified 27 missing values for `s1`.
+
+**Analytical Caution**
+
+The appearance of a histogram can be influenced by the number, width, and boundaries of its bins. Analysts should examine alternative bin configurations when appropriate and avoid drawing conclusions based on arbitrary visualization settings.
+
+#### Boxplots
+
+A boxplot provides a compact visual summary of the distribution of a metric variable. Boxplots are particularly useful for examining central tendency, dispersion, and potentially unusual observations.
+
+The primary components of a boxplot include:
+
+- **Median:** The line inside the box, representing the 50th percentile.
+- **First Quartile (Q1):** The lower boundary of the box, representing the 25th percentile.
+- **Third Quartile (Q3):** The upper boundary of the box, representing the 75th percentile.
+- **Interquartile Range (IQR):** The length of the box (Q3 minus Q1), representing the spread of the middle 50% of observations.
+- **Whiskers:** Lines extending from the box to the lower and upper adjacent values.
+- **Potential Outliers:** Individual observations beyond the whiskers.
+
+We can create a boxplot of respondent age using the `geom_boxplot()` function from the `ggplot2` package.
+
+```{r eda-boxplot-age}
+ggplot(airline_data, aes(y = age)) +
+    geom_boxplot(staplewidth = 0.5) +
+    labs(x = NULL,
+         y = "Age (Years)")
+```
+
+The `staplewidth` argument adds horizontal markers at the ends of the whiskers, making the adjacent values easier to identify.
+
+##### Identifying Potential Outliers
+
+A commonly used guideline for identifying potentially unusual observations is based on the interquartile range.
+
+- **Lower boundary:** Q1 minus 1.5 times the IQR.
+- **Upper boundary:** Q3 plus 1.5 times the IQR.
+
+The whiskers extend to the most extreme observed values within these boundaries, while observations beyond these boundaries are displayed individually.
+
+For example, the age variable has a first quartile of 42 years and a third quartile of 58 years. Therefore, its interquartile range is 16 years.
+
+- Lower boundary: 42 - (1.5 x 16) = 18 years.
+- Upper boundary: 58 + (1.5 x 16) = 82 years.
+
+Observations with ages below 18 or above 82 years would therefore be identified as potential outliers.
+
+**Key Observations**
+
+- The median respondent age is 50 years.
+- The middle 50% of respondent ages fall between 42 and 58 years.
+- Several respondents are identified as potential outliers at the upper end of the age distribution.
+
+**Analytical Caution**
+
+Observations identified as potential outliers by a boxplot are not necessarily invalid or incorrect. The 1.5 IQR guideline identifies unusual observations that may warrant further examination. Decisions about retaining or excluding observations should consider the marketing context, data quality, and analytical objective.
+
+##### Comparing Histograms and Boxplots
+
+Histograms and boxplots provide complementary information about distributions.
+
+| Histogram | Boxplot |
+|---|---|
+| Provides detailed information about distribution shape | Provides a compact summary of the distribution |
+| Reveals concentrations, gaps, and multiple peaks | Highlights the median, quartiles, and IQR |
+| Helps identify skewness and unusual values | Helps identify potential outliers |
+| Appearance depends on bin selection | Does not require bin selection |
+
+Both visualizations can be useful when examining a metric variable. Boxplots are particularly convenient when comparing distributions across multiple groups.
+
+## Bivariate Analysis
+
+Bivariate analysis examines two variables simultaneously to understand relationships between variables or differences between groups.
+
+The appropriate analytical techniques depend on the types of variables being examined.
+
+### Categorical × Categorical
+
+Crosstabs and bar charts are useful techniques for examining relationships between two categorical variables.
+
+#### Crosstabs
+
+A crosstab, also known as a cross-tabulation or contingency table, summarizes the distribution of observations across combinations of categories from two categorical variables.
+
+For example, management at Oddjob Airways may want to understand whether the purpose of travel differs by gender.
+
+We can use the `table()` function in R to create a crosstab of frequencies. The first variable specifies the rows, while the second variable specifies the columns.
+
+```{r eda-flight-crosstab-counts}
+flight_table <- with(airline_data,
+                     table(flight_purpose, gender))
+
+flight_table
+```
+
+Although frequencies provide useful information, percentages often make it easier to compare distributions across groups.
+
+##### Calculating Crosstab Percentages
+
+There are three common approaches to calculating percentages in a crosstab.
+
+| Percentage | Denominator | Interpretation |
+|---|---|---|
+| Total percentage | Total number of observations in the table | Percentage belonging to a particular combination of categories |
+| Row percentage | Total number of observations in the row | Distribution of observations within a row category |
+| Column percentage | Total number of observations in the column | Distribution of observations within a column category |
+
+The `proportions()` function can calculate each of these percentages.
+
+```{r eda-flight-crosstab-percentages}
+# Total percentages
+round(100 * proportions(flight_table), 1)
+
+# Row percentages
+round(100 * proportions(flight_table, margin = 1), 1)
+
+# Column percentages
+round(100 * proportions(flight_table, margin = 2), 1)
+```
+
+The appropriate percentage depends on the analytical question. For example, if we want to understand how flight purpose differs by gender, column percentages are appropriate because gender is represented by the columns.
+
+##### Creating Crosstabs with sjPlot
+
+The `sjPlot` package provides a convenient function, `tab_xtab()`, for creating formatted crosstabs containing frequencies, percentages, and totals.
+
+```{r eda-flight-crosstab-sjplot}
+library(sjPlot)
+
+tab_xtab(airline_data$flight_purpose,
+         airline_data$gender,
+         show.col.prc = TRUE,
+         show.summary = FALSE)
+```
+
+**Key Observations**
+
+- Among female respondents, 27.1% traveled for business purposes and 72.9% traveled for leisure purposes.
+- Among male respondents, 57.2% traveled for business purposes and 42.8% traveled for leisure purposes.
+- The proportion of respondents traveling for business purposes is approximately 30 percentage points higher among male respondents than among female respondents.
+
+These findings may help management understand the differing characteristics of males and females.
+
+**Analytical Caution**
+
+Always verify the denominator when interpreting percentages in a crosstab. Row, column, and total percentages can all be calculated correctly from the same data but answer different analytical questions.
+
+#### Stacked and Grouped Bar Charts
+
+Stacked and grouped bar charts provide visual representations of relationships between two categorical variables. They communicate much of the same information as crosstabs, but facilitate visual comparisons across categories.
+
+Both types of bar charts can display frequencies, proportions, or percentages.
+
+We will continue examining flight purpose by gender using the airline satisfaction data.
+
+First, we need to summarize the data by calculating the frequency of each combination of categories and the corresponding proportion within each gender category.
+
+```{r eda-flight-purpose-summary}
+flight_summary <- airline_data %>%
+    count(gender, flight_purpose) %>%
+    group_by(gender) %>%
+    mutate(prop = n / sum(n)) %>%
+    ungroup()
+
+flight_summary
+```
+
+Grouping by `gender` before calculating the proportions ensures that the proportions are calculated within each gender category, consistent with the column percentages in our previous crosstab.
+
+##### Stacked Bar Charts
+
+A stacked bar chart displays categories of the second variable as segments within each bar. When displaying percentages calculated within each category of the first variable, each bar totals 100%.
+
+```{r eda-flight-purpose-stacked}
+ggplot(flight_summary,
+       aes(x = gender, y = prop, fill = flight_purpose)) +
+    geom_col() +
+    geom_text(
+        aes(label = scales::percent(prop, accuracy = 0.1)),
+        position = position_stack(vjust = 0.5)
+    ) +
+    scale_y_continuous(labels = scales::label_percent()) +
+    labs(x = "Gender",
+         y = "Percent of Respondents",
+         fill = "Flight Purpose")
+```
+
+The `fill` aesthetic identifies the variable used to distinguish segments within each bar. The `position_stack(vjust = 0.5)` argument centers the data labels within their corresponding segments.
+
+Stacked bar charts are particularly useful when examining the composition of groups.
+
+##### Grouped Bar Charts
+
+A grouped bar chart, also known as a side-by-side bar chart, displays separate bars for each combination of categories.
+
+We can modify our previous visualization by specifying the `position_dodge()` function to position the bars and their corresponding data labels side by side.
+
+```{r eda-flight-purpose-grouped}
+ggplot(flight_summary,
+       aes(x = gender, y = prop, fill = flight_purpose)) +
+    geom_col(position = position_dodge(width = 0.9)) +
+    geom_text(
+        aes(label = scales::percent(prop, accuracy = 0.1)),
+        position = position_dodge(width = 0.9),
+        vjust = -0.5
+    ) +
+    scale_y_continuous(
+        labels = scales::label_percent(),
+        expand = expansion(mult = c(0, 0.1))
+    ) +
+    labs(x = "Gender",
+         y = "Percent of Respondents",
+         fill = "Flight Purpose")
+```
+
+Grouped bar charts are particularly useful when comparing individual categories across groups because the bars share a common baseline.
+
+**Key Observations**
+
+- Business travel is more common than leisure travel among male respondents.
+- Leisure travel is considerably more common than business travel among female respondents.
+- Both visualizations communicate the same relationship between flight purpose and gender.
+
+The choice between stacked and grouped bar charts depends on which comparisons the analyst wants to emphasize.
+
+**Analytical Caution**
+
+When creating grouped or stacked bar charts displaying percentages, verify that the percentages are calculated using the intended denominator. In these examples, percentages are calculated within each gender category rather than across the entire sample.
+
+### Categorical × Metric
+
+When examining the relationship between a categorical variable and a metric variable, analysts are often interested in understanding how the distribution of the metric variable differs across categories.
+
+Grouped descriptive statistics, grouped boxplots, and bar charts displaying calculated statistics are useful techniques for examining these relationships.
+
+#### Grouped Descriptive Statistics
+
+Grouped descriptive statistics summarize a metric variable separately for each category of another variable. Analysts can compare measures of central tendency and dispersion to understand similarities and differences across groups.
+
+For example, management at Oddjob Airways may be interested in understanding how the number of flights taken in the past 12 months differs by loyalty program status.
+
+We can use the `group_by()` and `summarise()` functions from the `dplyr` package to calculate descriptive statistics within each loyalty status category.
+
+```{r eda-grouped-descriptive-statistics}
+airline_data %>%
+    group_by(status) %>%
+    summarise(
+        N = n(),
+        Mean = mean(nflights),
+        Median = median(nflights),
+        SD = sd(nflights)
+    )
+```
+
+The `group_by()` function identifies the categorical variable defining the groups. The `summarise()` function then calculates the requested descriptive statistics separately for each group.
+
+Because we previously verified that `nflights` contains no missing values, `n()` provides the number of valid observations within each group.
+
+The `sumtable()` function from the `vtable` package can also produce grouped descriptive statistics tables.
+
+```{r eda-grouped-sumtable}
+sumtable(airline_data,
+         vars = "nflights",
+         group = "status",
+         add.median = TRUE,
+         group.long = TRUE)
+```
+
+The `group` argument identifies the categorical variable defining the groups, while the `group.long = TRUE` argument displays the summary statistics for each group vertically.
+
+**Key Observations**
+
+- Gold members take the most flights, averaging 24.64 flights in the past 12 months.
+- Silver members average 21.20 flights.
+- Blue members average only 8.23 flights.
+- There is substantial variability in the number of flights within all three loyalty status categories.
+- The mean exceeds the median for all three categories, suggesting that relatively frequent travelers may be influencing the group means.
+
+Grouped descriptive statistics indicate that loyalty status is associated with the number of flights taken. However, these results do not establish that loyalty status causes customers to fly more frequently.
+
+Visualizations can provide additional insight into these differences, particularly when distributions contain substantial variability or potentially unusual observations.
+
+#### Grouped Boxplots
+
+Grouped boxplots display the distribution of a metric variable separately for each category of another variable. They allow analysts to compare medians, quartiles, measures of dispersion, and potential outliers across groups.
+
+We can examine how the number of flights taken differs by loyalty program status.
+
+```{r eda-flights-grouped-boxplots}
+ggplot(airline_data, aes(x = status, y = nflights)) +
+    geom_boxplot(staplewidth = 0.5) +
+    labs(x = "Loyalty Status",
+         y = "Number of Flights")
+```
+
+Notice that the extreme observation of 457 flights substantially increases the range of the vertical axis, making it difficult to examine the differences between groups.
+
+We can use `coord_cartesian()` to zoom in on the portion of the visualization containing most observations without excluding observations from the calculations underlying the boxplots.
+
+```{r eda-flights-grouped-boxplots-zoomed}
+ggplot(airline_data, aes(x = status, y = nflights)) +
+    geom_boxplot(staplewidth = 0.5) +
+    coord_cartesian(ylim = c(0, 100)) +
+    labs(x = "Loyalty Status",
+         y = "Number of Flights",
+         caption = "Two observations above 100 flights are not displayed.")
+```
+
+**Key Observations**
+
+- The median number of flights is highest among Gold members (20), followed by Silver members (16) and Blue members (5).
+- Blue members have a smaller interquartile range than Gold and Silver members.
+- Despite differences in the medians, there is considerable overlap in the distributions across loyalty status categories.
+- All three groups contain potentially unusual observations.
+
+#### Bar Charts of Group Means
+
+When examining the relationship between a categorical variable and a metric variable, bar charts can be used to visually compare mean values across categories.
+
+Unlike the bar charts used earlier to examine the distribution of a categorical variable, the heights of the bars now represent calculated means rather than frequencies or percentages.
+
+We can calculate the mean number of flights within each loyalty status category and then pass the summarized data to `ggplot()`.
+
+```{r eda-flights-grouped-means}
+airline_data %>%
+    group_by(status) %>%
+    summarise(mean_flights = mean(nflights)) %>%
+    ggplot(aes(x = status, y = mean_flights)) +
+    geom_col() +
+    geom_text(aes(label = round(mean_flights, 2)),
+              vjust = -0.5) +
+    scale_y_continuous(
+        expand = expansion(mult = c(0, 0.1))
+    ) +
+    labs(x = "Loyalty Status",
+         y = "Mean Number of Flights")
+```
+
+The visualization code is similar to the code used for univariate bar charts. However, instead of calculating frequencies or proportions within each category, we calculate the mean of a metric variable within each category.
+
+##### Comparing Grouped Boxplots and Bar Charts of Group Means
+
+| Grouped Boxplots | Bar Charts of Group Means |
+|---|---|
+| Display distributions within groups | Display mean values within groups |
+| Compare medians and dispersion | Compare means |
+| Identify potential outliers | Do not reveal potential outliers |
+| Provide more information about individual observations | Provide a simpler summary of group differences |
+
+Both visualizations can be useful when examining relationships between categorical and metric variables. The appropriate choice depends on which characteristics of the distributions the analyst wants to communicate.
+
+**Analytical Caution**
+
+Differences in group means do not necessarily indicate that individual observations within the groups are substantially different. Examine the variability and overlap of the distributions when interpreting group differences.
+
+### Metric × Metric
+
+When examining two metric variables, analysts are often interested in understanding whether and how the values of one variable are associated with the values of another variable.
+
+Correlation analysis and scatterplots are two commonly used techniques for examining these relationships.
+
+#### Correlation Analysis
+
+Correlation analysis provides a numerical measure of the strength and direction of the relationship between two variables.
+
+The **Pearson correlation coefficient**, represented by $r$, measures the strength and direction of a linear relationship between two metric variables. Its values range from -1 to +1.
+
+- **Direction:** The sign of the correlation coefficient indicates whether the linear relationship is positive or negative.
+- **Strength:** The absolute value of the correlation coefficient indicates the strength of the linear relationship. Values farther from zero indicate stronger linear relationships.
+
+| Correlation | Interpretation |
+|---|---|
+| +1 | Perfect positive linear relationship |
+| 0 | No linear relationship |
+| -1 | Perfect negative linear relationship |
+
+Correlation coefficients are unitless, allowing analysts to compare the strength of linear relationships involving variables measured on different scales.
+
+##### Calculating Correlations
+
+We can use the `cor()` function in R to calculate the Pearson correlation coefficient between two metric variables.
+
+For example, we can examine the relationship between employee friendliness (`s17`) and employee service orientation (`s18`).
+
+```{r eda-correlation-service}
+with(airline_data,
+     cor(s17, s18, use = "complete.obs"))
+```
+
+The `use = "complete.obs"` argument specifies that only observations with valid values for both variables are included in the calculation.
+
+The correlation coefficient of approximately 0.815 indicates a strong positive linear relationship between the two service satisfaction measures.
+
+##### Correlation Matrices
+
+A correlation matrix displays the pairwise correlations among a set of variables, allowing analysts to examine multiple relationships simultaneously.
+
+First, we will select several metric variables from the airline satisfaction data.
+
+```{r eda-correlation-data}
+corr_data <- airline_data %>%
+    select(age, nflights, s11, s17, s18)
+```
+
+We can then calculate a correlation matrix using the `cor()` function.
+
+```{r eda-correlation-matrix}
+cor(corr_data, use = "pairwise.complete.obs")
+```
+
+The `use = "pairwise.complete.obs"` argument calculates each correlation using the observations with valid values for the corresponding pair of variables. As a result, different correlations may be calculated using different numbers of observations.
+
+The `sjPlot` package also provides a convenient function, `tab_corr()`, for creating formatted correlation matrices.
+
+```{r eda-correlation-table}
+tab_corr(corr_data,
+         triangle = "lower",
+         na.deletion = "pairwise",
+         show.p = FALSE,
+         fade.ns = FALSE)
+```
+
+The `triangle = "lower"` argument displays only the lower portion of the correlation matrix, avoiding the duplication of correlation coefficients.
+
+**Key Observations**
+
+- Employee friendliness (`s17`) and employee service orientation (`s18`) have a strong positive correlation of 0.815.
+- Age and aircraft interior maintenance satisfaction (`s11`) have a relatively weak positive correlation of 0.170.
+- Age and the number of flights taken have a relatively weak negative correlation of -0.116.
+
+**Analytical Caution**
+
+Correlation coefficients measure linear relationships. A correlation close to zero does not necessarily indicate that two variables are unrelated, as their relationship may be nonlinear. In addition, correlation does not establish causality.
+
+Scatterplots provide complementary visual information about the relationships summarized by correlation coefficients.
+
+#### Scatterplots
+
+A scatterplot visually displays the relationship between two metric variables. Each point represents an observation, with its position determined by the values of the two variables.
+
+Scatterplots can help analysts examine several characteristics of a relationship:
+
+- **Direction:** Whether the relationship is positive or negative.
+- **Strength:** How closely observations follow a pattern.
+- **Form:** Whether the relationship appears linear or nonlinear.
+- **Unusual observations:** Whether certain observations differ substantially from the general pattern.
+
+##### Examining a Strong Positive Relationship
+
+We will first examine the relationship between two customer satisfaction measures:
+
+- `s18`: Employee service orientation.
+- `s17`: Employee friendliness.
+
+We can create a scatterplot using the `geom_point()` function from the `ggplot2` package.
+
+```{r eda-scatterplot-service}
+ggplot(airline_data, aes(x = s18, y = s17)) +
+    geom_point(alpha = 0.4, na.rm = TRUE) +
+    labs(x = "Employee Service Orientation",
+         y = "Employee Friendliness")
+```
+
+The `alpha` argument controls the transparency of the points. Using partially transparent points can help analysts identify areas in which multiple observations overlap.
+
+We can also add a fitted linear trend line using `geom_smooth()` to help visualize the relationship.
+
+```{r eda-scatterplot-service-trend}
+ggplot(airline_data, aes(x = s18, y = s17)) +
+    geom_point(alpha = 0.4, na.rm = TRUE) +
+    geom_smooth(method = "lm", se = FALSE,
+                na.rm = TRUE) +
+    labs(x = "Employee Service Orientation",
+         y = "Employee Friendliness")
+```
+
+The `method = "lm"` argument specifies a linear trend line, while `se = FALSE` omits the confidence band. We will examine linear regression and confidence intervals in the Linear Regression Handbook chapter.
+
+**Key Observations**
+
+- There is a strong positive relationship between employee service orientation and employee friendliness.
+- Respondents providing higher ratings for employee service orientation tend to provide higher ratings for employee friendliness.
+- Although the observations generally follow a linear pattern, there is still some variability around the fitted line.
+
+##### Examining a Weak Positive Relationship
+
+Next, we will examine the relationship between respondent age and satisfaction with aircraft interior maintenance (`s11`).
+
+```{r eda-scatterplot-age-satisfaction}
+ggplot(airline_data, aes(x = age, y = s11)) +
+    geom_point(alpha = 0.4, na.rm = TRUE) +
+    geom_smooth(method = "lm", se = FALSE,
+                na.rm = TRUE) +
+    labs(x = "Age (Years)",
+         y = "Aircraft Interior Maintenance Satisfaction")
+```
+
+**Key Observations**
+
+- The relationship between age and aircraft interior maintenance satisfaction is relatively weak.
+- Respondents of similar ages provide a wide range of satisfaction ratings.
+- The points are more dispersed around the fitted line than in the previous scatterplot.
+
+The two scatterplots illustrate how relationships can differ in both direction and strength. 
+
+**Analytical Caution**
+
+A scatterplot that does not reveal a strong linear pattern does not necessarily indicate that the variables are unrelated. The relationship may be nonlinear or influenced by other variables. In addition, an observed relationship between two variables does not establish causality.
+
+## Summary: Choosing an Analytical Technique
+
+The appropriate analytical technique depends on the
+types of variables being examined and the analytical
+objective.
+
+| Variable Type(s) | Numerical Summaries | Graphical Summaries |
+|---|---|---|
+| One categorical | Frequency table | Bar chart |
+| One metric | Descriptive statistics | Histogram, boxplot |
+| Two categorical | Cross-tabulation | Grouped or stacked bar chart |
+| Categorical and metric | Grouped descriptive statistics | Mean bar chart, grouped boxplots |
+| Two metric | Correlation | Scatterplot |
+
+Numerical and graphical summaries provide
+complementary information. Using them together helps
+analysts develop a better understanding of their data
+and make informed decisions about subsequent analyses.
