@@ -935,13 +935,13 @@ s1
 <p>We can use the <code><a href="https://rdrr.io/r/base/table.html">table()</a></code> function in R to create a crosstab of frequencies. The first variable specifies the rows, while the second variable specifies the columns.</p>
 <div class="sourceCode" id="cb196"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flight_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="va">airline_data</span>,</span>
-<span>                     <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">flight_purpose</span>, <span class="va">flight_type</span><span class="op">)</span><span class="op">)</span></span>
+<span>                     <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">flight_purpose</span>, <span class="va">gender</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">flight_table</span></span></code></pre></div>
-<pre><code>##               flight_type
-## flight_purpose Domestic International
-##       Business      330           195
-##       Leisure       228           312</code></pre>
+<pre><code>##               gender
+## flight_purpose female male
+##       Business     76  449
+##       Leisure     204  336</code></pre>
 <p>Although frequencies provide useful information, percentages often make it easier to compare distributions across groups.</p>
 <div id="calculating-crosstab-percentages" class="section level5 unnumbered">
 <h5>Calculating Crosstab Percentages<a class="anchor" aria-label="anchor" href="#calculating-crosstab-percentages"><i class="fas fa-link"></i></a>
@@ -980,24 +980,24 @@ s1
 <div class="sourceCode" id="cb198"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Total percentages</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<pre><code>##               flight_type
-## flight_purpose Domestic International
-##       Business     31.0          18.3
-##       Leisure      21.4          29.3</code></pre>
+<pre><code>##               gender
+## flight_purpose female male
+##       Business    7.1 42.2
+##       Leisure    19.2 31.5</code></pre>
 <div class="sourceCode" id="cb200"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Row percentages</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span>, margin <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<pre><code>##               flight_type
-## flight_purpose Domestic International
-##       Business     62.9          37.1
-##       Leisure      42.2          57.8</code></pre>
+<pre><code>##               gender
+## flight_purpose female male
+##       Business   14.5 85.5
+##       Leisure    37.8 62.2</code></pre>
 <div class="sourceCode" id="cb202"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Column percentages</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">proportions</a></span><span class="op">(</span><span class="va">flight_table</span>, margin <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<pre><code>##               flight_type
-## flight_purpose Domestic International
-##       Business     59.1          38.5
-##       Leisure      40.9          61.5</code></pre>
+<pre><code>##               gender
+## flight_purpose female male
+##       Business   27.1 57.2
+##       Leisure    72.9 42.8</code></pre>
 <p>The appropriate percentage depends on the analytical question. For example, if we want to understand how flight purpose differs by gender, column percentages are appropriate because gender is represented by the columns.</p>
 </div>
 <div id="creating-crosstabs-with-sjplot" class="section level5 unnumbered">
