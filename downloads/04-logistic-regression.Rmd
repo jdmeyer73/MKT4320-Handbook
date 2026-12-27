@@ -1,0 +1,1741 @@
+---
+title: "Logistic Regression"
+output:
+  html_notebook:
+    toc: true
+    toc_depth: 3
+editor_options:
+  chunk_output_type: inline
+---
+
+```{r logistic-setup, include=FALSE}
+knitr::opts_chunk$set(
+    echo = TRUE,
+    error = FALSE,
+    cache = FALSE,
+    message = FALSE,
+    warning = FALSE,
+    comment = NA
+)
+
+options(pillar.width = Inf)
+```
+
+## Worked Example 1: Understanding New Account Purchases
+
+**Marketing Context**
+
+A bank wants to better understand how customer characteristics
+relate to the decision to open a new type of bank account.
+Understanding these relationships can help the bank identify
+customers who are more likely to open the account and develop
+more informed customer targeting strategies.
+
+**Objectives**
+
+- Identify factors related to new account purchases.
+- Evaluate the relative strength of relationships.
+- Predict the probability of purchase for different customer
+  profiles.
+- Develop recommendations regarding customer targeting.
+
+We will use the `account` dataset from the `MKT4320Data` package.
+The dataset contains 1,612 customer observations, including
+636 purchasers and 976 nonpurchasers.
+
+### Step 1 — Prepare the Data and Specify the Model
+
+#### Understanding the Data
+
+The `account` dataset contains 1,612 observations and eight
+variables. The unit of observation is one bank customer record.
+
+| Variable | Description |
+|:---|:---|
+| `purchase` | Opened the new bank account (No, Yes) |
+| `tenure` | Number of years the customer has been with the bank |
+| `checking` | Checking account balance in dollars |
+| `saving` | Savings account balance in dollars |
+| `income` | Annual income in thousands of dollars |
+| `age` | Customer age in years |
+| `homeowner` | Whether the customer owns a home (No, Yes) |
+| `area` | Residential area (R = Rural, S = Suburban, U = Urban) |
+
+Begin by loading the dataset and examining its dimensions
+and structure.
+
+```{r logistic-example1-load-data}
+library(MKT4320Data)
+
+data(account)
+
+dim(account)
+str(account)
+```
+
+The `purchase` variable is our binary DV. The remaining
+variables describe banking and customer characteristics
+that can serve as potential IVs.
+
+Additional information about the dataset is available by
+entering `?account` in the R Console.
+
+#### Preparing the Data
+
+Before specifying and estimating the model, examine the data
+for missing values and verify the coding of the categorical
+variables.
+
+```{r logistic-example1-check-data}
+# Check for missing values
+colSums(is.na(account))
+
+# Verify the levels of the categorical variables
+lapply(account[c("purchase", "homeowner", "area")], levels)
+```
+
+There are no missing values in the dataset. The categorical
+variables are also coded appropriately for our analysis.
+
+For the DV, No represents failure and Yes represents success.
+The reference categories for `homeowner` and `area` are No
+and R (Rural), respectively.
+
+**Rescaling Monetary Variables**
+
+Checking and savings account balances are originally measured
+in dollars. To facilitate interpretation of the regression
+coefficients, we will create new variables that express these
+balances in thousands of dollars.
+
+```{r logistic-example1-prepare-data}
+library(dplyr)
+
+account_data <- account %>%
+    mutate(
+        row_id = row_number(),
+        checking_k = checking / 1000,
+        saving_k = saving / 1000
+    )
+
+# Verify the new measurement units
+account_data %>%
+    select(checking, checking_k, saving, saving_k) %>%
+    head()
+```
+
+These transformations allow us to interpret the corresponding
+regression coefficients in terms of a $1,000 increase in account
+balance rather than a $1 increase. Changing measurement units
+does not change the estimated model's predicted probabilities
+or performance.
+
+We also create `row_id` to identify original observations when
+examining potentially influential observations later in the
+analysis. This is a row identifier, not a customer identification
+number.
+
+All original variables and observations are retained.
+
+#### Creating Training and Holdout Samples
+
+We will use the `createDataPartition()` function from the
+`caret` package to create our training and holdout samples.
+
+Rather than randomly splitting the data without considering
+the DV, this function allows us to create a stratified split
+based on `purchase`.
+
+```{r logistic-example1-split-sample}
+library(caret)
+
+# Set the random seed for reproducibility
+set.seed(4320)
+
+# Identify the observations for the training sample
+train_index <- caret::createDataPartition(
+    account_data$purchase,
+    p = 0.75,
+    list = FALSE
+)
+
+train_index <- sort(as.integer(train_index))
+
+# Create training and holdout samples
+training <- account_data[train_index, ]
+holdout <- account_data[-train_index, ]
+```
+
+Next, verify the number of purchasers and nonpurchasers
+in each sample.
+
+```{r logistic-example1-check-samples}
+sample_counts <- rbind(
+    Training = table(training$purchase),
+    Holdout = table(holdout$purchase)
+)
+
+# Examine frequencies and total observations
+cbind(sample_counts, Total = rowSums(sample_counts))
+
+# Examine proportions within each sample
+proportions(sample_counts, margin = 1)
+```
+
+The training sample contains 1,209 observations, and the
+holdout sample contains 403 observations. Both samples have
+a purchase rate of approximately 39.5%.
+
+We will use the training sample for subsequent data
+exploration, model estimation, and analytical decisions.
+The holdout sample will be used to evaluate predictive
+performance during Step 3.
+
+#### Exploring the Data
+
+Before estimating our logistic regression model, we can explore
+the relationships between the potential IVs and the DV using
+the training sample.
+
+**Metric Variables**
+
+One way to explore relationships between metric IVs and a binary
+DV is to compare descriptive statistics for the two outcome
+categories.
+
+```{r logistic-example1-explore-metric}
+library(vtable)
+# Save metric variable names as a vector
+metric_vars <- c("tenure", "checking_k", "saving_k", "income", "age")
+
+# Use sumtable to get summary statistics
+sumtable(training, vars=metric_vars, group="purchase", add.median = TRUE)
+```
+
+Purchasers tend to have higher checking and savings balances
+than nonpurchasers, with the largest difference occurring in
+savings balances.
+
+The substantial differences between means and medians for the
+account balances, along with their large standard deviations,
+suggest considerable right-skewness and variability.
+
+Tenure, income, and age exhibit relatively small differences
+between purchasers and nonpurchasers. However, these descriptive
+comparisons do not account for other variables and do not
+necessarily indicate an absence of conditional relationships.
+
+**Correlations Among Metric IVs**
+
+We can also examine correlations among the metric IVs to
+identify potential multicollinearity concerns before
+estimating the model.
+
+```{r logistic-example1-correlations}
+cor_matrix <- training %>%
+    select(all_of(metric_vars)) %>%
+    cor()
+
+corrplot::corrplot(
+    cor_matrix,
+    method = "color",
+    type = "lower",
+    diag = FALSE,
+    addCoef.col = "black",
+    number.digits = 2
+)
+```
+
+The correlations among the metric IVs are very weak.
+
+The strongest correlation is between income and age
+($r = -0.17$), which represents a weak negative relationship.
+All other correlations have absolute values of 0.05 or less.
+
+These results suggest little preliminary concern about
+multicollinearity among the metric IVs. However, we will
+examine variance inflation factors (VIFs) after estimating
+the model to evaluate multicollinearity more fully.
+
+**Categorical Variables**
+
+We can use 100% stacked bar charts to examine the relationships
+between categorical IVs and the DV. These graphs allow us to
+compare purchase rates across customer groups regardless of
+the number of observations in each category.
+
+First, examine the relationship between homeownership and
+purchase.
+
+```{r logistic-example1-explore-homeowner}
+library(ggplot2)
+
+training %>%
+    count(homeowner, purchase) %>%
+    group_by(homeowner) %>%
+    mutate(proportion = n / sum(n)) %>%
+    ggplot(
+        aes(x = homeowner, y = proportion, fill = purchase)
+    ) +
+    geom_col() +
+    geom_text(
+        aes(label = scales::percent(proportion, accuracy = 0.1)),
+        position = position_stack(vjust = 0.5)
+    ) +
+    scale_y_continuous(labels = scales::label_percent()) +
+    labs(
+        x = "Homeowner",
+        y = "Percentage of Customers",
+        fill = "Purchase"
+    )
+```
+
+We can use the same approach to examine the relationship
+between residential area and purchase.
+
+```{r logistic-example1-explore-area}
+training %>%
+    count(area, purchase) %>%
+    group_by(area) %>%
+    mutate(proportion = n / sum(n)) %>%
+    ggplot(
+        aes(x = area, y = proportion, fill = purchase)
+    ) +
+    geom_col() +
+    geom_text(
+        aes(label = scales::percent(proportion, accuracy = 0.1)),
+        position = position_stack(vjust = 0.5)
+    ) +
+    scale_x_discrete(
+        labels = c(
+            "R" = "Rural",
+            "S" = "Suburban",
+            "U" = "Urban"
+        )
+    ) +
+    scale_y_continuous(labels = scales::label_percent()) +
+    labs(
+        x = "Residential Area",
+        y = "Percentage of Customers",
+        fill = "Purchase"
+    )
+```
+
+Non-homeowners exhibit a somewhat higher purchase rate than
+homeowners (41.8% versus 37.7%).
+
+Differences in purchase rates are more pronounced across
+residential areas. Suburban (42.1%) and urban (41.3%) customers
+exhibit higher purchase rates than rural customers (33.0%).
+However, there is little difference between suburban and urban
+customers.
+
+These descriptive results suggest that homeownership and
+residential area may be useful IVs in our logistic regression
+model. We will examine these relationships more fully while
+holding the other IVs constant.
+
+#### Model Specification
+
+Our DV is `purchase`, indicating whether the customer opened
+the new bank account.
+
+Based on conceptual relevance, our exploratory analysis,
+and parsimony, we propose the following initial model
+specification.
+
+**Included IVs**
+
+| Variable | Rationale |
+|:---|:---|
+| `checking_k` | Financial characteristics |
+| `saving_k` | Financial characteristics |
+| `area` | Geographic differences |
+| `homeowner` | Customer characteristics |
+| `tenure` | Length of customer relationship |
+
+**Excluded IVs**
+
+| Variable | Rationale |
+|:---|:---|
+| `income` | Relatively small descriptive differences |
+| `age` | Relatively small descriptive differences |
+
+Although tenure exhibits relatively small descriptive
+differences between purchasers and nonpurchasers, we retain
+it because of its managerial relevance.
+
+The specified logistic regression model is:
+
+$$
+\begin{aligned}
+\ln{\left(\mathrm{Odds}\left(\mathrm{Purchase}\right)\right)} = \alpha &+ \beta_{1}\left(\mathrm{checking\_k}\right) + \beta_{2}\left(\mathrm{saving\_k}\right) \\
+&+ \beta_{3}\left(\mathrm{suburban}\right) + \beta_{4}\left(\mathrm{urban}\right) \\
+&+ \beta_{5}\left(\mathrm{homeowner}\right) + \beta_{6}\left(\mathrm{tenure}\right)
+\end{aligned}
+$$
+
+Rural customers and non-homeowners serve as the reference
+categories for the categorical IVs.
+
+This represents our initial model specification. We will
+evaluate its performance and appropriateness after estimating
+the model.
+
+### Step 2 — Estimate the Model
+
+#### Estimating the Logistic Regression Model
+
+We use the `glm()` function to estimate our specified logistic
+regression model. We specify `family = binomial` to estimate
+a generalized linear model with a logit link.
+
+The model is estimated using the training sample.
+
+```{r logistic-example1-estimate-model, warning=TRUE}
+model1 <- glm(
+    purchase ~ checking_k + saving_k + area + homeowner + tenure,
+    data = training,
+    family = binomial
+)
+```
+
+As with linear regression, we can use the `summary()` function
+to examine the estimated model.
+
+```{r logistic-example1-model-summary}
+summary(model1)
+```
+
+Alternatively, the `summ()` function from the `jtools` package
+provides a more convenient presentation of the regression
+coefficients and model fit statistics.
+
+```{r logistic-example1-jtools-summary}
+library(jtools)
+
+summ(model1, digits = 4)
+```
+
+The model coefficients are expressed in log-odds. We will
+evaluate the model and interpret these coefficients in the
+subsequent analytical steps.
+
+Notice that R generates a warning during model estimation.
+Although a warning does not necessarily indicate that
+estimation has failed, we should investigate it before
+proceeding with our analysis.
+
+#### Investigating the Estimation Warning
+
+During model estimation, R generates the following warning:
+
+> glm.fit: fitted probabilities numerically 0 or 1 occurred
+
+This warning indicates that some predicted probabilities
+are numerically very close to zero or one.
+
+Rather than ignoring the warning or automatically modifying
+the data, we should investigate its cause. This is an
+opportunity to use AI assistance to understand the warning
+and identify appropriate analytical checks.
+
+First, determine whether model estimation converged.
+
+```{r logistic-example1-check-convergence}
+model1$converged
+```
+
+The model converged successfully. Logistic regression uses an iterative estimation procedure in which coefficient estimates are repeatedly adjusted to improve model fit. When further adjustments produce negligible improvement, the model is said to have *converged*. Convergence indicates that the estimation procedure successfully reached its stopping criterion. It does not necessarily indicate that the model fits the data well, produces accurate predictions, or is otherwise appropriate. These issues will be examined in Step 3.
+
+Next, identify observations with predicted probabilities extremely close to zero or one.
+
+```{r logistic-example1-extreme-probabilities}
+broom::augment(
+    model1,
+    data = training,
+    type.predict = "response"
+) %>%
+    filter(.fitted < 0.000001 | .fitted > 0.999999) %>%
+    select(
+        row_id, purchase, saving_k,
+        .fitted, .cooksd, .hat
+    )
+```
+
+Four observations have predicted probabilities extremely
+close to one. All four customers purchased the new account
+and have exceptionally large savings balances.
+
+Their Cook's distances (`.cooksd`) and leverage values
+(`.hat`) are negligible, suggesting that these particular
+observations are not materially influencing the fitted model.
+
+Based on this investigation, we will retain all observations
+and continue our analysis. We will examine potentially
+influential observations and other aspects of model
+appropriateness more fully during Step 3.
+
+This example reinforces the importance of investigating
+analytical warnings rather than automatically suppressing
+them or removing observations.
+
+### Step 3 — Evaluate the Model
+
+#### Overall Model Fit
+
+We begin by examining the overall fit of the estimated logistic regression model using the training data. The model summary generated in Step 2 provides the following results.
+
+| Measure | Result |
+|:---|---:|
+| Overall Model Test | $\chi^2(6) = 145.90$ |
+| *p*-value | < .001 |
+| McFadden's Pseudo-$R^2$ | .090 |
+
+The overall model test is statistically significant (*p* < .001), indicating that the model provides a better fit to the data than an intercept-only model. In other words, the IVs collectively contribute to explaining customer purchase behavior.
+
+McFadden's pseudo-$R^2$ of .090 suggests a modest improvement in model fit relative to the intercept-only model. Unlike $R^2$ in linear regression, this measure should not be interpreted as the proportion of variance explained.
+
+Although the model is statistically significant, this does not necessarily mean that it provides accurate predictions of customer purchase behavior. We will examine its predictive performance next.
+
+#### Model Performance: Classification
+
+We next evaluate how well the estimated model classifies customers as purchasers or nonpurchasers. We examine classification performance using both the training and holdout samples.
+
+Creating a classification matrix for a logistic regression model involves several steps:
+
+1. Generate predicted probabilities using the estimated model.
+2. Classify observations using a specified classification threshold.
+3. Compare predicted classifications with actual outcomes.
+4. Calculate measures of classification performance.
+
+Because we will repeat this process across models, samples, and classification thresholds, we can use a **helper function** to simplify the implementation.
+
+```{r logistic-classification-helper}
+logit_cm <- function(model, data, cutoff = 0.50) {
+    # Identify the dependent variable and its levels
+    outcome_name <- all.vars(formula(model))[1]
+    lvls <- levels(model.response(model.frame(model)))
+
+    # Identify actual outcomes
+    actual <- factor(data[[outcome_name]], levels = lvls)
+
+    # Generate predicted probabilities
+    probs <- predict(model, newdata = data, type = "response")
+
+    # Classify observations using the specified cutoff
+    preds <- factor(
+        ifelse(probs >= cutoff, lvls[2], lvls[1]),
+        levels = lvls
+    )
+
+    # Generate the classification matrix
+    caret::confusionMatrix(
+        data = preds,
+        dnn = c("Predicted", "  Actual"),
+        reference = actual,
+        positive = lvls[2]
+    )
+}
+```
+
+The `logit_cm()` helper function accepts three arguments:
+
+| Argument | Description |
+|:---|:---|
+| `model` | Estimated binary logistic regression model |
+| `data` | Dataset used to evaluate classification performance |
+| `cutoff` | Classification threshold (default = 0.50) |
+
+The function generates predicted probabilities, classifies observations using the specified threshold, and returns the standard output from the `confusionMatrix()` function in the `caret` package. It is designed for binary logistic regression models with a two-level factor DV, where the second level represents success.
+
+We initially use a classification threshold of 0.50. Customers with predicted probabilities of at least 0.50 are classified as purchasers; all other customers are classified as nonpurchasers.
+
+**Training Sample**
+
+```{r logistic-example1-training-classification}
+# Evaluate classification performance using the training sample
+logit_cm(model1, data = training, cutoff = 0.50)
+```
+**Understanding the Classification Output**
+
+The `logit_cm()` function returns the classification matrix and several measures of classification performance. Although the output includes numerous statistics, we will focus on the following:
+
+- **Classification Matrix:** Compares predicted classifications with actual outcomes. The model correctly classifies 690 nonpurchasers and 126 purchasers.
+- **Accuracy (0.6749):** The model correctly classifies 67.5% of customers.
+- **No Information Rate (0.6055):** Classifying every customer as a nonpurchaser would achieve an accuracy of 60.5%.
+- **Cohen's Kappa (0.2331):** Indicates fair agreement between predicted and actual classifications beyond what would be expected by chance.
+- **Sensitivity (0.2642):** The model correctly classifies 26.4% of actual purchasers.
+- **Specificity (0.9426):** The model correctly classifies 94.3% of actual nonpurchasers.
+
+Notice that the positive class is identified as `Yes` at the bottom of the output. This confirms that purchase is the outcome of interest when calculating sensitivity and specificity.
+
+We can now evaluate these same measures using the holdout sample and compare classification performance across the two samples.
+
+**Holdout Sample**
+
+```{r logistic-example1-holdout-classification}
+# Evaluate classification performance using the holdout sample
+logit_cm(model1, data = holdout, cutoff = 0.50)
+```
+
+Landis and Koch (1977) proposed the following guidelines for interpreting Kappa:
+
+| Cohen's Kappa | Strength of Agreement |
+|---:|---|
+| Below 0 | Poor |
+| 0.00–0.20 | Slight |
+| 0.21–0.40 | Fair |
+| 0.41–0.60 | Moderate |
+| 0.61–0.80 | Substantial |
+| 0.81–1.00 | Almost perfect |
+
+Cohen's Kappa is particularly useful when comparing the classification performance of alternative models. However, the guidelines should be treated as general benchmarks rather than definitive standards of model quality. Kappa should be considered alongside accuracy, sensitivity, specificity, and precision.
+
+*Source:* Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*(1), 159–174. https://doi.org/10.2307/2529310
+
+The following table summarizes the classification performance measures emphasized in this course.
+
+| Performance Measure | Training Sample | Holdout Sample |
+|:---|---:|---:|
+| Accuracy | 67.5% | 68.2% |
+| No Information Rate | 60.5% | 60.5% |
+| Cohen's Kappa | .233 | .253 |
+| Sensitivity | 26.4% | 28.3% |
+| Specificity | 94.3% | 94.3% |
+
+Several observations can be made regarding classification performance:
+
+- **Accuracy:** Classification accuracy exceeds the No Information Rate in both samples.
+- **Cohen's Kappa:** Both values indicate fair agreement beyond chance.
+- **Sensitivity and specificity:** The model correctly classifies approximately 94% of nonpurchasers but fewer than 30% of purchasers.
+- **Training versus holdout performance:** Classification performance is similar across the two samples, suggesting no substantial deterioration in performance on the holdout data.
+
+If the bank's objective is to identify customers who are likely to purchase the new account, the low sensitivity may be a managerial concern.
+
+These results are based on a classification threshold of 0.50. A different classification threshold may produce a more desirable balance between sensitivity and specificity.
+
+#### Evaluating an Alternative Classification Threshold
+
+The relatively low sensitivity observed with a classification threshold of 0.50 may be a concern if the bank's objective is to identify customers who are likely to purchase the new account.
+
+We can explore alternative classification thresholds using the training sample. For example, consider lowering the classification threshold to 0.40.
+
+```{r logistic-example1-alternative-threshold}
+# Evaluate a lower classification threshold
+logit_cm(model1, data = training, cutoff = 0.40)
+```
+
+The following table compares classification performance for the two thresholds using the training sample.
+
+| Performance Measure | Threshold = 0.50 | Threshold = 0.40 |
+|:---|---:|---:|
+| Accuracy | 67.5% | 70.3% |
+| No Information Rate | 60.5% | 60.5% |
+| Cohen's Kappa | .233 | .341 |
+| Sensitivity | 26.4% | 45.9% |
+| Specificity | 94.3% | 86.2% |
+
+Lowering the classification threshold improves accuracy, Cohen's Kappa, and sensitivity but reduces specificity.
+
+At a threshold of 0.40, the model correctly identifies 219 purchasers compared with 126 at a threshold of 0.50. However, the number of nonpurchasers incorrectly classified as purchasers increases from 42 to 101.
+
+Whether this trade-off is desirable depends on the managerial objective and the costs and benefits associated with classification decisions. For example, if contacting additional nonpurchasers is relatively inexpensive, the bank may be willing to accept lower specificity in exchange for higher sensitivity.
+
+There is no universally optimal classification threshold. Alternative thresholds should be evaluated using the training sample, with the selected threshold subsequently evaluated using the holdout sample.
+
+Importantly, changing the classification threshold does not require reestimating the model. The coefficient estimates and predicted probabilities remain unchanged.
+
+#### Model Performance: ROC Curve and AUC
+
+Rather than evaluating predictive performance at a particular classification threshold, we can use the ROC curve and AUC to evaluate the model's ability to distinguish between purchasers and nonpurchasers across all possible classification thresholds.
+
+The `performance_roc()` function from the `performance` package generates ROC curves directly from an estimated logistic regression model and a specified dataset.
+
+```{r logistic-example1-roc}
+library(performance)
+
+# Generate ROC curves for both samples
+roc_training <- performance_roc(model1, new_data = training)
+roc_holdout <- performance_roc(model1, new_data = holdout)
+```
+
+We can obtain the AUC (as a percentage) by asking for the returned objects directly.
+
+```{r logistic-example1-auc}
+# Training sample AUC
+roc_training
+
+# Holdout sample AUC
+roc_holdout
+```
+
+To compare the ROC curves visually, we combine the ROC coordinates into a single data frame and create a graph using `ggplot2`.
+
+```{r logistic-example1-roc-plot}
+# Combine ROC coordinates from both samples
+roc_data <- bind_rows(
+    Training = as.data.frame(roc_training),
+    Holdout = as.data.frame(roc_holdout),
+    .id = "Sample"
+)
+
+# Plot ROC curves
+# Note: Specificity contains 1 - Specificity (false positive rate)
+ggplot(roc_data, aes(x = Specificity, y = Sensitivity,
+                    color = Sample)) +
+    geom_path() +
+    geom_abline(intercept = 0, slope = 1,
+                linetype = "dashed", color = "gray60") +
+    labs(x = "1 - Specificity",
+         y = "Sensitivity",
+         color = NULL) +
+    coord_equal()
+```
+
+| Sample | AUC |
+|:---|---:|
+| Training | .704 |
+| Holdout | .679 |
+
+Hosmer, Lemeshow, and Sturdivant (2013) provide widely used 
+guidelines for interpreting AUC values.
+
+| AUC | Interpretation |
+|---|---|
+| = 0.50 | Random guessing |
+| > 0.50 to < 0.70 | Poor |
+| 0.70 to < 0.80 | Acceptable |
+| 0.80 to < 0.90 | Excellent |
+| ≥ 0.90 | Outstanding |
+
+An AUC of 1.00 represents a perfect ability to distinguish between 
+successes and failures. An AUC below 0.50 indicates performance 
+worse than random guessing in terms of ranking observations.
+
+These guidelines provide a useful starting point for evaluating 
+model performance. However, what constitutes sufficient performance 
+ultimately depends on the marketing application and the decisions 
+being made.
+
+Both ROC curves indicate that the model performs better than random guessing. The training AUC is just within the acceptable range, while the holdout AUC falls slightly below that range.
+
+Although predictive performance is somewhat lower in the holdout sample, both results suggest that the model has a modest ability to distinguish between purchasers and nonpurchasers. Recall that AUC interpretation benchmarks are guidelines rather than strict boundaries.
+
+Unlike classification accuracy, Cohen's Kappa, sensitivity, and specificity, AUC does not depend on the selection of a particular classification threshold.
+
+#### Model Appropriateness: Independence and Multicollinearity
+
+Having examined model fit and predictive performance, we now consider the appropriateness of the estimated model.
+
+**Independence**
+
+The unit of observation in this dataset is an individual bank customer. There is no indication that the same customers were observed repeatedly. 
+
+**Multicollinearity**
+
+Our exploratory analysis revealed relatively weak correlations among the metric IVs. We can further examine potential multicollinearity by obtaining variance inflation factors (VIFs), using the same approach we used in linear regression.
+
+```{r logistic-example1-vif}
+# Examine variance inflation factors
+summ(model1, vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+Variance inflation factors (VIFs) provide an additional diagnostic 
+for assessing multicollinearity. We will use the same interpretation 
+guidelines established for linear regression.
+
+| VIF | Interpretation |
+|---:|---|
+| 1 to < 5 | Little concern |
+| 5 to < 10 | Potential concern |
+| 10 or greater | Substantial concern |
+
+High VIFs should prompt further investigation rather than automatically 
+result in the removal of independent variables. As with linear 
+regression, higher VIFs associated with interaction effects may 
+reflect the structure of the specified model.
+
+All VIFs are very close to 1 and well below our initial threshold of 5. Consequently, there are no apparent concerns regarding multicollinearity in the estimated model.
+
+#### Model Appropriateness: Influential Observations
+
+We next examine potentially influential observations using standardized residuals and Cook's distance.
+
+We use the following guidelines to identify observations that warrant further investigation:
+
+- Absolute standardized residual greater than 2.5.
+- Cook's distance greater than $4/n$, where $n$ is the number of observations used to estimate the model.
+
+We use the `augment()` function from the `broom` package to obtain the relevant diagnostic measures for individual observations.
+
+```{r logistic-example1-influential-observations}
+library(broom)
+
+# Number of observations used to estimate the model
+n_obs <- nobs(model1)
+
+# Identify potentially influential observations
+influential <- augment(model1, data = training,
+                       type.predict = "response") %>%
+    filter(abs(.std.resid) > 2.5 &
+           .cooksd > 4 / n_obs) %>%
+    arrange(desc(.cooksd))
+
+# Examine diagnostic measures
+influential %>%
+    select(row_id, purchase, .fitted, .std.resid, .cooksd)
+```
+
+Four observations satisfy both criteria. All four customers did not purchase the new account despite having very high predicted purchase probabilities.
+
+To better understand these observations, we examine their characteristics.
+
+```{r logistic-example1-influential-characteristics}
+# Examine IV values for potentially influential observations
+influential %>%
+    select(row_id, checking_k, saving_k, tenure, homeowner, area)
+```
+
+Comparing these customers with the descriptive statistics examined in Step 1 reveals that all four have relatively large savings balances. Some also exhibit relatively large checking balances or long customer tenure.
+
+These observations warrant further investigation, but their unusual characteristics do not necessarily indicate that they are invalid or should be removed.
+
+#### Model Evaluation Summary
+
+The following table summarizes our evaluation of the estimated logistic regression model.
+
+| Evaluation Component | Assessment |
+|:---|:---|
+| Model Fit | Statistically significant; modest improvement over the intercept-only model |
+| Model Performance | Modest predictive ability; relatively low sensitivity at a classification threshold of 0.50 |
+| Generalizability | Similar performance across training and holdout samples |
+| Independence | No apparent concerns |
+| Multicollinearity | No apparent concerns |
+| Influential Observations | Four potentially influential observations identified |
+
+Overall, the model provides useful insights into customer purchase behavior, although its predictive capabilities are relatively modest. Selecting a different classification threshold may better align classification performance with the bank's managerial objectives.
+
+We will retain the potentially influential observations for now because their unusual characteristics alone do not justify removal.
+
+We can proceed with interpreting the model results while recognizing these analytical limitations.
+
+### Step 4 — Interpret the Results
+
+#### Interpreting Regression Coefficients
+
+Recall that logistic regression coefficients can be expressed either as changes in log-odds or as odds ratios. The model summary generated in Step 2 provided coefficients expressed in log-odds.
+
+We can obtain odds ratios by specifying `exp = TRUE` in the `summ()` function.
+
+```{r logistic-example1-odds-ratios}
+# Display coefficients as odds ratios
+summ(model1, exp = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+The odds ratios provide a more intuitive way to interpret the estimated relationships between the IVs and the odds of purchase.
+
+- **Checking:** For every additional $1,000 in checking balances, the estimated odds of purchase increase by 4.4%.
+- **Saving:** For every additional $1,000 in savings balances, the estimated odds of purchase increase by 13.3%.
+- **Residential Area:** Compared with rural customers, the estimated odds of purchase are 47.8% higher for suburban customers and 46.2% higher for urban customers.
+- **Homeownership:** The estimated odds of purchase are 22.2% lower for homeowners than for nonhomeowners.
+- **Tenure:** There is no statistically significant relationship between customer tenure and purchase at the .05 significance level.
+
+Each of these relationships is interpreted holding the other IVs constant.
+
+Importantly, percentage changes in odds should not be interpreted as percentage changes in predicted probabilities. We will use Margin Plots to examine these relationships on the probability scale.
+
+#### Margin Plots for Metric IVs
+
+Although odds ratios provide a useful way to interpret logistic regression coefficients, predicted probabilities may be easier to communicate to managers.
+
+We can use Margin Plots to visualize the estimated relationship between each IV and the predicted probability of purchase. As in linear regression, we use the `ggpredict()` function from the `ggeffects` package.
+
+For each plot, we vary the focal IV while holding the other IVs constant. Given the skewness of the balance variables, we specify `typical = "median"` to hold the other metric IVs at their median values. Categorical IVs are held at their reference categories.
+
+**Checking Balance**
+
+```{r logistic-example1-margin-checking}
+library(ggeffects)
+
+ggpredict(model1,
+          terms = "checking_k [0:20]",
+          typical = "median") %>%
+    plot() +
+    labs(title = NULL,
+         x = "Checking Balance ($K)",
+         y = "Predicted Probability of Purchase") +
+    coord_cartesian(ylim = c(0, 1))
+```
+
+**Savings Balance**
+
+```{r logistic-example1-margin-saving}
+ggpredict(model1,
+          terms = "saving_k [0:20]",
+          typical = "median") %>%
+    plot() +
+    labs(title = NULL,
+         x = "Savings Balance ($K)",
+         y = "Predicted Probability of Purchase") +
+    coord_cartesian(ylim = c(0, 1))
+```
+
+**Customer Tenure**
+
+```{r logistic-example1-margin-tenure}
+ggpredict(model1,
+          terms = "tenure [1:20]",
+          typical = "median") %>%
+    plot() +
+    labs(title = NULL,
+         x = "Tenure (Years)",
+         y = "Predicted Probability of Purchase") +
+    coord_cartesian(ylim = c(0, 1))
+```
+
+The Margin Plots reveal positive estimated relationships between checking and savings balances and the predicted probability of purchase. In contrast, the relatively flat relationship for customer tenure is consistent with its nonsignificant coefficient.
+
+The shaded confidence bands illustrate uncertainty surrounding the estimated purchase probabilities.
+
+Unlike linear regression, the change in predicted probability associated with a one-unit increase in an IV is not constant across its range of values.
+
+#### Margin Plots for Categorical IVs
+
+We can also use Margin Plots to examine the estimated relationships between categorical IVs and predicted purchase probabilities. Instead of a continuous line and confidence band, these plots display an estimated probability and confidence interval for each category.
+
+We use `ggpredict()` to generate the predicted probabilities and confidence intervals and `ggplot()` to visualize the results.
+
+**Residential Area**
+
+```{r logistic-example1-margin-area}
+ggpredict(model1,
+          terms = "area",
+          typical = "median") %>%
+    ggplot(aes(x = x, y = predicted)) +
+    geom_errorbar(aes(ymin = conf.low,
+                      ymax = conf.high),
+                  width = 0.15) +
+    geom_point() +
+    scale_x_discrete(labels = c(R = "Rural",
+                                S = "Suburban",
+                                U = "Urban")) +
+    scale_y_continuous(labels = scales::label_percent(),
+                       limits = c(0, 1)) +
+    labs(x = "Residential Area",
+         y = "Predicted Probability of Purchase")
+```
+
+**Homeownership**
+
+```{r logistic-example1-margin-homeowner}
+ggpredict(model1,
+          terms = "homeowner",
+          typical = "median") %>%
+    ggplot(aes(x = x, y = predicted)) +
+    geom_errorbar(aes(ymin = conf.low,
+                      ymax = conf.high),
+                  width = 0.15) +
+    geom_point() +
+    scale_y_continuous(labels = scales::label_percent(),
+                       limits = c(0, 1)) +
+    labs(x = "Homeowner",
+         y = "Predicted Probability of Purchase")
+```
+
+Suburban and urban customers exhibit higher predicted probabilities of purchase than rural customers. Homeowners exhibit lower predicted probabilities of purchase than nonhomeowners.
+
+An important distinction between these Margin Plots and the descriptive bar charts examined in Step 1 is that these predicted probabilities account for the other IVs included in the estimated model.
+
+#### Relative Strength of Relationships
+
+As in linear regression, directly comparing regression coefficient magnitudes can be misleading when IVs are measured on different scales.
+
+To compare the relative strength of relationships for the metric IVs, we can standardize these variables and reestimate the logistic regression model. The resulting coefficients represent changes in log-odds associated with a one-standard-deviation increase in each metric IV, holding the other IVs constant.
+
+We use the `scale = TRUE` argument in the `summ()` function to standardize the metric IVs. Specifying `transform.response = FALSE` ensures that the DV remains unchanged.
+
+```{r logistic-example1-standardized-ivs}
+# Estimate the model using standardized metric IVs
+summ(model1,
+     scale = TRUE,
+     transform.response = FALSE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+| Metric IV | Original Coefficient | Coefficient After Standardizing IV |
+|:---|---:|---:|
+| Checking | .043 | .357 |
+| Saving | .125 | 2.260 |
+| Tenure | -.002 | -.014 |
+
+Savings balance exhibits the strongest estimated relationship with purchase among the metric IVs, followed by checking balance. Customer tenure exhibits a relatively weak relationship.
+
+Recall that savings balances are highly skewed. Because standardization depends on the standard deviation, extreme values should be considered when interpreting these comparisons.
+
+The coefficients associated with categorical IVs should not be directly compared with those associated with standardized metric IVs because they represent different types of changes in the IVs.
+
+#### Model Prediction
+
+We can use the estimated logistic regression model to predict purchase probabilities for specific customer profiles.
+
+Consider a baseline hypothetical customer with median checking, savings, and tenure, along with base levels of area (i.e., rural) and homeownership (i.e., no). We can compare six hypothetical customer scenarios with different combinations of savings balances, customer tenure, and homeownership status to the baseline. 
+
+```{r logistic-example1-customer-profiles}
+# Create hypothetical customer profiles
+profiles <- data.frame(
+    profile = c("Baseline", "A", "B", "C", "D", "E", "F"),
+    checking_k = c(0.54, 10, 0.54, 0.54, 0.54, 0.54, 10),
+    saving_k = c(0, 0, 10, 0, 0, 0, 0),
+    area = c("R", "R", "R", "S", "R", "R", "R"),
+    homeowner = c("No", "No", "No", "No", "Yes", "No", "Yes"),
+    tenure = c(4, 4, 4, 4, 4, 15, 4)
+)
+```
+
+We use the `predict()` function to generate predicted purchase probabilities for each customer profile.
+
+```{r logistic-example1-profile-predictions}
+# Generate predicted purchase probabilities
+profiles %>%
+    mutate(probability = predict(model1,
+                                 newdata = profiles,
+                                 type = "response"),
+           change_pp = 100 * (probability - probability[profile == "Baseline"]))
+```
+
+Several observations can be made by comparing the predicted probabilities across customer profiles:
+
+- **Checking balance (Profile A):** A higher checking balance is associated with an 8.9 percentage point increase in predicted purchase probability relative to the baseline.
+- **Savings balance (Profile B):** A higher savings balance is associated with a 29.6 percentage point increase in predicted purchase probability, the largest difference among the profiles examined.
+- **Residential area (Profile C):** Suburban residence is associated with an 8.6 percentage point increase in predicted purchase probability.
+- **Homeownership (Profile D):** Homeownership is associated with a 4.8 percentage point decrease in predicted purchase probability.
+- **Tenure (Profile E):** Longer customer tenure is associated with a relatively small decrease of 0.5 percentage points in predicted purchase probability.
+
+Unlike Profiles A through E, Profile F differs from the baseline on two characteristics: homeownership and checking balance. Including this profile allows us to examine differences associated with checking balances separately for nonhomeowners (Baseline vs. A) and homeowners (D vs. F).
+
+A higher checking balance is associated with an 8.9 percentage point increase in predicted purchase probability for nonhomeowners and an 8.1 percentage point increase for homeowners. We will revisit these comparisons in Example 2 when we introduce an interaction between checking balance and homeownership.
+
+Notice that these comparisons are expressed as percentage point differences in predicted probabilities rather than percentage changes in odds.
+
+These predictions may help the bank identify customer profiles to prioritize for a marketing campaign. However, the predicted probabilities are estimates and should be interpreted in light of the limitations identified during model evaluation.
+
+#### Cumulative Gain and Lift
+
+We can use gain and lift to examine how effectively the estimated model prioritizes customers who are likely to purchase the new account.
+
+We conduct this analysis using the holdout sample, which contains 403 customers, of whom 159 purchased the new account.
+
+**Cumulative Gain**
+
+Cumulative gain is the proportion of all actual successes identified as increasingly larger percentages of observations are selected.
+
+$$
+\text{Gain} =
+\frac{\text{Cumulative Actual Successes}}
+{\text{Total Actual Successes}}
+$$
+
+**Cumulative Lift**
+
+Cumulative lift compares the number of actual successes identified with the number of successes expected from randomly selecting the same number of observations.
+
+$$
+\text{Lift} =
+\frac{\text{Cumulative Actual Successes}}
+{\text{Expected Successes from Random Selection}}
+$$
+
+Calculating gain and lift involves several steps, including generating predicted probabilities, ranking observations, calculating cumulative results, and creating visualizations. Because we will repeat these procedures across models, we can use a helper function to simplify the implementation.
+
+```{r logistic-gain-lift-helper}
+logit_gain_lift <- function(model, data, groups = 10) {
+
+    # Identify the dependent variable and its levels
+    outcome_name <- all.vars(formula(model))[1]
+    lvls <- levels(model.response(model.frame(model)))
+
+    # Generate predictions and rank observations
+    ranked <- data.frame(
+        actual = factor(data[[outcome_name]], levels = lvls),
+        probability = predict(model, newdata = data,
+                              type = "response")
+    ) %>%
+        arrange(desc(probability)) %>%
+        mutate(
+            success = as.integer(actual == lvls[2]),
+            cum_observations = row_number(),
+            pct_selected = 100 * cum_observations / n(),
+            cum_successes = cumsum(success),
+            expected_successes = cum_observations * mean(success),
+            gain = 100 * cum_successes / sum(success),
+            lift = cum_successes / expected_successes
+        )
+
+    # Create cumulative gain and lift table
+    gain_lift_table <- ranked %>%
+        mutate(group = ntile(row_number(), groups)) %>%
+        group_by(group) %>%
+        summarise(
+            observations = n(),
+            successes = sum(success),
+            cum_observations = last(cum_observations),
+            pct_selected = last(pct_selected),
+            cum_successes = last(cum_successes),
+            expected_successes = last(expected_successes),
+            gain = last(gain),
+            lift = last(lift),
+            .groups = "drop"
+        )
+
+    # Add origin to the gain curve
+    gain_data <- bind_rows(
+        data.frame(pct_selected = 0, gain = 0),
+        ranked %>% select(pct_selected, gain)
+    )
+
+    # Create cumulative gain plot
+    gain_plot <- ggplot(gain_data,
+                        aes(x = pct_selected, y = gain)) +
+        geom_abline(intercept = 0, slope = 1,
+                    linetype = "dashed", color = "gray60") +
+        geom_line() +
+        scale_x_continuous(
+            limits = c(0, 100),
+            breaks = seq(0,100,10),
+            labels = scales::label_number(suffix = "%")
+        ) +
+        scale_y_continuous(
+            limits = c(0, 100),
+            breaks = seq(0,100,10),
+            labels = scales::label_number(suffix = "%")
+        ) +
+        labs(x = "Cumulative % of Observations Selected",
+             y = "Cumulative Gain")
+
+    # Create cumulative lift plot
+    lift_plot <- ggplot(ranked,
+                        aes(x = pct_selected, y = lift)) +
+        geom_hline(yintercept = 1,
+                   linetype = "dashed", color = "gray60") +
+        geom_line() +
+        scale_x_continuous(
+            limits = c(0, 100),
+            breaks = seq(0,100,10),
+            labels = scales::label_number(suffix = "%")
+        ) +
+        scale_y_continuous(limits = c(0, NA)) +
+        labs(x = "Cumulative % of Observations Selected",
+             y = "Cumulative Lift")
+
+    # Return table and plots
+    list(
+        table = gain_lift_table,
+        gain_plot = gain_plot,
+        lift_plot = lift_plot
+    )
+}
+```
+
+The `logit_gain_lift()` helper function accepts three arguments:
+
+| Argument | Description |
+|:---|:---|
+| `model` | Estimated binary logistic regression model |
+| `data` | Dataset used to calculate gain and lift |
+| `groups` | Number of groups used to summarize the results in the table (default = 10) |
+
+The function returns three objects:
+
+| Returned Object | Description |
+|:---|:---|
+| `table` | Cumulative gain and lift table |
+| `gain_plot` | Cumulative gain chart |
+| `lift_plot` | Cumulative lift chart |
+
+The number of groups affects the table but not the charts, which are constructed using all ranked observations.
+
+Like `logit_cm()`, this function assumes complete evaluation data and a two-level factor DV, where the second level represents success.
+
+**Cumulative Gain and Lift Table**
+
+We use the helper function to calculate gain and lift for the holdout sample, summarizing the results into deciles.
+
+```{r logistic-example1-gain-lift}
+# Calculate gain and lift
+gl1 <- logit_gain_lift(model1, data = holdout, groups = 10)
+
+# Display selected columns from the gain and lift table
+gl1$table %>%
+    select(group, pct_selected, cum_observations,
+           cum_successes, expected_successes, gain, lift)
+```
+
+The table allows us to compare the number of actual buyers identified with the number expected from random selection as increasingly larger percentages of customers are selected.
+
+Several observations can be made from the cumulative gain and lift table:
+
+- Selecting approximately 10% of customers identifies 21.4% of all buyers, or 2.10 times as many as if random targeting is used.
+- Selecting approximately 30% of customers identifies 50.3% of all buyers, or 1.65 times as many as if random targeting is used.
+
+Therefore, by targeting approximately 30% of customers based on their predicted probabilities of purchase, the bank could identify approximately half of all buyers in the holdout sample.
+
+Notice that cumulative gain increases as more customers are selected, while cumulative lift generally declines. These results help the bank evaluate potential targeting strategies given its available marketing resources.
+
+**Cumulative Gain Chart**
+
+```{r logistic-example1-gain-plot}
+gl1$gain_plot
+```
+
+**Cumulative Lift Chart**
+
+```{r logistic-example1-lift-plot}
+gl1$lift_plot
+```
+
+The charts illustrate the same relationships observed in the cumulative gain and lift table. Targeting the top 30% of customers identifies approximately 50% of buyers, or 1.65 times as many as if random targeting is used.
+
+Although targeting additional customers allows the bank to identify more buyers, cumulative lift generally declines. The appropriate percentage of customers to target depends on the costs, benefits, and managerial constraints associated with the marketing campaign.
+
+### Step 5 — Develop Managerial Recommendations
+
+#### Summary of Marketing Insights
+
+Our logistic regression analysis provides several insights into customer purchase behavior that may assist the bank in developing its marketing strategy.
+
+- **Customer Characteristics:** Higher checking and savings balances are associated with greater odds of purchase. Suburban and urban customers exhibit greater odds of purchase than rural customers, while homeowners exhibit lower odds of purchase than nonhomeowners.
+
+- **Relative Strength:** Savings balance exhibits the strongest estimated relationship with purchase among the metric IVs, followed by checking balance. Customer tenure does not exhibit a statistically significant relationship.
+
+- **Customer Profiles:** Model predictions illustrate the managerial relevance of these relationships. For example, increasing the savings balance from $0 to $10,000 in our hypothetical customer profile increases the predicted purchase probability from 28.4% to 57.9%, a difference of 29.6 percentage points.
+
+- **Customer Prioritization:** In the holdout sample, targeting the top 10% of customers identifies approximately 21% of buyers, or 2.10 times as many as if random targeting is used. Targeting the top 30% of customers identifies approximately 50% of buyers, or 1.65 times as many as if random targeting is used.
+
+Although the model exhibits modest overall predictive performance, these findings provide useful information for developing a more informed customer targeting strategy.
+
+#### Managerial Recommendations
+
+Based on our analytical findings, we can develop several recommendations for the bank.
+
+- **Prioritize Potential Buyers:** Use predicted purchase probabilities to rank customers and prioritize those most likely to purchase the new account.
+
+- **Determine Campaign Reach:** Use cumulative gain and lift to evaluate alternative targeting strategies. Balance the number of potential buyers identified with available marketing resources.
+
+- **Evaluate Campaign Profitability:** Consider customer contact costs and expected benefits when determining the appropriate targeting strategy. The objective should be to improve campaign profitability rather than simply maximize the number of purchases.
+
+- **Validate the Targeting Strategy:** Conduct pilot tests to evaluate the effectiveness of model-based targeting. Customers who are most likely to purchase are not necessarily those most likely to purchase as a result of a marketing intervention.
+
+Given the model's modest predictive performance, further validation is warranted before broader implementation.
+
+**Use the analytical findings to inform decisions, not dictate them.**
+
+## Example 2: Exploring Checking Balances and Homeownership
+
+In Example 1, we examined factors associated with customer purchase behavior at JDMeyer & Co. We found that higher checking balances were associated with greater odds of purchasing the new account.
+
+However, homeowners and nonhomeowners may use checking accounts differently, potentially influencing how checking balances relate to purchase likelihood. The model estimated in Example 1 did not allow the checking balance coefficient to differ between these two groups.
+
+In this example, we extend our previous analysis by introducing an interaction between checking balance and homeownership.
+
+Our objectives are to:
+
+- Examine whether the relationship between checking balance and purchase differs based on homeownership.
+- Compare the performance of the two logistic regression models.
+- Evaluate the implications of the interaction for customer predictions and targeting.
+- Develop additional managerial insights.
+
+We continue using the `account` dataset and the same training and holdout samples established in Example 1.
+
+### Step 1 — Prepare the Data and Specify the Model
+
+#### Model Specification
+
+Because we are extending the analysis conducted in Example 1, no additional data preparation is necessary. We retain the same training and holdout samples, along with all IVs included in the original model.
+
+We modify the model specification by introducing an interaction between checking balance and homeownership.
+
+$$
+\begin{aligned}
+\ln(\mathrm{Odds}(\mathrm{Purchase})) =\; \alpha &
++ \beta_1(\mathrm{Checking})
++ \beta_2(\mathrm{Saving})\\
+&+ \beta_3(\mathrm{Suburban})
++ \beta_4(\mathrm{Urban})\\
+&+ \beta_5(\mathrm{Homeowner})
++ \beta_6(\mathrm{Tenure})\\
+&+ \beta_7(\mathrm{Homeowner}\times\mathrm{Checking})
+\end{aligned}
+$$
+
+Including this interaction allows the relationship between checking balance and purchase to differ between homeowners and nonhomeowners.
+
+As in linear regression, both main effects are retained in the model when specifying an interaction.
+
+### Step 2 — Estimate the Model
+
+We estimate the revised logistic regression model using the same training sample as in Example 1.
+
+Recall that the `*` operator in the model formula includes both main effects and their interaction.
+
+```{r logistic-example2-estimate-model}
+# Estimate logistic regression model with interaction
+model2 <- glm(
+    purchase ~ checking_k + saving_k +
+        area + tenure + homeowner * checking_k,
+    data = training,
+    family = binomial
+)
+
+# Examine model results
+summ(model2, digits = 3)
+```
+
+The model now includes an additional coefficient representing the interaction between homeownership and checking balance.
+
+The interaction coefficient is statistically significant (*p* = .023), providing evidence that the relationship between checking balance and purchase differs based on homeownership.
+
+Before interpreting this relationship in detail, we evaluate the revised model.
+
+### Step 3 — Evaluate the Model
+
+#### Overall Model Fit
+
+We begin by comparing the overall fit of the two estimated logistic regression models using the training data.
+
+| Model Fit Measure | Model 1 | Model 2 |
+|:---|---:|---:|
+| Overall Model Test | $\chi^2(6) = 145.90$ | $\chi^2(7) = 151.82$ |
+| *p*-value | < .001 | < .001 |
+| McFadden's Pseudo-$R^2$ | .090 | .094 |
+
+Both models provide a statistically significant improvement over the intercept-only model. Including the interaction between checking balance and homeownership results in a slight improvement in McFadden's pseudo-$R^2$.
+
+However, improving model fit to the training data does not necessarily improve predictive performance. We must examine whether including the interaction improves the model's ability to predict customer purchase behavior.
+
+Because Model 2 contains all the IVs included in Model 1 plus an additional interaction term, these are nested models. We can use a likelihood ratio test to determine whether Model 2 provides a statistically significant improvement in model fit.
+
+```{r logistic-example2-model-comparison}
+# Compare nested logistic regression models
+anova(model1, model2, test = "Chisq")
+```
+
+The likelihood ratio test is statistically significant (*p* = .015), indicating that including the interaction results in a statistically significant improvement in model fit.
+
+However, the improvement in McFadden's pseudo-$R^2$ is relatively small. We must still determine whether this improvement translates into better predictive performance or additional managerial insights.
+
+#### Model Performance: Classification
+
+We next examine whether including the interaction between checking balance and homeownership improves classification performance.
+
+To facilitate comparisons between the two models, we use the same training and holdout samples and retain a classification threshold of 0.50.
+
+**Training Sample**
+
+```{r logistic-example2-training-classification}
+logit_cm(model2, data = training, cutoff = 0.50)
+```
+
+**Holdout Sample**
+
+```{r logistic-example2-holdout-classification}
+logit_cm(model2, data = holdout, cutoff = 0.50)
+```
+
+We compare these results with those obtained in Example 1 to determine whether including the interaction improves classification performance.
+
+| Performance Measure | Model 1 (Training) | Model 2 (Training) | Model 1 (Holdout) | Model 2 (Holdout) |
+|:---|---:|---:|---:|---:|
+| Accuracy | 67.5% | 67.7% | 68.2% | 66.8% |
+| No Information Rate | 60.5% | 60.5% | 60.5% | 60.5% |
+| Cohen's Kappa | .233 | .244 | .253 | .220 |
+| Sensitivity | 26.4% | 28.5% | 28.3% | 27.0% |
+| Specificity | 94.3% | 93.3% | 94.3% | 92.6% |
+
+Although Model 2 exhibits slight improvements in several classification performance measures in the training sample, all four classification performance measures deteriorate slightly in the holdout sample.
+
+These findings illustrate that a statistically significant improvement in model fit does not necessarily translate into better predictive performance.
+
+However, these results are based on a classification threshold of 0.50. We next compare ROC curves and AUC to examine predictive performance across all possible classification thresholds.
+
+#### ROC Curve and AUC
+
+The classification performance measures examined previously were based on a classification threshold of 0.50. We can also compare the two models across classification thresholds using the ROC curve and AUC.
+
+We first obtain the ROC results for Model 2 using the training and holdout samples.
+
+```{r logistic-example2-roc}
+# Obtain ROC results for Model 2
+roc_training2 <- performance_roc(model2, new_data = training)
+roc_holdout2 <- performance_roc(model2, new_data = holdout)
+
+# Display the AUC values for both models
+roc_training
+roc_training2
+roc_holdout
+roc_holdout2
+```
+
+We can combine the ROC results from the two models to visually compare their performance on the training sample.
+
+```{r logistic-example2-roc-training}
+# Combine ROC results for the training sample
+roc_training_comparison <- bind_rows(
+    "Model 1" = as.data.frame(roc_training),
+    "Model 2" = as.data.frame(roc_training2),
+    .id = "ModelName"
+)
+
+# Plot ROC curves
+# Specificity in the ROC results represents 1 - Specificity
+ggplot(roc_training_comparison,
+       aes(x = Specificity, y = Sensitivity, color = ModelName)) +
+    geom_path() +
+    geom_abline(intercept = 0, slope = 1,
+                linetype = "dashed", color = "gray60") +
+    labs(x = "1 - Specificity",
+         y = "Sensitivity",
+         color = NULL,
+         title = "Training Sample") +
+    coord_equal()
+```
+
+We repeat this comparison using the holdout sample.
+
+```{r logistic-example2-roc-holdout}
+# Combine ROC results for the holdout sample
+roc_holdout_comparison <- bind_rows(
+    "Model 1" = as.data.frame(roc_holdout),
+    "Model 2" = as.data.frame(roc_holdout2),
+    .id = "ModelName"
+)
+
+# Plot ROC curves
+ggplot(roc_holdout_comparison,
+       aes(x = Specificity, y = Sensitivity, color = ModelName)) +
+    geom_path() +
+    geom_abline(intercept = 0, slope = 1,
+                linetype = "dashed", color = "gray60") +
+    labs(x = "1 - Specificity",
+         y = "Sensitivity",
+         color = NULL,
+         title = "Holdout Sample") +
+    coord_equal()
+```
+
+The AUC values are nearly identical for the two models.
+
+| Sample | Model 1 | Model 2 |
+|:-------|--------:|--------:|
+| Training | 70.40% | 70.37% |
+| Holdout | 67.93% | 67.61% |
+
+Both models exhibit slightly weaker performance on the holdout sample. Including the interaction does not improve our ability to distinguish between buyers and nonbuyers.
+
+Recall that including the interaction resulted in a statistically significant improvement in model fit. However, neither the classification performance measures nor the AUC values indicate improved predictive performance on the holdout sample.
+
+This illustrates an important distinction: improvements in model fit do not necessarily translate into improvements in predictive performance. Nevertheless, Model 2 may provide additional insights into customer behavior that are managerially relevant.
+
+#### Model Appropriateness
+
+Because we are using the same observations as in Example 1, our assessment of independence remains unchanged. However, introducing an interaction term changes the model specification, so we should reconsider multicollinearity and influential observations.
+
+**Multicollinearity**
+
+Including an interaction term may increase multicollinearity because the interaction term is constructed from existing IVs. We examine the variance inflation factors (VIFs) to determine whether introducing the interaction creates potential concerns.
+
+```{r logistic-example2-vif}
+# Examine variance inflation factors
+summ(model2, vifs = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+Compared with Model 1, the inclusion of the interaction increases the VIFs for checking balance (6.32) and the interaction term (6.68). Both values fall within our potential concern range. The VIFs for the remaining coefficients indicate little concern.
+
+An increase in multicollinearity is not unexpected when including an interaction term because the interaction term is constructed from existing IVs.
+
+We will retain the interaction because of its conceptual relevance and statistical significance, while recognizing the potential for inflated standard errors.
+
+**Influential Observations**
+
+Introducing an interaction term may also change which observations are potentially influential. We repeat the procedure used in Example 1, applying the same diagnostic criteria to Model 2.
+
+```{r logistic-example2-influential}
+# Obtain the number of observations used to estimate the model
+n_obs2 <- nobs(model2)
+
+# Identify potentially influential observations
+influential2 <- augment(model2, data = training,
+                        type.predict = "response") %>%
+    filter(abs(.std.resid) > 2.5 & .cooksd > 4 / n_obs2) %>%
+    arrange(desc(.cooksd))
+
+# Examine diagnostic measures
+influential2 %>%
+    select(row_id, purchase, .fitted, .std.resid, .cooksd)
+```
+
+We next examine the characteristics of the customers identified as potentially influential.
+
+```{r logistic-example2-influential-characteristics}
+# Examine characteristics of potentially influential observations
+influential2 %>%
+    select(row_id, checking_k, saving_k, tenure, homeowner, area)
+```
+
+Three observations are identified as potentially influential, all of which were previously identified in Model 1. Observation 901 no longer meets our combined diagnostic criteria, and no additional observations are identified.
+
+As in Example 1, the identified customers have relatively large savings balances. Although their predicted purchase probabilities exceed 98%, none purchased the new account. Their Cook's distances are slightly lower than those obtained from Model 1.
+
+Introducing the interaction does not substantially change our findings regarding influential observations. Because we have no evidence that these observations are invalid, we retain all observations.
+
+### Step 4 — Interpret the Results
+
+#### Interpreting Regression Coefficients
+
+As in Example 1, we can interpret the estimated regression coefficients using log-odds coefficients or odds ratios. We obtain the odds ratios by exponentiating the estimated coefficients.
+
+```{r logistic-example2-odds-ratios}
+# Obtain odds ratios
+summ(model2, exp = TRUE,
+     model.info = FALSE,
+     model.fit = FALSE,
+     digits = 3)
+```
+
+The estimated relationships involving savings balance, residential area, and tenure remain relatively unchanged from Model 1.
+
+However, because Model 2 includes an interaction between checking balance and homeownership, we must modify our interpretation of the coefficients involving these variables.
+
+- **Checking balance:** Represents the relationship between checking balance and purchase for nonhomeowners (the reference group).
+- **Homeownership:** Represents the difference between homeowners and nonhomeowners when checking balance equals zero.
+- **Homeownership × Checking balance:** Represents how the estimated relationship between checking balance and purchase differs between homeowners and nonhomeowners on the log-odds scale.
+
+The negative and statistically significant interaction coefficient ($p = .023$) indicates that the positive relationship between checking balance and purchase is weaker for homeowners than for nonhomeowners.
+
+**Interpreting the Interaction Effect**
+
+Because the model includes an interaction between checking balance and homeownership, we interpret the relationship between checking balance and purchase separately for homeowners and nonhomeowners.
+
+| | Nonhomeowners | Homeowners |
+|:--|--:|--:|
+| Log-odds coefficient | $0.110$ | $0.110 - 0.090 = 0.020$ |
+| Odds ratio | $e^{0.110} = 1.116$ | $e^{0.020} = 1.020$ |
+| Percentage change in odds | +11.6% | +2.0% |
+
+These calculations are approximate because they are based on rounded coefficients.
+
+Holding the other IVs constant, a $1,000 increase in checking balance is associated with:
+
+- **Nonhomeowners:** An estimated 11.6% increase in the odds of purchase.
+- **Homeowners:** An estimated 2.0% increase in the odds of purchase.
+
+Alternatively, we can obtain the odds ratio for homeowners by multiplying the odds ratio for checking balance by the odds ratio for the interaction term ($1.116 \times 0.914 = 1.020$).
+
+Although the statistically significant interaction indicates that the relationships differ on the log-odds scale, we may also want to determine whether each conditional relationship is individually statistically significant.
+
+We can accomplish this by changing the reference category for homeownership from nonhomeowners (`No`) to homeowners (`Yes`) and reestimating the model.
+
+```{r logistic-example2-relevel}
+# Reestimate Model 2 with homeowners as the reference group
+model2_relevel <- glm(
+    purchase ~ saving_k + area + tenure +
+        relevel(homeowner, ref = "Yes") * checking_k,
+    data = training,
+    family = binomial
+)
+
+summ(model2_relevel, digits = 3)
+```
+
+The checking balance coefficient now represents the relationship between checking balance and purchase for homeowners. Its corresponding p-value allows us to determine whether this relationship is statistically significant.
+
+Changing the reference category does not change the model fit or predicted probabilities. It simply changes how certain coefficients are expressed and interpreted.
+
+We will continue using the original `model2` for the remaining analyses.
+
+After changing the reference category, the estimated checking balance coefficient for homeowners is 0.019 ($p = .219$).
+
+| Homeownership Status | Log-Odds Coefficient | Odds Ratio | p-value |
+|:--|--:|--:|--:|
+| Nonhomeowners | 0.110 | 1.116 | .003 |
+| Homeowners | 0.019 | 1.019 | .219 |
+
+Checking balance exhibits a statistically significant positive relationship with purchase for nonhomeowners. However, there is insufficient evidence of a relationship between checking balance and purchase for homeowners.
+
+From a marketing perspective, these findings suggest that checking balance may be a more useful indicator of purchase likelihood among nonhomeowners.
+
+#### Margin Plots
+
+A margin plot allows us to visualize how the relationship between checking balance and purchase differs between homeowners and nonhomeowners.
+
+We calculate predicted probabilities across a range of checking balances for each homeownership group, holding the other IVs constant.
+
+```{r logistic-example2-margin-interaction}
+# Create a margin plot for the interaction
+ggpredict(model2,
+          terms = c("checking_k [0:20]", "homeowner"),
+          typical = "median") %>%
+    ggplot(aes(x = x, y = predicted,
+               color = group, fill = group)) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high),
+                alpha = 0.15, color = NA) +
+    geom_line() +
+    scale_y_continuous(labels = scales::label_percent()) +
+    coord_cartesian(ylim = c(0, 1)) +
+    labs(x = "Checking Balance ($K)",
+         y = "Predicted Probability of Purchase",
+         color = "Homeowner",
+         fill = "Homeowner")
+```
+
+At a checking balance of $0, predicted purchase probabilities are relatively similar for homeowners and nonhomeowners.
+
+As checking balance increases from $0 to $20,000, predicted purchase probability increases from approximately 26% to 76% for nonhomeowners, compared with approximately 24% to 32% for homeowners.
+
+These findings suggest that checking balance may be a more useful indicator of purchase likelihood among nonhomeowners. However, the widening confidence bands indicate greater uncertainty in the estimated probabilities at higher checking balances, particularly for nonhomeowners.
+
+#### Model Prediction
+
+We revisit four of the customer profiles developed in Example 1 to examine how including the interaction affects predicted purchase probabilities.
+
+These profiles differ only in checking balance and homeownership status. Savings balance ($0), residential area (rural), and customer tenure (4 years) remain constant.
+
+```{r logistic-example2-prediction}
+# Obtain predicted probabilities from both models
+profile_comparison <- profiles %>%
+    mutate(
+        probability1 = predict(model1, newdata = profiles,
+                               type = "response"),
+        probability2 = predict(model2, newdata = profiles,
+                               type = "response"),
+        change_pp1 = 100 * (probability1 -
+                         probability1[profile == "Baseline"]),
+        change_pp2 = 100 * (probability2 -
+                         probability2[profile == "Baseline"])
+    ) %>%
+    filter(profile %in% c("Baseline", "A", "D", "F"))
+
+# Compare predictions
+profile_comparison %>%
+    select(profile, checking_k, homeowner,
+           probability1, change_pp1,
+           probability2, change_pp2)
+```
+
+We examine the change in predicted purchase probability associated with increasing checking balance from $540 to $10,000 separately for each homeownership group.
+
+| Homeownership Status | Profiles Compared | Model 1 | Model 2 |
+|:--|:--|--:|--:|
+| Nonhomeowners | Baseline vs. A | +8.9 pp | +24.1 pp |
+| Homeowners | D vs. F | +8.1 pp | +3.5 pp |
+
+In Model 1, the estimated changes in predicted purchase probability are relatively similar for homeowners and nonhomeowners. Including the interaction in Model 2 reveals a considerably stronger estimated relationship for nonhomeowners and a weaker estimated relationship for homeowners.
+
+Although including the interaction did not improve overall predictive performance on the holdout sample, it produces substantially different predictions for certain customer profiles. This may have important implications for identifying potential buyers.
+
+#### Gain and Lift
+
+Although including the interaction did not improve overall predictive performance, we may still be interested in whether it improves our ability to prioritize customers for a marketing campaign.
+
+We examine cumulative gain and lift for Model 2 using the same holdout sample as in Example 1.
+
+```{r logistic-example2-gain-lift}
+# Obtain gain and lift results for Model 2
+gl2 <- logit_gain_lift(model2, data = holdout, groups = 10)
+
+# Examine the cumulative gain and lift table
+gl2$table %>%
+    select(group, pct_selected, cum_observations,
+           cum_successes, expected_successes, gain, lift)
+```
+
+We can combine the data used to create the gain plots from both models to compare their performance visually.
+
+```{r logistic-example2-gain-comparison}
+# Combine gain plot data
+gain_comparison <- bind_rows(
+    "Model 1" = gl1$gain_plot$data,
+    "Model 2" = gl2$gain_plot$data,
+    .id = "Model"
+)
+
+# Compare cumulative gain
+ggplot(gain_comparison,
+       aes(x = pct_selected, y = gain, color = Model)) +
+    geom_line() +
+    geom_abline(intercept = 0, slope = 1,
+                linetype = "dashed", color = "gray60") +
+    scale_x_continuous(labels = scales::label_number(suffix = "%")) +
+    scale_y_continuous(labels = scales::label_number(suffix = "%")) +
+    labs(x = "Cumulative % of Customers Selected",
+         y = "Cumulative Gain")
+```
+
+We follow the same procedure to compare cumulative lift.
+
+```{r logistic-example2-lift-comparison}
+# Combine lift plot data
+lift_comparison <- bind_rows(
+    "Model 1" = gl1$lift_plot$data,
+    "Model 2" = gl2$lift_plot$data,
+    .id = "Model"
+)
+
+# Compare cumulative lift
+ggplot(lift_comparison,
+       aes(x = pct_selected, y = lift, color = Model)) +
+    geom_line() +
+    geom_hline(yintercept = 1,
+               linetype = "dashed", color = "gray60") +
+    scale_x_continuous(labels = scales::label_number(suffix = "%")) +
+    labs(x = "Cumulative % of Customers Selected",
+         y = "Cumulative Lift")
+```
+
+The cumulative gain and lift curves are nearly identical for the two models.
+
+| Customers Targeted | Model 1 Gain | Model 2 Gain | Model 1 Lift | Model 2 Lift |
+|:--|--:|--:|--:|--:|
+| Top 10% | 21.4% | 20.8% | 2.10 | 2.04 |
+| Top 30% | 50.3% | 49.1% | 1.65 | 1.61 |
+
+Both models provide substantial improvements over random targeting. Model 1 performs slightly better at the two targeting levels examined, although the differences are relatively small.
+
+Including the interaction provides additional insights into customer behavior but does not appear to improve our ability to prioritize customers for a marketing campaign.
+
+### Step 5 — Develop Managerial Recommendations
+
+#### Summary of Marketing Insights
+
+Including the interaction between checking balance and homeownership provides several additional insights.
+
+- **Checking Balance and Homeownership:** Checking balance exhibits a statistically significant positive relationship with purchase for nonhomeowners. However, there is insufficient evidence of a relationship for homeowners.
+- **Customer Profiles:** Increasing checking balance from $540 to $10,000 is associated with a 24.1 percentage point increase in predicted purchase probability for nonhomeowners, compared with a 3.5 percentage point increase for homeowners.
+- **Model Performance:** Including the interaction results in a statistically significant improvement in model fit but does not improve predictive performance on the holdout sample.
+- **Customer Prioritization:** Both models provide improvements over random targeting, but including the interaction does not appear to improve gain or lift.
+
+These findings illustrate that improving our understanding of customer behavior does not necessarily translate into improved predictions. The choice between the two models may therefore depend on the managerial objectives of the analysis.
+
+#### Managerial Recommendations
+
+Based on the analytical findings, we can develop the following managerial recommendations.
+
+- **Prioritize Customers Using Model 1:** If the primary objective is identifying potential buyers, Model 1 appears preferable because it is simpler and exhibits comparable predictive performance. Predicted probabilities, gain, and lift can be used to guide customer prioritization.
+- **Leverage Insights from Model 2:** Use the additional insights provided by the interaction to better understand differences in customer behavior and investigate why checking balance relates differently to purchase likelihood depending on homeownership status.
+- **Test Alternative Marketing Strategies:** Explore differentiated marketing strategies and conduct pilot tests to evaluate their effectiveness in generating incremental purchases and improving profitability.
+- **Validate Findings:** Reevaluate model performance and the estimated relationships using additional, representative customer data before implementing recommendations more broadly.
+
+The two models illustrate an important consideration in marketing analytics: the preferred model may depend on whether the primary objective is understanding customer behavior or predicting it.
+
+Analytical findings should inform, rather than dictate, managerial decisions.
