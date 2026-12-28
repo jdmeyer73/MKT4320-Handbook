@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>4 Linear Regression | MKT 4320 — Marketing Analytics</title>
 <meta name="author" content="Jeffrey Meyer">
-<meta name="description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
+<meta name="description" content="Download the R Notebook for selected sections (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Introduction to Linear Regression When examining and summarizing data, we...">
 <meta name="generator" content="bookdown 0.48 with bs4_book()">
 <meta property="og:title" content="4 Linear Regression | MKT 4320 — Marketing Analytics">
 <meta property="og:type" content="book">
-<meta property="og:description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
+<meta property="og:description" content="Download the R Notebook for selected sections (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Introduction to Linear Regression When examining and summarizing data, we...">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="4 Linear Regression | MKT 4320 — Marketing Analytics">
-<meta name="twitter:description" content="Download the R Notebook (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Worked Example 1: Basic Multiple Regression  Marketing Context A department store chain wants to...">
+<meta name="twitter:description" content="Download the R Notebook for selected sections (.Rmd) Download the Linear Regression Analytical Method Reference (PDF) Introduction to Linear Regression When examining and summarizing data, we...">
 <!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
 <script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
@@ -62,8 +62,2461 @@
 <h1>
 <span class="header-section-number">4</span> Linear Regression<a class="anchor" aria-label="anchor" href="#linear-regression"><i class="fas fa-link"></i></a>
 </h1>
-<p><a href="downloads/03-linear-regression.Rmd" download="03-linear-regression.Rmd">Download the R Notebook (.Rmd)</a></p>
+<p><a href="downloads/03-linear-regression.Rmd" download="03-linear-regression.Rmd">Download the R Notebook for selected sections (.Rmd)</a></p>
 <p><a href="resources/method-references/linear-regression.pdf" target="_blank" rel="noopener noreferrer">Download the Linear Regression Analytical Method Reference (PDF)</a></p>
+<div id="lr-concept-introduction-to-linear-regression" class="section level2 unnumbered">
+<h2>Introduction to Linear Regression<a class="anchor" aria-label="anchor" href="#lr-concept-introduction-to-linear-regression"><i class="fas fa-link"></i></a>
+</h2>
+<p>When examining and summarizing data, we explored relationships
+between variables using descriptive statistics, correlations,
+and visualizations. Linear regression extends this approach by
+allowing us to examine the relationships between multiple
+variables simultaneously.</p>
+<p><strong>Linear regression</strong> is an analytical method used to model the
+relationship between a metric dependent variable (DV) and one
+or more independent variables (IVs).</p>
+<p>In marketing analytics, we use linear regression to accomplish
+three primary objectives:</p>
+<ul>
+<li><p><strong>Understand individual relationships:</strong> Examine the direction,
+magnitude, and statistical significance of the relationships
+between individual IVs and the DV while accounting for the
+other IVs in the model.</p></li>
+<li><p><strong>Compare the relative strength of relationships:</strong> Determine
+which IVs exhibit stronger or weaker relationships with the DV.</p></li>
+<li><p><strong>Make predictions:</strong> Predict the value of the DV given specific
+values of the IVs.</p></li>
+</ul>
+<p>For example, a retailer may be interested in understanding how
+advertising expenditures, prices, and promotional activities
+relate to sales. Linear regression allows the retailer to examine
+these relationships simultaneously, compare their relative
+strength, and predict sales under alternative marketing scenarios.</p>
+<p>These analytical insights can help managers make more informed
+marketing decisions.</p>
+</div>
+<div id="lr-concept-understanding-linear-regression" class="section level2 unnumbered">
+<h2>Understanding Linear Regression<a class="anchor" aria-label="anchor" href="#lr-concept-understanding-linear-regression"><i class="fas fa-link"></i></a>
+</h2>
+<div id="lr-concept-regression-notation" class="section level3 unnumbered">
+<h3>Regression Notation<a class="anchor" aria-label="anchor" href="#lr-concept-regression-notation"><i class="fas fa-link"></i></a>
+</h3>
+<p>In its simplest form, linear regression describes the relationship
+between a dependent variable and a single independent variable.
+This is known as <strong>simple linear regression</strong>.</p>
+<p>The relationship can be expressed as:</p>
+<p><span class="math display">\[
+Y = \alpha + \beta_1 X_1 + \varepsilon
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Y\)</span> is the dependent variable (DV).</li>
+<li>
+<span class="math inline">\(X_1\)</span> is the independent variable (IV).</li>
+<li>
+<span class="math inline">\(\alpha\)</span> is the constant or y-intercept.</li>
+<li>
+<span class="math inline">\(\beta_1\)</span> is the regression coefficient (slope) for the IV.</li>
+<li>
+<span class="math inline">\(\varepsilon\)</span> is the error term, representing variation in
+the DV not explained by the model.</li>
+</ul>
+<p>The <strong>intercept</strong> represents the expected value of the DV when
+the IV equals zero.</p>
+<p>The <strong>slope coefficient</strong> represents the expected change in the
+DV associated with a one-unit increase in the IV.</p>
+<ul>
+<li>
+<span class="math inline">\(\beta_1 &gt; 0\)</span>: Positive relationship</li>
+<li>
+<span class="math inline">\(\beta_1 &lt; 0\)</span>: Negative relationship</li>
+<li>
+<span class="math inline">\(\beta_1 = 0\)</span>: No linear relationship</li>
+</ul>
+<p>When we incorporate two or more IVs, the method is referred to as
+<strong>multiple linear regression</strong>.</p>
+<p>The general multiple regression equation can be expressed as:</p>
+<p><span class="math display">\[
+Y = \alpha + \beta_1 X_1 + \beta_2 X_2 +
+    \cdots + \beta_k X_k + \varepsilon
+\]</span></p>
+<p>Each coefficient, <span class="math inline">\(\beta_j\)</span>, represents the expected change in
+the DV associated with a one-unit increase in the corresponding
+IV, holding all other IVs in the model constant.</p>
+<p>This ability to examine individual relationships while accounting
+for other variables is one of the primary advantages of multiple
+linear regression.</p>
+</div>
+<div id="lr-concept-fitted-values-and-residuals" class="section level3 unnumbered">
+<h3>Fitted Values and Residuals<a class="anchor" aria-label="anchor" href="#lr-concept-fitted-values-and-residuals"><i class="fas fa-link"></i></a>
+</h3>
+<p>At its most basic level, the objective of linear regression is
+to predict the value of the DV based on the values of one or
+more IVs.</p>
+<p>Consider the relationship between two variables, <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>,
+illustrated below. Each point represents an individual
+observation.</p>
+<p>Although the observations suggest a positive relationship,
+the relationship is not perfectly linear. Linear regression
+allows us to estimate a line that represents the relationship
+between the two variables.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-fitted-line-illustration-1.png" alt="Two scatterplots of the same observations, with a fitted regression line added to the second plot." width="768"></div>
+<p>Once we have estimated the regression line, we can use it
+to predict the value of <span class="math inline">\(Y\)</span> for a given value of <span class="math inline">\(X\)</span>.</p>
+<p>The predicted value of the DV is denoted by <span class="math inline">\(\hat{Y}\)</span> and
+is also referred to as the <strong>fitted value</strong>.</p>
+<p>Because the observed relationship is not perfectly linear,
+the fitted value will generally differ from the actual
+observed value of the DV.</p>
+<p>The difference between the actual observed value and the
+fitted value of the DV is referred to as a <strong>residual</strong>.</p>
+<p>For an individual observation, <span class="math inline">\(i\)</span>, the residual is calculated as:</p>
+<p><span class="math display">\[
+e_i = Y_i - \hat{Y}_i
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Y_i\)</span> is the actual observed value of the DV.</li>
+<li>
+<span class="math inline">\(\hat{Y}_i\)</span> is the fitted value of the DV.</li>
+<li>
+<span class="math inline">\(e_i\)</span> is the residual.</li>
+</ul>
+<p>A positive residual indicates that the model underpredicts
+the actual value of the DV, whereas a negative residual
+indicates that the model overpredicts the actual value.</p>
+<p>The following figure illustrates the residual associated
+with one of our observations.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-residual-illustration-1.png" alt="Scatterplot with a fitted regression line and the vertical distance between an observed value and its fitted value highlighted as a residual." width="672"></div>
+<p>A residual can be calculated for every observation in the
+dataset. Unless the observations exhibit a perfect linear
+relationship, at least some of these residuals will be nonzero.</p>
+</div>
+<div id="lr-concept-ordinary-least-squares-ols" class="section level3 unnumbered">
+<h3>Ordinary Least Squares (OLS)<a class="anchor" aria-label="anchor" href="#lr-concept-ordinary-least-squares-ols"><i class="fas fa-link"></i></a>
+</h3>
+<p>The most common method for estimating a linear regression
+model is <strong>Ordinary Least Squares (OLS)</strong>.</p>
+<p>The objective of OLS is to determine the regression coefficients
+that minimize the sum of the squared residuals across all
+observations.</p>
+<p><span class="math display">\[
+\text{OLS minimizes: } \sum_{i=1}^{n}(Y_i - \hat{Y}_i)^2
+\]</span></p>
+<p>Rather than simply adding the residuals together, we square
+each residual before calculating their sum. This prevents
+positive and negative residuals from canceling one another
+and places greater emphasis on larger prediction errors.</p>
+<p>OLS selects the regression coefficients that produce the
+smallest possible sum of squared residuals for the specified
+model.</p>
+<p>This is what we mean when we refer to the <strong>best-fitting
+regression line</strong>.</p>
+</div>
+<div id="lr-concept-limitations-of-a-linear-specification" class="section level3 unnumbered">
+<h3>Limitations of a Linear Specification<a class="anchor" aria-label="anchor" href="#lr-concept-limitations-of-a-linear-specification"><i class="fas fa-link"></i></a>
+</h3>
+<p>Although OLS produces the best-fitting regression line,
+that line does not necessarily provide the most appropriate
+representation of the relationship between two variables.</p>
+<p>Consider the relationship illustrated below.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-nonlinear-illustration-1.png" alt="Scatterplot showing a strong curvilinear relationship between X and Y, despite a horizontal fitted linear regression line." width="672"></div>
+<p>The fitted regression line is horizontal, suggesting that
+there is no linear relationship between <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>.
+However, examining the individual observations reveals a
+clear <strong>curvilinear relationship</strong>.</p>
+<p>OLS has successfully identified the best-fitting straight
+line, but a straight line does not adequately represent
+the underlying relationship.</p>
+<p>This example illustrates why it is important to examine
+and summarize our data before specifying and estimating
+a regression model. Examining the statistical results
+alone may provide an incomplete or misleading understanding
+of the relationships between variables.</p>
+<p>We will revisit this issue when evaluating model
+appropriateness in Step 3 of the analytical process.</p>
+</div>
+</div>
+<div id="lr-concept-conducting-linear-regression" class="section level2 unnumbered">
+<h2>Conducting Linear Regression<a class="anchor" aria-label="anchor" href="#lr-concept-conducting-linear-regression"><i class="fas fa-link"></i></a>
+</h2>
+<p>We conduct linear regression using the Five-Step Analytical
+Process introduced earlier in this Handbook.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Prepare the Data and Specify the Model:</strong> Understand the
+marketing objective, examine and prepare the data, and
+identify the variables to include in the regression model.</p></li>
+<li><p><strong>Estimate the Model:</strong> Estimate the regression coefficients
+for the specified model.</p></li>
+<li><p><strong>Evaluate the Model:</strong> Evaluate the overall statistical
+significance, fit, and appropriateness of the model.</p></li>
+<li><p><strong>Interpret the Results:</strong> Examine individual relationships,
+compare their relative strength, visualize estimated
+relationships, and generate predictions.</p></li>
+<li><p><strong>Develop Managerial Recommendations:</strong> Use the analytical
+findings to develop evidence-based marketing recommendations.</p></li>
+</ol>
+<p>Although these steps provide a structured approach to conducting
+linear regression, the analytical process is often iterative.
+For example, findings from model evaluation may lead us to
+reconsider our original model specification.</p>
+<p>We will examine each of these steps in greater detail before
+applying them in the worked examples.</p>
+<div id="lr-concept-step-1-prepare-the-data-and-specify-the-model" class="section level3 unnumbered">
+<h3>Step 1 — Prepare the Data and Specify the Model<a class="anchor" aria-label="anchor" href="#lr-concept-step-1-prepare-the-data-and-specify-the-model"><i class="fas fa-link"></i></a>
+</h3>
+<div id="lr-concept-data-requirements" class="section level4 unnumbered">
+<h4>Data Requirements<a class="anchor" aria-label="anchor" href="#lr-concept-data-requirements"><i class="fas fa-link"></i></a>
+</h4>
+<p>Before specifying a linear regression model, we must determine
+whether linear regression is appropriate given the nature of
+our data and analytical objective.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Variable</th>
+<th>Requirements</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Dependent Variable (DV)</td>
+<td>Generally a metric variable measured on an interval or ratio scale.</td>
+</tr>
+<tr class="even">
+<td>Independent Variables (IVs)</td>
+<td>Can be metric or categorical. Categorical IVs must be coded appropriately.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The measurement scale of the DV is an important consideration
+when selecting an analytical method.</p>
+<ul>
+<li>
+<strong>Metric DV:</strong> Consider linear regression.</li>
+<li>
+<strong>Nominal DV:</strong> Consider binary or multinomial logistic regression.</li>
+<li>
+<strong>Ordinal DV:</strong> Consider ordinal regression.</li>
+</ul>
+<p>Although linear regression is often associated with relationships
+between metric variables, the IVs do not need to be metric.</p>
+<p>Many potentially important marketing variables, such as customer
+loyalty program membership, store format, geographic region, and
+season, are categorical. These variables can be incorporated
+into a linear regression model through appropriate coding.</p>
+<p>We will examine how to incorporate categorical IVs later in
+this chapter.</p>
+<p>As discussed earlier in this Handbook, we should also examine
+the distributions, coding, missing values, unusual observations,
+and relationships among variables before specifying our model.</p>
+</div>
+<div id="lr-concept-model-specification" class="section level4 unnumbered">
+<h4>Model Specification<a class="anchor" aria-label="anchor" href="#lr-concept-model-specification"><i class="fas fa-link"></i></a>
+</h4>
+<p>An important part of preparing for a regression analysis is
+<strong>model specification</strong>: determining which variables to include
+and how their relationships will be represented in the model.</p>
+<p>When selecting IVs, we should consider three factors:</p>
+<ul>
+<li><p><strong>Analytical objective:</strong> What are we trying to understand
+or predict? The variables included in the model should help
+address the specific marketing question.</p></li>
+<li><p><strong>Conceptual grounding:</strong> Why would we expect an IV to be
+related to the DV? Our selection of IVs should be informed
+by marketing knowledge, theory, and an understanding of
+the business context.</p></li>
+<li><p><strong>Availability of data:</strong> Do we have appropriate data to
+measure the variables of interest? Data availability often
+limits which variables can be included in a model.</p></li>
+</ul>
+<p>The appropriate selection of IVs may differ depending on the
+analytical objective.</p>
+<p>For example, suppose a retailer is interested in forecasting
+next month’s sales. Sales from the previous month may be a useful
+predictor.</p>
+<p>However, if the primary objective is to understand how
+promotional activities relate to sales, including previous
+month’s sales may be less useful for addressing that particular
+marketing question.</p>
+<p>Although modern statistical software makes it easy to estimate
+regression models containing many IVs, our objective is not
+simply to include as many variables as possible.</p>
+<p>Instead, we want to develop a model that meaningfully addresses
+our analytical objective.</p>
+<p><strong>Including Irrelevant IVs</strong></p>
+<p>Although including additional IVs may seem beneficial, including
+variables that are not relevant to our analytical objective
+can create several problems:</p>
+<ul>
+<li><p><strong>Reduces parsimony:</strong> A parsimonious model explains the DV
+without unnecessary complexity. Including unnecessary IVs
+can make a model more difficult to interpret and communicate.</p></li>
+<li><p><strong>May mask relationships between other IVs and the DV:</strong>
+When IVs are highly correlated with one another, it can
+become difficult to distinguish their individual relationships
+with the DV. This is related to a concept known as
+multicollinearity, which we will examine in Step 3.</p></li>
+<li><p><strong>May reduce the precision of coefficient estimates:</strong>
+Including additional IVs uses degrees of freedom. Unnecessary
+IVs may reduce the precision of individual coefficient
+estimates, resulting in larger standard errors and making
+it more difficult to establish statistical significance.</p></li>
+</ul>
+<p><strong>Excluding Relevant IVs</strong></p>
+<p>Although parsimony is desirable, attempting to simplify a model
+too much can also create problems. Excluding relevant IVs can
+have several consequences:</p>
+<ul>
+<li><p><strong>May reduce explanatory and predictive power:</strong> The model
+may explain less variation in the DV, provide less accurate
+predictions, and offer an incomplete understanding of the
+factors related to the DV.</p></li>
+<li><p><strong>May bias coefficient estimates:</strong> When an omitted variable
+is related to both the DV and one or more of the included IVs,
+part of the relationship attributable to the omitted variable
+may be incorrectly attributed to an included IV. This is
+known as <strong>omitted variable bias</strong>.</p></li>
+<li><p><strong>May lead to incorrect interpretations and conclusions:</strong>
+Omitting a relevant IV may cause us to overestimate or
+underestimate the strength of individual relationships.
+In some situations, we may even misinterpret the direction
+of a relationship, potentially leading to inappropriate
+managerial recommendations.</p></li>
+</ul>
+<p>Effective model specification requires balancing these
+competing considerations. Our objective is to develop a
+model that includes variables relevant to our analytical
+objective without introducing unnecessary complexity.</p>
+<p>A more complex model is not necessarily a better model,
+nor is a simpler model necessarily more appropriate.</p>
+<div id="lr-concept-omitted-variable-bias-a-visual-example" class="section level5 unnumbered">
+<h5>Omitted Variable Bias: A Visual Example<a class="anchor" aria-label="anchor" href="#lr-concept-omitted-variable-bias-a-visual-example"><i class="fas fa-link"></i></a>
+</h5>
+<p>Suppose a retailer wants to understand the relationship
+between advertising expenditures and weekly sales.</p>
+<p>If we initially ignore seasonality, we may observe a strong
+positive relationship between advertising and sales. This
+relationship is represented by the solid regression line
+in the following figure.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-omitted-variable-bias-1.png" alt="Scatterplot showing a steep overall relationship between advertising and sales, compared with flatter relationships within holiday and non-holiday weeks." width="672"></div>
+<p>The relatively steep slope of the overall regression line
+suggests that an increase in advertising expenditures is
+associated with a substantial increase in weekly sales.</p>
+<p>However, consider what happens when we distinguish between
+holiday and non-holiday weeks.</p>
+<ul>
+<li>Retailers tend to spend more on advertising during the
+holiday season.</li>
+<li>Consumers tend to spend more during the holiday season,
+for reasons other than increased advertising.</li>
+</ul>
+<p>The dashed regression lines represent the relationships
+between advertising and sales within each seasonal category.
+These relationships are considerably weaker than the
+overall relationship.</p>
+<p>By excluding seasonality from our model, we incorrectly
+attribute some of the seasonal increase in sales to
+advertising. Consequently, we overestimate the relationship
+between advertising expenditures and sales.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>From a managerial perspective, omitted variable bias could
+lead us to recommend substantially increasing advertising
+expenditures based on an overly optimistic expectation
+of additional sales.</p>
+<p>Although omitting seasonality results in an overestimation
+of the relationship in this example, omitting a relevant
+IV can also lead to an underestimation of a relationship
+or a misinterpretation of its direction.</p>
+</div>
+<p>This example demonstrates why model specification is
+important not only for explaining variation in the DV,
+but also for accurately interpreting individual relationships
+and developing appropriate managerial recommendations.</p>
+</div>
+</div>
+</div>
+<div id="lr-concept-step-2-estimate-the-model" class="section level3 unnumbered">
+<h3>Step 2 — Estimate the Model<a class="anchor" aria-label="anchor" href="#lr-concept-step-2-estimate-the-model"><i class="fas fa-link"></i></a>
+</h3>
+<p>After specifying the regression model, the next step is to
+estimate its coefficients.</p>
+<p>Consider the following multiple regression model containing
+two IVs.</p>
+<p><strong>Model Specification</strong></p>
+<p><span class="math display">\[
+Y_i = \alpha + \beta_1 X_{1i} + \beta_2 X_{2i} + \varepsilon_i
+\]</span></p>
+<p>At this point, we have identified the variables to include
+in the model, but the values of the regression coefficients
+are unknown.</p>
+<p>Using Ordinary Least Squares (OLS), we estimate the values
+of the coefficients that minimize the sum of the squared
+residuals.</p>
+<p>Suppose the estimation process produces the following model.</p>
+<p><strong>Estimated Model</strong></p>
+<p><span class="math display">\[
+\hat{Y}_i = 12.50 + 2.35X_{1i} + 0.82X_{2i}
+\]</span></p>
+<p>We now have numerical estimates of the intercept and slope
+coefficients, which allow us to examine the estimated
+relationships and generate predictions.</p>
+<p>In this course, we will use R to estimate linear regression
+models and obtain the statistical results needed to evaluate
+and interpret them.</p>
+<p>Although statistical software makes estimating regression
+models relatively straightforward, successfully estimating
+a model does not necessarily mean that we have developed
+a good or useful model.</p>
+<p>Before drawing conclusions from the estimated coefficients,
+we must evaluate the model.</p>
+</div>
+<div id="lr-concept-step-3-evaluate-the-model" class="section level3 unnumbered">
+<h3>Step 3 — Evaluate the Model<a class="anchor" aria-label="anchor" href="#lr-concept-step-3-evaluate-the-model"><i class="fas fa-link"></i></a>
+</h3>
+<p>Successfully estimating a regression model does not
+necessarily mean that we have developed a model that is
+useful for addressing our analytical objective.</p>
+<p>Before interpreting individual relationships and developing
+managerial recommendations, we should evaluate the model
+from three perspectives:</p>
+<ul>
+<li><p><strong>Overall Model Significance:</strong> Is there statistical evidence
+of an overall relationship between the IVs and the DV?</p></li>
+<li><p><strong>Overall Model Fit:</strong> How well do the IVs collectively
+explain variation in the DV?</p></li>
+<li><p><strong>Model Appropriateness:</strong> Are there potential problems
+with the model that may affect the credibility of
+the results?</p></li>
+</ul>
+<p>These are distinct but complementary considerations.
+A regression model may perform well from one perspective
+but poorly from another.</p>
+<p>For example, a model may be statistically significant but
+explain relatively little variation in the DV. Similarly,
+a model may explain a substantial proportion of variation
+in the DV but exhibit problems that affect the reliability
+of its statistical results.</p>
+<p>We should consider all three perspectives when determining
+how much confidence to place in our analytical findings
+and the managerial recommendations derived from them.</p>
+<div id="lr-concept-overall-model-significance" class="section level4 unnumbered">
+<h4>Overall Model Significance<a class="anchor" aria-label="anchor" href="#lr-concept-overall-model-significance"><i class="fas fa-link"></i></a>
+</h4>
+<p>The first consideration when evaluating a regression model
+is whether there is statistical evidence of an overall
+relationship between the IVs, collectively, and the DV.</p>
+<p>We evaluate overall model significance using the <strong>F-statistic</strong>
+and its associated p-value.</p>
+<p>The F-test evaluates whether all of the slope coefficients
+in the regression model are equal to zero. If all of the
+slope coefficients are zero, none of the IVs contributes
+to explaining variation in the DV through the specified
+relationships.</p>
+<p>When evaluating the results of the overall F-test:</p>
+<ul>
+<li><p><strong>Statistically significant:</strong> There is statistical evidence
+that at least one IV is related to the DV.</p></li>
+<li><p><strong>Not statistically significant:</strong> There is insufficient
+statistical evidence of an overall relationship between
+the IVs and the DV.</p></li>
+</ul>
+<p>A statistically significant overall model does not tell us
+which individual IVs are related to the DV, the direction
+of those relationships, or how strong those relationships are.</p>
+<p>We will examine these questions when interpreting individual
+regression coefficients in Step 4.</p>
+<p>If the overall model is not statistically significant,
+we should exercise caution when drawing conclusions from
+the estimated relationships.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>A statistically significant regression model does not
+necessarily provide a good explanation of variation in
+the DV or indicate managerially important relationships.</p>
+</div>
+<p>Overall model significance is therefore only one component
+of model evaluation.</p>
+</div>
+<div id="lr-concept-overall-model-fit" class="section level4 unnumbered">
+<h4>Overall Model Fit<a class="anchor" aria-label="anchor" href="#lr-concept-overall-model-fit"><i class="fas fa-link"></i></a>
+</h4>
+<p>In addition to evaluating overall model significance,
+we want to determine how well the IVs collectively explain
+variation in the DV.</p>
+<p>The two measures of overall model fit that we will examine
+are R-squared and adjusted R-squared.</p>
+<p><strong>R-Squared (<span class="math inline">\(R^2\)</span>)</strong></p>
+<p>R-squared represents the proportion of variation in the DV
+explained by the regression model.</p>
+<p>For a standard OLS regression model containing an intercept,
+<span class="math inline">\(R^2\)</span> ranges from 0 to 1, with higher values indicating
+greater explanatory power.</p>
+<p>For example, an <span class="math inline">\(R^2\)</span> of 0.35 indicates that:</p>
+<ul>
+<li>35% of the variation in the DV is explained by the model.</li>
+<li>65% of the variation in the DV remains unexplained.</li>
+</ul>
+<p>One limitation of <span class="math inline">\(R^2\)</span> is that it will never decrease when
+additional IVs are included in the model using the same
+observations, regardless of how useful those IVs are.</p>
+<p>Consequently, selecting a model solely on the basis of
+<span class="math inline">\(R^2\)</span> may encourage us to include unnecessary IVs.</p>
+<p><strong>Adjusted R-Squared (Adjusted <span class="math inline">\(R^2\)</span>)</strong></p>
+<p>Adjusted <span class="math inline">\(R^2\)</span> accounts for the number of IVs in the model
+relative to the sample size.</p>
+<p>Unlike <span class="math inline">\(R^2\)</span>, adjusted <span class="math inline">\(R^2\)</span> can decrease when additional
+IVs contribute relatively little to the model’s explanatory
+power.</p>
+<p>Adjusted <span class="math inline">\(R^2\)</span> is particularly useful when comparing regression
+models that contain different numbers of IVs but are estimated
+using the same observations.</p>
+<p>It provides an additional consideration when balancing
+explanatory power and parsimony.</p>
+<p><strong>What Constitutes a Good R-Squared?</strong></p>
+<p>There is no universally accepted threshold for what
+constitutes a good <span class="math inline">\(R^2\)</span>.</p>
+<p>In marketing analytics, we are often trying to explain
+complex consumer and market behaviors that are influenced
+by numerous factors, some of which may be difficult to
+measure.</p>
+<p>A regression model with a relatively modest <span class="math inline">\(R^2\)</span> may
+still provide valuable managerial insights.</p>
+<p>The desired level of model fit also depends on the
+analytical objective. If our primary objective is to
+generate accurate predictions, model fit may be of
+greater concern, although good fit to the observed data
+does not necessarily ensure accurate predictions for
+new observations.</p>
+<p>Recall that overall model significance and overall model
+fit address different questions. A statistically significant
+regression model may still explain relatively little
+variation in the DV.</p>
+<p>When comparing regression models based on the same
+observations and containing the same number of IVs,
+greater explanatory power, as reflected by a higher
+<span class="math inline">\(R^2\)</span>, corresponds to a larger overall F-statistic
+and a smaller associated p-value.</p>
+</div>
+<div id="lr-concept-model-appropriateness" class="section level4 unnumbered">
+<h4>Model Appropriateness<a class="anchor" aria-label="anchor" href="#lr-concept-model-appropriateness"><i class="fas fa-link"></i></a>
+</h4>
+<p>Even when a regression model is statistically significant
+and explains a substantial proportion of variation in the DV,
+there may be problems that affect the credibility of the
+analytical results.</p>
+<p>Linear regression relies on several statistical assumptions.
+Violations of these assumptions, as well as other potential
+modeling problems, may affect different aspects of the
+regression results, including:</p>
+<ul>
+<li>Regression coefficient estimates</li>
+<li>Standard errors, p-values, and confidence intervals</li>
+<li>Predicted values of the DV</li>
+</ul>
+<p>In this course, we will focus on four common considerations
+when evaluating the appropriateness of a linear regression
+model.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Consideration</th>
+<th>Key Question</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>Linearity</strong></td>
+<td>Does the model adequately represent the underlying relationships?</td>
+</tr>
+<tr class="even">
+<td><strong>Homoscedasticity</strong></td>
+<td>Is the variance of the errors relatively constant?</td>
+</tr>
+<tr class="odd">
+<td><strong>Independence</strong></td>
+<td>Are the errors associated with different observations independent of one another?</td>
+</tr>
+<tr class="even">
+<td><strong>Multicollinearity</strong></td>
+<td>Are any of the IVs so highly related that it becomes difficult to distinguish their individual relationships with the DV?</td>
+</tr>
+</tbody>
+</table></div>
+<p>These considerations do not represent an exhaustive list
+of regression assumptions and potential modeling problems.</p>
+<p>For each consideration, our objective is to understand:</p>
+<ul>
+<li>What the assumption or potential problem involves.</li>
+<li>Why it matters when interpreting regression results.</li>
+<li>How we can recognize a potential problem.</li>
+</ul>
+<p>Identifying these concerns helps us determine how much
+confidence to place in our analytical findings and the
+managerial recommendations that follow from them.</p>
+<div id="lr-concept-linearity" class="section level5 unnumbered">
+<h5>Linearity<a class="anchor" aria-label="anchor" href="#lr-concept-linearity"><i class="fas fa-link"></i></a>
+</h5>
+<p><strong>What Is It?</strong></p>
+<p>In a basic linear regression model, we assume that the
+relationship between a metric IV and the DV is linear,
+holding the other IVs constant.</p>
+<p>In other words, the slope is assumed to remain constant
+across the range of values of the IV.</p>
+<p>However, many relationships encountered in marketing are
+not linear.</p>
+<p>For example, consider the relationship between advertising
+expenditures and sales. Initial increases in advertising
+may be associated with substantial increases in sales.
+As advertising expenditures increase, additional spending
+may be associated with progressively smaller increases
+in sales.</p>
+<p>This is an example of diminishing returns, which a constant
+slope does not adequately represent.</p>
+<p><strong>Why Does It Matter?</strong></p>
+<p>When the specified regression model does not adequately
+represent the underlying relationships, the estimated
+coefficients may provide a misleading understanding of
+those relationships.</p>
+<p>Additionally, the model may systematically overpredict
+or underpredict the DV across different ranges of values
+of the IVs.</p>
+<p>Recall that OLS identifies the best-fitting regression
+model given the model specification. This does not ensure
+that the specified model adequately represents the data.</p>
+<p><strong>How Can We Recognize a Potential Problem?</strong></p>
+<p>Scatterplots can help identify potentially nonlinear
+relationships during preliminary data exploration.</p>
+<p>After estimating a regression model, we can also examine
+a plot of the residuals versus the fitted (predicted)
+values of the DV.</p>
+<p>Ideally, the residuals should fluctuate around zero
+without exhibiting a systematic curved pattern.</p>
+<p>A smoothed trend line can help us identify potential
+patterns in the residuals.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-linearity-diagnostics-1.png" alt="Two residual plots comparing a relatively flat smoothed residual trend with a systematically curved trend." width="864"></div>
+<p>In the first plot, the smoothed residual trend line remains
+relatively flat around zero, suggesting no apparent
+linearity concern.</p>
+<p>In the second plot, the trend line exhibits systematic
+curvature. The model tends to overpredict the DV at lower
+and higher predicted values and underpredict the DV at
+intermediate predicted values.</p>
+<p>This pattern suggests that the specified regression model
+may not adequately represent the underlying relationships.</p>
+<p>Although nonlinear relationships can be accommodated
+through alternative model specifications, our primary
+focus is on recognizing potential problems and understanding
+their implications when interpreting regression results.</p>
+</div>
+<div id="lr-concept-homoscedasticity" class="section level5 unnumbered">
+<h5>Homoscedasticity<a class="anchor" aria-label="anchor" href="#lr-concept-homoscedasticity"><i class="fas fa-link"></i></a>
+</h5>
+<p><strong>What Is It?</strong></p>
+<p>Homoscedasticity refers to the assumption that the variance
+of the errors remains relatively constant across different
+predicted values of the DV.</p>
+<p>When the variance of the errors is not constant, the
+condition is referred to as <strong>heteroscedasticity</strong>.</p>
+<p>For example, suppose we develop a regression model to predict
+department store sales.</p>
+<p>Our predictions for stores with relatively low sales may
+be fairly accurate, whereas our predictions for stores
+with relatively high sales may exhibit considerably more
+variability.</p>
+<p>In this situation, the variability of the prediction errors
+increases as predicted sales increase.</p>
+<p><strong>Why Does It Matter?</strong></p>
+<p>Heteroscedasticity does not necessarily bias the estimated
+regression coefficients. However, it may result in inaccurate
+estimates of standard errors.</p>
+<p>Consequently, the p-values and confidence intervals obtained
+from the regression model may be unreliable, potentially
+leading to incorrect conclusions about the statistical
+significance of individual relationships.</p>
+<p>Additionally, the precision of individual predictions may
+vary across different values of the IVs.</p>
+<p><strong>How Can We Recognize a Potential Problem?</strong></p>
+<p>As with linearity, we can examine a plot of the residuals
+versus the fitted values of the DV.</p>
+<p>However, rather than focusing on curvature in the smoothed
+residual trend line, we focus on whether the <strong>spread of the
+residuals</strong> changes across the range of predicted values.</p>
+<p>Ideally, the residuals should exhibit a relatively consistent
+spread around zero.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-homoscedasticity-diagnostics-1.png" alt="Two residual plots comparing a relatively constant spread of residuals with a funnel-shaped pattern of increasing residual variability." width="864"></div>
+<p>In the first plot, the spread of the residuals remains
+relatively consistent across the range of predicted values,
+suggesting no apparent heteroscedasticity concern.</p>
+<p>In the second plot, the spread of the residuals increases
+as the predicted values increase.</p>
+<p>This funnel-shaped pattern suggests that the assumption
+of homoscedasticity may not be satisfied.</p>
+<p>Although statistical procedures exist for addressing
+heteroscedasticity, our primary focus is on recognizing
+the potential problem and considering its implications
+when interpreting regression results.</p>
+</div>
+<div id="lr-concept-independence" class="section level5 unnumbered">
+<h5>Independence<a class="anchor" aria-label="anchor" href="#lr-concept-independence"><i class="fas fa-link"></i></a>
+</h5>
+<p><strong>What Is It?</strong></p>
+<p>Linear regression assumes that the error associated with
+one observation is independent of the errors associated
+with other observations.</p>
+<p>This assumption is particularly important when analyzing
+data collected over time or data containing repeated
+observations of the same entities.</p>
+<p>For example, suppose we develop a regression model to
+predict weekly sales for a retail store.</p>
+<p>If the model substantially underpredicts sales during
+one week, it may also underpredict sales during the
+following week because of ongoing factors that are not
+accounted for in the model.</p>
+<p>Correlation between errors across successive time periods
+is commonly referred to as <strong>autocorrelation</strong>.</p>
+<p>Another potential concern arises when we have multiple
+observations of the same customers or stores. Errors
+associated with observations of the same customer or store
+may be more similar than errors associated with observations
+of different customers or stores.</p>
+<p><strong>Why Does It Matter?</strong></p>
+<p>When errors are positively correlated across observations,
+we may effectively have less independent information
+than the sample size suggests.</p>
+<p>Consequently, the conventional standard errors obtained
+from the regression model may underestimate the uncertainty
+associated with the coefficient estimates.</p>
+<p>This may lead to inaccurate p-values and confidence
+intervals, potentially causing us to overestimate the
+statistical significance of the estimated relationships.</p>
+<p><strong>How Can We Recognize a Potential Problem?</strong></p>
+<p>An important first step is to consider how the data were
+collected and structured.</p>
+<p>For example, we should recognize potential independence
+concerns when analyzing:</p>
+<ul>
+<li>Sales observations collected over successive weeks.</li>
+<li>Multiple transactions made by the same customers.</li>
+<li>Repeated observations of the same retail locations.</li>
+</ul>
+<p>When observations are collected over time, we can also
+examine a plot of the residuals in chronological order.</p>
+<p>Ideally, the residuals should fluctuate around zero
+without exhibiting systematic patterns over time.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-independence-diagnostics-1.png" alt="Two chronological residual plots comparing random fluctuations around zero with extended periods of positive and negative residuals." width="864"></div>
+<p>In the first plot, the residuals fluctuate around zero
+without exhibiting an apparent temporal pattern.</p>
+<p>In the second plot, there are extended periods of positive
+and negative residuals, indicating that the model
+systematically underpredicts or overpredicts the DV during
+certain periods.</p>
+<p>Such patterns suggest a potential problem with the model
+and may indicate that errors are correlated over time.</p>
+<p>However, residual plots alone do not establish whether
+the independence assumption is satisfied. We should also
+consider how the data were collected and whether observations
+are likely to be related to one another.</p>
+</div>
+<div id="lr-concept-multicollinearity" class="section level5 unnumbered">
+<h5>Multicollinearity<a class="anchor" aria-label="anchor" href="#lr-concept-multicollinearity"><i class="fas fa-link"></i></a>
+</h5>
+<p><strong>What Is It?</strong></p>
+<p>Multicollinearity occurs when two or more IVs in a regression
+model are highly related to one another.</p>
+<p>For example, suppose a retailer frequently promotes products
+in flyers while simultaneously featuring those products on
+endcap displays.</p>
+<p>Although both promotional activities may be related to sales,
+the fact that they frequently occur together makes it
+difficult to distinguish their individual relationships
+with sales.</p>
+<p><strong>Why Does It Matter?</strong></p>
+<p>Multicollinearity does not necessarily bias the estimated
+regression coefficients or result in poor overall model fit.</p>
+<p>However, multicollinearity can:</p>
+<ul>
+<li>Make it difficult to isolate the individual relationships
+between IVs and the DV.</li>
+<li>Result in unstable coefficient estimates that change
+substantially when other IVs are added to or removed
+from the model.</li>
+<li>Inflate the standard errors of individual regression
+coefficients.</li>
+<li>Make it more difficult to establish the statistical
+significance of individual relationships.</li>
+</ul>
+<p>Consequently, a regression model may be statistically
+significant overall even though few of the individual
+coefficients are statistically significant.</p>
+<p>From a managerial perspective, multicollinearity is
+particularly concerning when the analytical objective
+is to understand and compare the individual relationships
+between different marketing activities and an outcome.</p>
+<p><strong>How Can We Recognize a Potential Problem?</strong></p>
+<p>One way to identify potential multicollinearity is to
+examine correlations among the IVs.</p>
+<p>Strong positive or negative correlations between IVs
+may indicate a potential problem.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-multicollinearity-illustration-1.png" alt="Scatterplot showing a strong positive relationship between flyer and endcap promotion indices." width="576"></div>
+<p>Notice that we are examining the relationship between
+two IVs rather than the relationship between an IV and
+the DV.</p>
+<p>Although examining pairwise correlations is useful,
+multicollinearity can also arise from relationships
+involving several IVs.</p>
+<p>Another commonly used measure is the <strong>Variance Inflation
+Factor (VIF)</strong>.</p>
+<p>VIF measures how much the variance of an estimated
+regression coefficient is inflated because of the
+relationship between its corresponding IV and the
+other IVs in the model.</p>
+<p>Larger VIFs indicate greater potential concerns regarding
+multicollinearity.</p>
+<p>We will use the following general guidelines when
+evaluating VIFs.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>VIF</th>
+<th>Guideline</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1 \leq \text{VIF} &lt; 5\)</span></td>
+<td>Little concern</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5 \leq \text{VIF} &lt; 10\)</span></td>
+<td>Investigate</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\text{VIF} \geq 10\)</span></td>
+<td>Greater concern</td>
+</tr>
+</tbody>
+</table></div>
+<p>These values should be treated as general guidelines
+rather than strict thresholds.</p>
+<p>Identifying a high VIF does not automatically mean that
+an IV should be removed from the model. We should also
+consider the analytical objective, the conceptual importance
+of the IV, and the implications of excluding it.</p>
+</div>
+</div>
+<div id="lr-concept-putting-model-evaluation-together" class="section level4 unnumbered">
+<h4>Putting Model Evaluation Together<a class="anchor" aria-label="anchor" href="#lr-concept-putting-model-evaluation-together"><i class="fas fa-link"></i></a>
+</h4>
+<p>In practice, regression models rarely satisfy every assumption
+perfectly.</p>
+<p>Identifying a potential problem during model evaluation does
+not automatically mean that the model is unusable or that
+all of its results are unreliable.</p>
+<p>When we identify a potential problem, we should:</p>
+<ul>
+<li><p><strong>Consider how it may affect the results:</strong> Different problems
+may affect coefficient estimates, statistical significance,
+confidence intervals, or predictions in different ways.</p></li>
+<li><p><strong>Determine whether further analysis may be necessary:</strong>
+The nature and severity of the problem, along with our
+analytical objective, should guide us in determining
+whether to reconsider the model specification or conduct
+additional analyses.</p></li>
+<li><p><strong>Exercise caution when interpreting results and making
+recommendations:</strong> Our confidence in the analytical findings
+and resulting managerial recommendations should reflect
+the limitations identified during model evaluation.</p></li>
+</ul>
+<p>Although various statistical procedures exist for addressing
+the problems discussed in this section, many are beyond the
+scope of this course.</p>
+<p>Our primary focus is on recognizing potential problems,
+understanding their implications, and using the results
+appropriately.</p>
+<div class="instructional-callout key-observation">
+<p><strong>Key Takeaway</strong></p>
+<p>The objective of model evaluation is not necessarily to
+develop a perfect model, but to understand its usefulness
+and limitations.</p>
+<p>Overall model significance, overall model fit, and model
+appropriateness should all be considered when determining
+how much confidence to place in our analytical findings.</p>
+</div>
+</div>
+</div>
+<div id="lr-concept-step-4-interpret-the-results" class="section level3 unnumbered">
+<h3>Step 4 — Interpret the Results<a class="anchor" aria-label="anchor" href="#lr-concept-step-4-interpret-the-results"><i class="fas fa-link"></i></a>
+</h3>
+<p>Having estimated and evaluated our regression model,
+we can now interpret the results to develop meaningful
+marketing insights.</p>
+<p>Recall the three primary objectives of conducting
+linear regression.</p>
+<ul>
+<li><p><strong>Individual Relationships:</strong> What is the direction,
+magnitude, and statistical significance of the
+relationship between each IV and the DV?</p></li>
+<li><p><strong>Relative Strength of Relationships:</strong> Which IVs
+exhibit stronger or weaker relationships with the DV?</p></li>
+<li><p><strong>Model Prediction:</strong> What values of the DV would we
+expect given specific values of the IVs?</p></li>
+</ul>
+<p>In addition to examining regression coefficients and
+generating predictions, visualizing the estimated
+relationships can help us better understand and
+communicate our findings.</p>
+<p>When interpreting regression results, we should also
+consider any limitations identified during model evaluation.</p>
+<p>The ultimate objective is to translate statistical
+results into meaningful marketing insights that can
+inform managerial decisions.</p>
+<div id="lr-concept-individual-relationships" class="section level4 unnumbered">
+<h4>Individual Relationships<a class="anchor" aria-label="anchor" href="#lr-concept-individual-relationships"><i class="fas fa-link"></i></a>
+</h4>
+<div id="lr-concept-interpreting-regression-coefficients" class="section level5 unnumbered">
+<h5>Interpreting Regression Coefficients<a class="anchor" aria-label="anchor" href="#lr-concept-interpreting-regression-coefficients"><i class="fas fa-link"></i></a>
+</h5>
+<p>Regression coefficients provide information about the
+direction and magnitude of the relationships between
+individual IVs and the DV.</p>
+<p>When interpreting a slope coefficient, we should consider:</p>
+<ul>
+<li>
+<strong>Direction:</strong> Is the relationship positive or negative?</li>
+<li>
+<strong>Magnitude:</strong> How much is the DV predicted to change
+for a one-unit increase in the IV?</li>
+<li>
+<strong>Conditional Relationship:</strong> The interpretation holds
+the other IVs in the model constant.</li>
+</ul>
+<p>Consider the following estimated regression model.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Advertising) - 4.5(Price)
+\]</span></p>
+<p>Suppose sales and advertising expenditures are measured
+in thousands of dollars, whereas price is measured in dollars.</p>
+<p>The regression coefficients can be interpreted as follows:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="30%">
+<col width="40%">
+<col width="30%">
+</colgroup>
+<thead><tr class="header">
+<th>IV</th>
+<th align="right">Coefficient</th>
+<th>Interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Intercept/Constant</td>
+<td align="right">+25.0</td>
+<td>Predicted $25,000 in sales when advertising and prices are equal to 0.</td>
+</tr>
+<tr class="even">
+<td>Advertising</td>
+<td align="right">+3.2</td>
+<td>For every additional $1,000 spent on advertising, predicted sales increase by $3,200, holding price constant.</td>
+</tr>
+<tr class="odd">
+<td>Price</td>
+<td align="right">-4.5</td>
+<td>For every $1 increase in price, predicted sales decrease by $4,500, holding advertising expenditures constant.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice the importance of considering the units of measurement
+of both the IV and the DV when interpreting the magnitude
+of a regression coefficient.</p>
+<p>Also notice that each coefficient represents a conditional
+relationship. Unlike a simple bivariate correlation,
+multiple regression allows us to examine the relationship
+between advertising and sales while accounting for
+differences in price, and vice versa.</p>
+<p><strong>Interpreting the Intercept</strong></p>
+<p>The intercept represents the predicted value of the DV
+when all IVs equal zero.</p>
+<p>In our example, predicted sales are $25,000 when both
+advertising expenditures and price equal zero.</p>
+<p>Although this is the correct statistical interpretation
+of the intercept, it may have little managerial meaning.</p>
+<p>In many marketing applications, zero may not be a realistic
+or meaningful value for one or more IVs. For example,
+a price of zero may be outside the observed range of
+our data.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Regression coefficients represent estimated relationships.
+They do not necessarily establish cause-and-effect
+relationships.</p>
+<p>For example, predicting higher sales at higher levels
+of advertising does not, by itself, establish that
+increasing advertising expenditures will cause sales
+to increase by the predicted amount.</p>
+</div>
+<p>In addition to interpreting the direction and magnitude
+of individual relationships, we must also consider their
+statistical significance.</p>
+</div>
+<div id="lr-concept-statistical-significance-of-individual-ivs" class="section level5 unnumbered">
+<h5>Statistical Significance of Individual IVs<a class="anchor" aria-label="anchor" href="#lr-concept-statistical-significance-of-individual-ivs"><i class="fas fa-link"></i></a>
+</h5>
+<p>In addition to examining the direction and magnitude of
+a regression coefficient, we want to determine whether
+there is statistical evidence of a relationship between
+the corresponding IV and the DV, holding the other IVs
+constant.</p>
+<p>We evaluate the statistical significance of individual
+regression coefficients using the <strong>t-statistic</strong> and its
+associated p-value.</p>
+<p>The t-test evaluates whether an individual regression
+coefficient is significantly different from zero.</p>
+<p>When evaluating the statistical significance of an
+individual regression coefficient:</p>
+<ul>
+<li><p><strong>Statistically significant:</strong> There is statistical evidence
+of a relationship between the IV and the DV, holding the
+other IVs constant.</p></li>
+<li><p><strong>Not statistically significant:</strong> There is insufficient
+statistical evidence of a relationship between the IV
+and the DV, holding the other IVs constant.</p></li>
+</ul>
+<p>A statistically nonsignificant coefficient does not
+necessarily mean that no relationship exists.</p>
+<p>Recall that potential problems identified during model
+evaluation, such as multicollinearity, may make it more
+difficult to establish the statistical significance of
+individual relationships.</p>
+<p><strong>Statistical Significance versus Managerial Significance</strong></p>
+<p>Consider the following illustrative regression results.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>IV</th>
+<th align="right">Coefficient</th>
+<th align="right">p-value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Advertising</td>
+<td align="right">3.20</td>
+<td align="right">0.001</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td align="right">-4.50</td>
+<td align="right">0.032</td>
+</tr>
+<tr class="odd">
+<td>Sales Promotion</td>
+<td align="right">2.75</td>
+<td align="right">0.184</td>
+</tr>
+</tbody>
+</table></div>
+<p>Using a significance level of 0.05:</p>
+<ul>
+<li>Advertising exhibits a statistically significant positive
+relationship with sales.</li>
+<li>Price exhibits a statistically significant negative
+relationship with sales.</li>
+<li>There is insufficient statistical evidence of a relationship
+between sales promotion and sales.</li>
+</ul>
+<p>Although advertising has a smaller p-value than price,
+this does not necessarily indicate that advertising
+exhibits a stronger or more managerially important
+relationship with sales.</p>
+<p>A relatively small relationship may be statistically
+significant, particularly when analyzing a large sample.
+Conversely, a potentially meaningful relationship may
+not be statistically significant.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Statistical significance does not necessarily imply
+managerial significance.</p>
+<p>A smaller p-value does not necessarily indicate a stronger
+relationship or justify giving an IV greater managerial
+attention.</p>
+</div>
+<p>To compare the relative strength of individual relationships,
+we need to consider more than their statistical significance.</p>
+</div>
+</div>
+<div id="lr-concept-relative-strength-of-relationships" class="section level4 unnumbered">
+<h4>Relative Strength of Relationships<a class="anchor" aria-label="anchor" href="#lr-concept-relative-strength-of-relationships"><i class="fas fa-link"></i></a>
+</h4>
+<p>In addition to understanding individual relationships,
+we are often interested in determining which IVs exhibit
+stronger or weaker relationships with the DV.</p>
+<p>Recall our estimated regression model relating advertising
+and price to sales.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Advertising) - 4.5(Price)
+\]</span></p>
+<p>Can we conclude that price exhibits a stronger relationship
+with sales simply because its regression coefficient is
+larger in absolute magnitude?</p>
+<p>Recall that advertising expenditures are measured in
+thousands of dollars, whereas price is measured in dollars.</p>
+<p>The magnitude of an unstandardized regression coefficient
+depends on the units of measurement of the variables.</p>
+<p>For example, if we measured advertising expenditures in
+dollars rather than thousands of dollars, its regression
+coefficient would change from 3.2 to 0.0032, even though
+the underlying relationship has not changed.</p>
+<p>Consequently, directly comparing the magnitudes of
+unstandardized regression coefficients can be misleading.</p>
+<p><strong>Standardized Regression Coefficients</strong></p>
+<p>Standardized regression coefficients, also referred to as
+<strong>beta coefficients</strong>, address this problem by expressing
+the relationships using a common scale of measurement based
+on standard deviations.</p>
+<p>A standardized regression coefficient represents the
+predicted change in the DV, measured in standard
+deviations, associated with a one-standard-deviation
+increase in an IV, holding the other IVs constant.</p>
+<p>When interpreting standardized regression coefficients:</p>
+<ul>
+<li>The sign indicates the direction of the relationship.</li>
+<li>The absolute magnitude indicates the relative strength
+of the standardized relationship.</li>
+</ul>
+<p>Larger absolute standardized coefficients indicate
+stronger standardized relationships with the DV.</p>
+<p>Suppose standardizing the variables in our advertising
+and price regression model produces the following results.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>IV</th>
+<th align="right">Unstandardized Coefficient</th>
+<th align="right">Standardized Coefficient</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Advertising</td>
+<td align="right">3.20</td>
+<td align="right">0.56</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td align="right">-4.50</td>
+<td align="right">-0.28</td>
+</tr>
+</tbody>
+</table></div>
+<p>The standardized coefficients can be interpreted as follows:</p>
+<ul>
+<li><p><strong>Advertising:</strong> A one-standard-deviation increase in
+advertising expenditures is associated with a 0.56
+standard deviation increase in predicted sales, holding
+price constant.</p></li>
+<li><p><strong>Price:</strong> A one-standard-deviation increase in price
+is associated with a 0.28 standard deviation decrease
+in predicted sales, holding advertising expenditures
+constant.</p></li>
+</ul>
+<p>Although price has the larger absolute unstandardized
+coefficient, advertising exhibits the stronger
+standardized relationship with sales.</p>
+<p><strong>Relative Strength versus Managerial Importance</strong></p>
+<p>The IV exhibiting the strongest standardized relationship
+with the DV is not necessarily the most managerially
+important IV.</p>
+<p>When determining managerial importance, we must also
+consider:</p>
+<ul>
+<li>Management’s ability to influence the IV.</li>
+<li>The costs associated with changing the IV.</li>
+<li>The potential benefits of changing the IV.</li>
+</ul>
+<p>Standardized regression coefficients help us compare the
+relative strength of relationships, but they do not, by
+themselves, determine which marketing activities management
+should prioritize.</p>
+</div>
+<div id="lr-concept-visualizing-relationships-margin-plots" class="section level4 unnumbered">
+<h4>Visualizing Relationships: Margin Plots<a class="anchor" aria-label="anchor" href="#lr-concept-visualizing-relationships-margin-plots"><i class="fas fa-link"></i></a>
+</h4>
+<p>Regression coefficients provide numerical information
+about individual relationships. However, it is often
+useful to visualize these relationships using
+<strong>margin plots</strong>.</p>
+<p>A margin plot displays the predicted values of the DV
+across a range of values of an IV while accounting
+for the other IVs in the regression model.</p>
+<p>For example, we can visualize the relationship between
+advertising expenditures and sales while holding price
+constant at its mean value.</p>
+<p>Similarly, we can visualize the relationship between
+price and sales while holding advertising expenditures
+constant at their mean value.</p>
+<p>Unlike a scatterplot, which displays the observed
+relationship between two variables, a margin plot
+represents the relationship estimated by the regression
+model.</p>
+<p><strong>Interpreting Margin Plots</strong></p>
+<p>When examining a margin plot, we should consider three
+characteristics:</p>
+<ul>
+<li><p><strong>Direction:</strong> Does the predicted value of the DV
+increase or decrease as the IV increases?</p></li>
+<li><p><strong>Slope:</strong> How much is the DV predicted to change
+as the IV changes?</p></li>
+<li><p><strong>Confidence:</strong> How much uncertainty surrounds the
+estimated relationship?</p></li>
+</ul>
+<p>Consider the following margin plots based on our
+hypothetical advertising and price regression model.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-margin-plot-illustration-1.png" alt="Two margin plots showing a positive relationship between advertising and expected sales and a negative relationship between price and expected sales, with confidence bands." width="864"></div>
+<p>In each plot, the solid line represents the predicted value
+of sales across a range of values of the focal IV.</p>
+<p>The shaded area represents the 95% confidence interval
+for expected sales.</p>
+<p>Narrower confidence bands indicate greater precision
+in our estimates of expected sales. Confidence bands
+often widen toward the extremes of the observed range
+of the IV, where estimates may be less precise.</p>
+<p>The first plot illustrates the positive relationship
+between advertising and sales, whereas the second plot
+illustrates the negative relationship between price
+and sales.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>We should not compare the relative strength of relationships
+based solely on the visual steepness of lines across
+different margin plots.</p>
+<p>Differences in units of measurement and axis scales
+can make such comparisons misleading.</p>
+<p>Recall that standardized regression coefficients provide
+a common scale for comparing relative relationship strength.</p>
+</div>
+<p>Margin plots facilitate the communication of regression
+results to managers who may not be familiar with
+statistical output.</p>
+<p>They are particularly useful when visualizing more complex
+relationships, such as those involving categorical IVs
+and interaction effects, which we will examine later
+in this chapter.</p>
+</div>
+<div id="lr-concept-model-prediction" class="section level4 unnumbered">
+<h4>Model Prediction<a class="anchor" aria-label="anchor" href="#lr-concept-model-prediction"><i class="fas fa-link"></i></a>
+</h4>
+<p>Another primary objective of linear regression is to
+predict values of the DV given specific values of the IVs.</p>
+<p>Once we have estimated a regression model, we can
+substitute values for the IVs into the estimated equation
+to obtain a predicted value of the DV.</p>
+<p>This allows us to conduct <strong>what-if analyses</strong> to examine
+predicted outcomes under alternative marketing scenarios.</p>
+<p><strong>An Example: Alternative Marketing Scenarios</strong></p>
+<p>Recall our estimated regression model relating advertising
+and price to sales.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Advertising) - 4.5(Price)
+\]</span></p>
+<p>Sales and advertising expenditures are measured in thousands
+of dollars, whereas price is measured in dollars.</p>
+<p>Suppose the retailer currently spends $40,000 on advertising
+and charges a price of $15.</p>
+<p>We can calculate predicted sales under the current scenario
+as follows:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(40) - 4.5(15) \\
+                &amp;= 85.5
+\end{aligned}
+\]</span></p>
+<p>Therefore, predicted sales under the current scenario
+are $85,500.</p>
+<p>Suppose management is considering two alternative scenarios:</p>
+<ul>
+<li><p><strong>Scenario A:</strong> Increase advertising expenditures by
+$10,000 while holding price constant.</p></li>
+<li><p><strong>Scenario B:</strong> Increase advertising expenditures by
+$10,000 and increase price by $2.</p></li>
+</ul>
+<p>Using our estimated regression model, we obtain the
+following predictions.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th></th>
+<th align="right">Current Scenario</th>
+<th align="right">Scenario A</th>
+<th align="right">Scenario B</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Advertising</td>
+<td align="right">$40,000</td>
+<td align="right">$50,000</td>
+<td align="right">$50,000</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td align="right">$15</td>
+<td align="right">$15</td>
+<td align="right">$17</td>
+</tr>
+<tr class="odd">
+<td>Predicted Sales</td>
+<td align="right">$85,500</td>
+<td align="right">$117,500</td>
+<td align="right">$108,500</td>
+</tr>
+<tr class="even">
+<td>Predicted Change</td>
+<td align="right">—</td>
+<td align="right">+$32,000</td>
+<td align="right">+$23,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both alternative scenarios produce higher predicted sales
+than the current scenario.</p>
+<p>Scenario B produces lower predicted sales than Scenario A
+because the model estimates a negative relationship
+between price and sales.</p>
+<p>Comparing these scenarios helps management understand
+the potential outcomes associated with alternative
+marketing decisions.</p>
+<p><strong>Uncertainty Associated with Predictions</strong></p>
+<p>Predicted values are estimates rather than guaranteed
+outcomes.</p>
+<p>When considering the uncertainty associated with
+predictions, we should distinguish between two types
+of intervals:</p>
+<ul>
+<li><p><strong>Confidence Interval:</strong> Reflects uncertainty surrounding
+the estimated mean value of the DV for a given set
+of IV values.</p></li>
+<li><p><strong>Prediction Interval:</strong> Reflects uncertainty surrounding
+the value of the DV for an individual future observation
+with a given set of IV values.</p></li>
+</ul>
+<p>A prediction interval is wider than the corresponding
+confidence interval because individual outcomes vary
+around the estimated mean outcome.</p>
+<p>Both types of intervals provide useful information,
+depending on whether our objective is to estimate the
+expected outcome or predict an individual outcome.</p>
+<p><strong>Extrapolation</strong></p>
+<p>We should exercise caution when making predictions using
+IV values that fall outside the observed range of
+the data used to estimate the model.</p>
+<p>This is known as <strong>extrapolation</strong>.</p>
+<p>For example, if a retailer has historically spent between
+$20,000 and $60,000 on advertising, using the model to
+predict sales at an advertising expenditure of $100,000
+would require extrapolation.</p>
+<p>We cannot assume that the estimated relationships will
+continue to hold outside the observed range of the data.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>Predictions generated from a regression model are estimated
+outcomes, not guaranteed results.</p>
+<p>Furthermore, differences in predicted outcomes across
+alternative scenarios do not necessarily represent the
+causal effects of changing the IVs.</p>
+<p>When using model predictions to inform marketing decisions,
+we should consider the uncertainty associated with the
+predicted values and any limitations identified during
+model evaluation.</p>
+</div>
+</div>
+</div>
+<div id="lr-concept-step-5-develop-managerial-recommendations" class="section level3 unnumbered">
+<h3>Step 5 — Develop Managerial Recommendations<a class="anchor" aria-label="anchor" href="#lr-concept-step-5-develop-managerial-recommendations"><i class="fas fa-link"></i></a>
+</h3>
+<p>The ultimate objective of conducting linear regression
+in marketing analytics is to support informed managerial
+decisions.</p>
+<p>Developing managerial recommendations requires going
+beyond interpreting statistical results. We must consider
+what the analytical findings mean for management and
+how those findings can inform marketing decisions.</p>
+<p>When developing managerial recommendations, we should
+follow three guiding principles.</p>
+<p><strong>Ground Recommendations in Analytical Findings</strong></p>
+<p>Recommendations should be supported by the findings
+from the analysis rather than simply reflecting
+personal opinions or intuition.</p>
+<p>We should consider the direction and magnitude of
+estimated relationships, their statistical significance,
+and the predicted outcomes associated with alternative
+marketing scenarios.</p>
+<p><strong>Consider Managerial Relevance</strong></p>
+<p>Not every statistically significant relationship
+warrants managerial action.</p>
+<p>Some IVs may be outside management’s control. Even
+when management can influence an IV, the costs and
+benefits associated with changing it must be considered.</p>
+<p>For example, although increasing advertising expenditures
+may be associated with higher predicted sales, the
+additional sales may not be sufficient to justify
+the additional advertising costs.</p>
+<p>Managerial recommendations should address the marketing
+problem while considering the potential benefits, costs,
+and feasibility of the proposed actions.</p>
+<p><strong>Recognize Analytical Limitations</strong></p>
+<p>Our confidence in managerial recommendations should
+reflect the quality and limitations of the analysis
+supporting them.</p>
+<p>Recall the importance of evaluating overall model
+significance, model fit, and model appropriateness.</p>
+<p>We should also avoid drawing causal conclusions when
+the analysis does not establish cause-and-effect
+relationships.</p>
+<p>In some situations, the most appropriate recommendation
+may be to conduct additional research or test a proposed
+marketing action before implementing it more broadly.</p>
+<p>Effective marketing decisions combine analytical findings
+with managerial judgment.</p>
+<p><strong>Analytical Findings + Managerial Judgment <span class="math inline">\(\rightarrow\)</span>
+Evidence-Based Decisions</strong></p>
+<div id="lr-concept-from-analytical-results-to-managerial-recommendations" class="section level4 unnumbered">
+<h4>From Analytical Results to Managerial Recommendations<a class="anchor" aria-label="anchor" href="#lr-concept-from-analytical-results-to-managerial-recommendations"><i class="fas fa-link"></i></a>
+</h4>
+<p>Consider how we might use the results from our advertising
+and price regression model to develop managerial
+recommendations.</p>
+<p>We can distinguish three levels of information.</p>
+<p><strong>Analytical Results — What Did We Find?</strong></p>
+<p>Suppose our regression analysis produced the following
+results.</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>IV</th>
+<th align="right">Unstandardized Coefficient</th>
+<th align="right">Standardized Coefficient</th>
+<th align="right">p-value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Advertising</td>
+<td align="right">3.20</td>
+<td align="right">0.56</td>
+<td align="right">0.001</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td align="right">-4.50</td>
+<td align="right">-0.28</td>
+<td align="right">0.032</td>
+</tr>
+</tbody>
+</table></div>
+<p>These statistical results provide the foundation for
+developing marketing insights. However, simply presenting
+the regression results does little to help management
+make decisions.</p>
+<p><strong>Marketing Insights — What Does It Mean?</strong></p>
+<p>Interpreting the analytical results provides several
+meaningful insights.</p>
+<ul>
+<li><p>Sales are positively related to advertising expenditures
+and negatively related to price, with both relationships
+being statistically significant.</p></li>
+<li><p>Advertising exhibits a stronger standardized relationship
+with sales than price.</p></li>
+<li><p>An additional $10,000 in advertising expenditures is
+associated with a predicted increase of $32,000 in
+sales, holding price constant.</p></li>
+</ul>
+<p>These insights provide management with a better understanding
+of the estimated relationships and help quantify the
+potential outcomes of alternative marketing actions.</p>
+<p><strong>Managerial Recommendations — What Should Management Do?</strong></p>
+<p>Based on these findings, we might recommend that management:</p>
+<ul>
+<li><p>Explore opportunities to increase advertising expenditures.</p></li>
+<li><p>Evaluate advertising and pricing decisions based on their
+anticipated effects on profitability rather than sales alone.</p></li>
+<li><p>Test proposed changes before widespread implementation.</p></li>
+</ul>
+<p>Although advertising appears to warrant managerial attention,
+we should not automatically recommend increasing advertising
+expenditures by $10,000 simply because the model predicts
+an additional $32,000 in sales.</p>
+<p>Whether such an increase is desirable depends on the
+contribution margin associated with the additional sales
+and the costs of generating those sales.</p>
+<p>Furthermore, our regression analysis does not necessarily
+establish that increasing advertising expenditures will
+cause sales to increase by the predicted amount.</p>
+<p>Testing the proposed advertising increase could help
+management obtain stronger evidence of its effectiveness
+before committing additional resources.</p>
+<p>Good managerial recommendations should be:</p>
+<ul>
+<li>
+<strong>Actionable:</strong> Identify meaningful actions that management
+can consider.</li>
+<li>
+<strong>Evidence-based:</strong> Be supported by the analytical findings.</li>
+<li>
+<strong>Appropriately qualified:</strong> Reflect the uncertainty and
+limitations associated with the analysis.</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="lr-concept-incorporating-categorical-ivs" class="section level2 unnumbered">
+<h2>Incorporating Categorical IVs<a class="anchor" aria-label="anchor" href="#lr-concept-incorporating-categorical-ivs"><i class="fas fa-link"></i></a>
+</h2>
+<p>Up to this point, we have primarily examined regression
+models containing metric IVs.</p>
+<p>However, many potentially important variables in marketing
+analytics are categorical.</p>
+<p>Examples include:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Type of Variable</th>
+<th>Examples</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Customer Characteristics</td>
+<td>Gender, loyalty program membership</td>
+</tr>
+<tr class="even">
+<td>Store Characteristics</td>
+<td>Store format, store location</td>
+</tr>
+<tr class="odd">
+<td>Market Characteristics</td>
+<td>Geographic region, market type</td>
+</tr>
+<tr class="even">
+<td>Special Situations</td>
+<td>Holiday season, promotional event</td>
+</tr>
+</tbody>
+</table></div>
+<p>Although these variables may help explain variation in
+a DV, we need a way to incorporate them into a regression
+model without treating their categories as quantitative
+measurements.</p>
+<div id="lr-concept-dummy-variables" class="section level3 unnumbered">
+<h3>Dummy Variables<a class="anchor" aria-label="anchor" href="#lr-concept-dummy-variables"><i class="fas fa-link"></i></a>
+</h3>
+<p><strong>Dummy variables</strong>, also referred to as indicator
+variables, allow us to numerically represent membership
+in a category.</p>
+<p>A dummy variable typically takes on one of two values:</p>
+<ul>
+<li>
+<strong>1:</strong> Membership in the specified category.</li>
+<li>
+<strong>0:</strong> Nonmembership in the specified category.</li>
+</ul>
+<p>For example, suppose we are interested in examining
+whether customer spending differs between customers
+who are members of a retailer’s loyalty program and
+those who are not.</p>
+<p>We could represent loyalty program membership using
+a dummy variable coded as follows:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Loyalty Program Membership</th>
+<th align="right">Dummy Variable</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Member</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td>Nonmember</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The values of 0 and 1 are used to distinguish between
+the two categories rather than represent different
+levels of a quantitative characteristic.</p>
+<p>By incorporating the dummy variable into a regression
+model, we can examine how the predicted value of the
+DV differs between the two categories while holding
+the other IVs constant.</p>
+<p>The category coded as zero serves as the <strong>reference
+category</strong> against which the other category is compared.</p>
+</div>
+<div id="lr-concept-dummy-variables-as-intercept-shifters" class="section level3 unnumbered">
+<h3>Dummy Variables as Intercept Shifters<a class="anchor" aria-label="anchor" href="#lr-concept-dummy-variables-as-intercept-shifters"><i class="fas fa-link"></i></a>
+</h3>
+<p>When a dummy variable is included as an additional IV
+in a linear regression model without an interaction,
+it acts as an <strong>intercept shifter</strong>.</p>
+<p>Consider a regression model containing one metric IV,
+<span class="math inline">\(X\)</span>, and one dummy IV, <span class="math inline">\(D\)</span>.</p>
+<p><span class="math display">\[
+\hat{Y} = \alpha + \beta_1 X + \beta_2 D
+\]</span></p>
+<p>where <span class="math inline">\(D = 0\)</span> represents the reference category and
+<span class="math inline">\(D = 1\)</span> represents the other category.</p>
+<p>We can examine how the regression equation changes
+depending on the value of the dummy variable.</p>
+<p><strong>Reference Category (<span class="math inline">\(D = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(0) \\
+        &amp;= \alpha + \beta_1 X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1\)</span>
+</li>
+</ul>
+<p><strong>Other Category (<span class="math inline">\(D = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(1) \\
+        &amp;= (\alpha + \beta_2) + \beta_1 X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha + \beta_2\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1\)</span>
+</li>
+</ul>
+<p>Notice that changing the value of the dummy variable
+changes the intercept of the regression line but does
+not change its slope.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-intercept-shifter-illustration-1.png" alt="Two parallel regression lines with different intercepts and identical slopes, illustrating the effect of a positive dummy variable coefficient." width="672"></div>
+<p>The regression lines are parallel because the relationship
+between <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> is assumed to be the same for both
+categories.</p>
+<p>The coefficient of the dummy variable, <span class="math inline">\(\beta_2\)</span>,
+represents the difference in the intercepts.</p>
+<ul>
+<li><p>A positive dummy variable coefficient shifts the
+regression line upward relative to the reference category.</p></li>
+<li><p>A negative dummy variable coefficient shifts the
+regression line downward relative to the reference category.</p></li>
+</ul>
+<p>Because the slopes are identical, the difference in
+predicted values of the DV between the two categories
+remains constant across all values of <span class="math inline">\(X\)</span>.</p>
+<p><strong>An Example: Urban versus Nonurban Stores</strong></p>
+<p>Suppose a retailer wants to examine the relationship between
+advertising expenditures and sales while accounting for
+differences between urban and nonurban stores.</p>
+<p>Consider the following estimated regression model.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Adv) + 30.0(Urban)
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Sales\)</span> represents sales in thousands of dollars.</li>
+<li>
+<span class="math inline">\(Adv\)</span> represents advertising expenditures in thousands
+of dollars.</li>
+<li>
+<span class="math inline">\(Urban\)</span> is a dummy variable representing store location.</li>
+</ul>
+<p>The dummy variable is coded as follows:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Store Location</th>
+<th align="right">Urban</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Nonurban</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td>Urban</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>By substituting the appropriate value of the dummy variable
+into the estimated regression model, we obtain a separate
+regression equation for each store location.</p>
+<p><strong>Nonurban Stores (<span class="math inline">\(Urban = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 30.0(0) \\
+                &amp;= 25.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p><strong>Urban Stores (<span class="math inline">\(Urban = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 30.0(1) \\
+                &amp;= 55.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p>The intercept increases from 25.0 to 55.0 for urban stores,
+but the slope associated with advertising expenditures
+remains the same for both store locations.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-intercept-shifter-example-1.png" alt="Parallel regression lines for urban and nonurban stores showing a constant difference of $30,000 in predicted sales across advertising expenditure levels." width="672"></div>
+<p>The coefficient of the dummy variable can be interpreted
+as follows:</p>
+<p>Urban stores are predicted to have $30,000 higher sales
+than nonurban stores, holding advertising expenditures
+constant.</p>
+<p>Because the dummy variable acts exclusively as an
+intercept shifter, this predicted difference remains
+the same regardless of the level of advertising expenditures.</p>
+<p>When interpreting a dummy variable coefficient, it is
+important to identify the reference category because
+the coefficient represents a difference relative to
+that category.</p>
+</div>
+<div id="lr-concept-categorical-ivs-with-multiple-categories" class="section level3 unnumbered">
+<h3>Categorical IVs with Multiple Categories<a class="anchor" aria-label="anchor" href="#lr-concept-categorical-ivs-with-multiple-categories"><i class="fas fa-link"></i></a>
+</h3>
+<p>When a categorical IV contains only two categories,
+a single dummy variable is sufficient to represent
+membership in either category.</p>
+<p>However, when a categorical IV contains three or more
+categories, we need multiple dummy variables to
+represent it in a regression model.</p>
+<p>For a categorical IV with <span class="math inline">\(k\)</span> categories, the number
+of dummy variables required in a regression model
+containing an intercept is:</p>
+<p><span class="math display">\[
+\text{Number of Dummy Variables} = k - 1
+\]</span></p>
+<p>For example, suppose the retailer distinguishes between
+three store locations:</p>
+<ul>
+<li>Urban</li>
+<li>Suburban</li>
+<li>Rural</li>
+</ul>
+<p>We can represent these three categories using two
+dummy variables.</p>
+<ul>
+<li>
+<span class="math inline">\(D_1 = 1\)</span> if the store is urban, and 0 otherwise.</li>
+<li>
+<span class="math inline">\(D_2 = 1\)</span> if the store is suburban, and 0 otherwise.</li>
+</ul>
+<p>The dummy variables are coded as follows:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Store Location</th>
+<th align="right">
+<span class="math inline">\(D_1\)</span> (Urban)</th>
+<th align="right">
+<span class="math inline">\(D_2\)</span> (Suburban)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Urban</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td>Suburban</td>
+<td align="right">0</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td>Rural</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice that we do not need a separate dummy variable
+for rural stores. Rural stores are represented when
+both dummy variables equal zero.</p>
+<p>Consequently, rural serves as the reference category
+against which urban and suburban stores are compared.</p>
+<p>Although rural is the reference category in this example,
+any of the three categories could serve as the reference
+category.</p>
+<p>Changing the reference category changes how the dummy
+variable coefficients are interpreted, but it does not
+change the underlying model fit or predicted values.</p>
+<p><strong>Coding Categorical IVs in R</strong></p>
+<p>When a categorical IV is appropriately defined as a
+factor in R, the regression estimation procedure can
+automatically create the required dummy variables.</p>
+<p>Therefore, we do not generally need to create each
+dummy variable manually.</p>
+<p>However, it is important to verify that the variable
+is correctly defined as a factor and to identify which
+category serves as the reference category before
+interpreting the regression results.</p>
+<p><strong>An Example: Urban, Suburban, and Rural Stores</strong></p>
+<p>Suppose the retailer expands its previous analysis to
+distinguish between urban, suburban, and rural stores.</p>
+<p>Consider the following estimated regression model.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 10.0 + 3.2(Adv) +
+39.0(Loc_1) + 21.0(Loc_2)
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Sales\)</span> represents sales in thousands of dollars.</li>
+<li>
+<span class="math inline">\(Adv\)</span> represents advertising expenditures in thousands
+of dollars.</li>
+<li>
+<span class="math inline">\(Loc_1\)</span> equals 1 if the store is urban, and 0 otherwise.</li>
+<li>
+<span class="math inline">\(Loc_2\)</span> equals 1 if the store is suburban, and 0 otherwise.</li>
+</ul>
+<p>Rural stores serve as the reference category because
+both dummy variables equal zero.</p>
+<p>Substituting the appropriate values of the dummy variables
+into the estimated regression model produces the
+following equations.</p>
+<p><strong>Rural Stores (<span class="math inline">\(Loc_1 = 0\)</span>, <span class="math inline">\(Loc_2 = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 10.0 + 3.2(Adv) + 39.0(0) + 21.0(0) \\
+                &amp;= 10.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p><strong>Suburban Stores (<span class="math inline">\(Loc_1 = 0\)</span>, <span class="math inline">\(Loc_2 = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 10.0 + 3.2(Adv) + 39.0(0) + 21.0(1) \\
+                &amp;= 31.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p><strong>Urban Stores (<span class="math inline">\(Loc_1 = 1\)</span>, <span class="math inline">\(Loc_2 = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 10.0 + 3.2(Adv) + 39.0(1) + 21.0(0) \\
+                &amp;= 49.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p>Notice that all three regression lines have the same
+slope but different intercepts.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-multiple-dummy-variables-1.png" alt="Three parallel regression lines showing predicted sales for rural, suburban, and urban stores, with suburban and urban stores respectively having $21,000 and $39,000 higher expected sales than rural stores." width="672"></div>
+<p>The dummy variable coefficients can be interpreted
+as follows:</p>
+<ul>
+<li><p><strong>Urban:</strong> Urban stores are predicted to have
+$39,000 higher sales than rural stores, holding
+advertising expenditures constant.</p></li>
+<li><p><strong>Suburban:</strong> Suburban stores are predicted to have
+$21,000 higher sales than rural stores, holding
+advertising expenditures constant.</p></li>
+</ul>
+<p>Because both dummy variables act exclusively as
+intercept shifters, these predicted differences remain
+constant across all levels of advertising expenditures.</p>
+<p><strong>Evaluating Statistical Significance</strong></p>
+<p>When examining regression results containing multiple
+dummy variables, the p-value associated with each dummy
+variable evaluates whether the corresponding category
+differs significantly from the reference category,
+holding the other IVs constant.</p>
+<p>In our example:</p>
+<ul>
+<li>The p-value associated with <span class="math inline">\(Loc_1\)</span> evaluates the
+difference between urban and rural stores.</li>
+<li>The p-value associated with <span class="math inline">\(Loc_2\)</span> evaluates the
+difference between suburban and rural stores.</li>
+</ul>
+<p>Neither p-value directly evaluates whether urban and
+suburban stores differ significantly from one another.</p>
+<p>If we want to evaluate this difference directly,
+we can change the reference category to suburban
+and re-estimate the regression model.</p>
+<p>Changing the reference category changes the
+comparisons represented by the dummy variable
+coefficients without changing the underlying
+model fit or predicted values.</p>
+</div>
+</div>
+<div id="lr-concept-incorporating-interactions" class="section level2 unnumbered">
+<h2>Incorporating Interactions<a class="anchor" aria-label="anchor" href="#lr-concept-incorporating-interactions"><i class="fas fa-link"></i></a>
+</h2>
+<p>Up to this point, we have incorporated dummy variables
+into regression models as intercept shifters.</p>
+<p>Although this allows the predicted values of the DV
+to differ across categories, it assumes that the
+relationships between the other IVs and the DV remain
+the same across those categories.</p>
+<p>However, this assumption may not always be appropriate.</p>
+<p>For example, suppose a retailer is interested in whether
+the relationship between advertising expenditures and
+sales differs between urban and nonurban stores.</p>
+<p>Rather than simply asking whether urban stores tend to
+have higher sales, management may want to know whether
+additional advertising expenditures are associated with
+greater increases in sales at urban stores than at
+nonurban stores.</p>
+<p>An <strong>interaction</strong> occurs when the relationship between
+an IV and the DV depends on the value of another IV.</p>
+<p>Although interactions can involve different types of
+IVs, we will focus on interactions between metric IVs
+and categorical IVs.</p>
+<p>By incorporating interaction terms into a regression
+model, we can allow the slope associated with a metric
+IV to differ across categories.</p>
+<p>Consider three alternative model specifications involving
+a metric IV, <span class="math inline">\(X\)</span>, and a dummy IV, <span class="math inline">\(D\)</span>.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Model Specification</th>
+<th>What Can Differ Across Categories?</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\hat{Y} = \alpha + \beta_1 X + \beta_2 D\)</span></td>
+<td>Intercept only</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\hat{Y} = \alpha + \beta_1 X + \beta_2(X \times D)\)</span></td>
+<td>Slope only</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\hat{Y} = \alpha + \beta_1 X + \beta_2 D + \beta_3(X \times D)\)</span></td>
+<td>Both intercept and slope</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first specification represents the intercept-shifter
+model examined in the previous section.</p>
+<p>The second and third specifications incorporate an
+interaction term, created by multiplying the metric IV
+by the dummy IV.</p>
+<p>We will examine how these interaction terms change the
+regression equation and the interpretation of the
+individual regression coefficients.</p>
+<div id="lr-concept-dummy-ivs-as-slope-shifters" class="section level3 unnumbered">
+<h3>Dummy IVs as Slope Shifters<a class="anchor" aria-label="anchor" href="#lr-concept-dummy-ivs-as-slope-shifters"><i class="fas fa-link"></i></a>
+</h3>
+<p>An interaction between a metric IV and a dummy IV
+allows the relationship between the metric IV and
+the DV to differ across categories.</p>
+<p>Consider the following regression model.</p>
+<p><span class="math display">\[
+\hat{Y} = \alpha + \beta_1 X + \beta_2(X \times D)
+\]</span></p>
+<p>where <span class="math inline">\(D = 0\)</span> represents the reference category and
+<span class="math inline">\(D = 1\)</span> represents the other category.</p>
+<p>We can examine how the regression equation changes
+depending on the value of the dummy variable.</p>
+<p><strong>Reference Category (<span class="math inline">\(D = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(X \times 0) \\
+        &amp;= \alpha + \beta_1 X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1\)</span>
+</li>
+</ul>
+<p><strong>Other Category (<span class="math inline">\(D = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(X \times 1) \\
+        &amp;= \alpha + (\beta_1 + \beta_2)X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1 + \beta_2\)</span>
+</li>
+</ul>
+<p>Notice that changing the value of the dummy variable
+changes the slope of the regression line but does not
+change its intercept.</p>
+<p>In this model specification, the dummy variable acts
+as a <strong>slope shifter</strong>.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-slope-shifter-illustration-1.png" alt="Two regression lines sharing the same intercept but exhibiting different slopes, illustrating a positive interaction coefficient." width="672"></div>
+<p>The two regression lines share the same intercept because
+the predicted value of the DV is assumed to be the same
+for both categories when <span class="math inline">\(X = 0\)</span>.</p>
+<p>However, the relationship between <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> differs
+between the two categories.</p>
+<p>The interaction coefficient, <span class="math inline">\(\beta_2\)</span>, represents the
+difference in slopes between the two categories.</p>
+<ul>
+<li><p>A positive interaction coefficient indicates that the
+slope is more positive for the other category than for
+the reference category.</p></li>
+<li><p>A negative interaction coefficient indicates that the
+slope is more negative for the other category than for
+the reference category.</p></li>
+</ul>
+<div class="instructional-callout interpretation">
+<p><strong>Interpreting the Interaction Coefficient</strong></p>
+<p>The interaction coefficient <span class="math inline">\(\beta_2\)</span> represents the
+difference between the slopes of the two categories,
+not the slope of the other category itself.</p>
+<p>To obtain the slope for the other category, we must
+add the interaction coefficient to the original slope
+coefficient: <span class="math inline">\(\beta_1 + \beta_2\)</span>.</p>
+</div>
+<p>Unlike an intercept-shifter model, the difference in
+predicted values of the DV between categories depends
+on the value of <span class="math inline">\(X\)</span>.</p>
+<p>The slope-shifter-only model illustrates how an interaction
+term changes the slope. In practice, we generally also
+include the dummy variable as an individual IV, allowing
+both the intercept and the slope to differ across categories.</p>
+<p><strong>An Example: Advertising and Store Location</strong></p>
+<p>Suppose the retailer wants to determine whether the
+relationship between advertising expenditures and sales
+differs between urban and nonurban stores.</p>
+<p>Consider the following estimated regression model.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Adv) + 1.5(Adv \times Urban)
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Sales\)</span> represents sales in thousands of dollars.</li>
+<li>
+<span class="math inline">\(Adv\)</span> represents advertising expenditures in thousands
+of dollars.</li>
+<li>
+<span class="math inline">\(Urban\)</span> equals 1 for urban stores and 0 for nonurban
+stores.</li>
+</ul>
+<p>Substituting the appropriate value of the dummy variable
+into the estimated regression model produces the
+following equations.</p>
+<p><strong>Nonurban Stores (<span class="math inline">\(Urban = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 1.5(Adv \times 0) \\
+                &amp;= 25.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p><strong>Urban Stores (<span class="math inline">\(Urban = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 1.5(Adv \times 1) \\
+                &amp;= 25.0 + 4.7(Adv)
+\end{aligned}
+\]</span></p>
+<p>The intercept remains the same for both store locations,
+but the slope associated with advertising expenditures
+increases from 3.2 for nonurban stores to 4.7 for
+urban stores.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-slope-shifter-example-1.png" alt="Regression lines for urban and nonurban stores with a common intercept and different slopes, showing predicted sales differences of $37,500 and $75,000 at advertising expenditures of $25,000 and $50,000, respectively." width="672"></div>
+<p>The advertising slopes can be interpreted as follows:</p>
+<ul>
+<li><p><strong>Nonurban Stores:</strong> For every additional $1,000 spent
+on advertising, predicted sales increase by $3,200.</p></li>
+<li><p><strong>Urban Stores:</strong> For every additional $1,000 spent
+on advertising, predicted sales increase by $4,700.</p></li>
+</ul>
+<p>The interaction coefficient of 1.5 can be interpreted
+as follows:</p>
+<p>For every additional $1,000 spent on advertising,
+urban stores are predicted to experience a $1,500
+greater increase in sales than nonurban stores.</p>
+<p>Notice that the interaction coefficient does not
+represent the relationship between advertising and sales
+for urban stores. It represents the difference in the
+advertising slopes between urban and nonurban stores.</p>
+<p><strong>Comparing Predicted Sales Across Store Locations</strong></p>
+<p>Unlike our previous intercept-shifter model, the difference
+in predicted sales between urban and nonurban stores
+depends on advertising expenditures.</p>
+<p>For example:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="20%">
+<col width="26%">
+<col width="26%">
+<col width="26%">
+</colgroup>
+<thead><tr class="header">
+<th>Advertising Expenditures</th>
+<th align="right">Nonurban Stores</th>
+<th align="right">Urban Stores</th>
+<th align="right">Predicted Difference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>$0</td>
+<td align="right">$25,000</td>
+<td align="right">$25,000</td>
+<td align="right">$0</td>
+</tr>
+<tr class="even">
+<td>$25,000</td>
+<td align="right">$105,000</td>
+<td align="right">$142,500</td>
+<td align="right">$37,500</td>
+</tr>
+<tr class="odd">
+<td>$50,000</td>
+<td align="right">$185,000</td>
+<td align="right">$260,000</td>
+<td align="right">$75,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>As advertising expenditures increase, the difference
+in predicted sales between the two store locations
+becomes larger.</p>
+<p>However, this model still assumes that both store
+locations have the same predicted sales when advertising
+expenditures equal zero.</p>
+</div>
+<div id="lr-concept-dummy-ivs-as-intercept-and-slope-shifters" class="section level3 unnumbered">
+<h3>Dummy IVs as Intercept and Slope Shifters<a class="anchor" aria-label="anchor" href="#lr-concept-dummy-ivs-as-intercept-and-slope-shifters"><i class="fas fa-link"></i></a>
+</h3>
+<p>Our previous model specifications allowed either the
+intercept or the slope of the regression line to
+differ across categories.</p>
+<p>However, there may be situations in which both the
+intercept and the slope differ.</p>
+<p>By including the dummy variable as an individual IV
+and incorporating an interaction between the metric
+IV and the dummy IV, we can accommodate both types
+of differences.</p>
+<p>Consider the following regression model.</p>
+<p><span class="math display">\[
+\hat{Y} = \alpha + \beta_1 X + \beta_2 D +
+\beta_3(X \times D)
+\]</span></p>
+<p>where <span class="math inline">\(D = 0\)</span> represents the reference category and
+<span class="math inline">\(D = 1\)</span> represents the other category.</p>
+<p>We can again examine how the regression equation
+changes depending on the value of the dummy variable.</p>
+<p><strong>Reference Category (<span class="math inline">\(D = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(0) +
+           \beta_3(X \times 0) \\
+        &amp;= \alpha + \beta_1 X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1\)</span>
+</li>
+</ul>
+<p><strong>Other Category (<span class="math inline">\(D = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat{Y} &amp;= \alpha + \beta_1 X + \beta_2(1) +
+           \beta_3(X \times 1) \\
+        &amp;= (\alpha + \beta_2) + (\beta_1 + \beta_3)X
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Intercept: <span class="math inline">\(\alpha + \beta_2\)</span>
+</li>
+<li>Slope: <span class="math inline">\(\beta_1 + \beta_3\)</span>
+</li>
+</ul>
+<p>Notice that changing the value of the dummy variable
+now changes both the intercept and the slope of
+the regression line.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-intercept-slope-shifter-illustration-1.png" alt="Two regression lines with different intercepts and slopes, illustrating a model containing both a dummy variable and its interaction with a metric independent variable." width="672"></div>
+<p>In this model specification:</p>
+<ul>
+<li>
+<span class="math inline">\(\alpha\)</span> represents the intercept for the reference
+category.</li>
+<li>
+<span class="math inline">\(\beta_1\)</span> represents the slope for the reference
+category.</li>
+<li>
+<span class="math inline">\(\beta_2\)</span> represents the difference in intercepts
+between the two categories.</li>
+<li>
+<span class="math inline">\(\beta_3\)</span> represents the difference in slopes
+between the two categories.</li>
+</ul>
+<p>The difference in predicted values of the DV between
+categories now depends on both the difference in
+intercepts and the difference in slopes.</p>
+<p>Specifically, for a given value of <span class="math inline">\(X\)</span>, the predicted
+difference between the two categories is:</p>
+<p><span class="math display">\[
+\text{Predicted Difference} = \beta_2 + \beta_3 X
+\]</span></p>
+<p><strong>Model Hierarchy</strong></p>
+<p>When incorporating an interaction term into a regression
+model, we generally retain the individual IVs that
+comprise the interaction, regardless of their individual
+statistical significance.</p>
+<p>This is known as the <strong>principle of model hierarchy</strong>.</p>
+<p>For example, when incorporating the interaction
+<span class="math inline">\(X \times D\)</span>, we generally also include both <span class="math inline">\(X\)</span>
+and <span class="math inline">\(D\)</span> as individual IVs.</p>
+<p>Consequently, this combined intercept and slope
+shifter specification is the approach we will
+generally use when incorporating interactions
+between metric and categorical IVs.</p>
+<p><strong>An Example: Advertising and Store Location</strong></p>
+<p>Suppose the retailer wants to allow both the intercept
+and the advertising slope to differ between urban and
+nonurban stores.</p>
+<p>Consider the following estimated regression model.</p>
+<p><span class="math display">\[
+\widehat{Sales} = 25.0 + 3.2(Adv) + 30.0(Urban) +
+1.5(Adv \times Urban)
+\]</span></p>
+<p>where:</p>
+<ul>
+<li>
+<span class="math inline">\(Sales\)</span> represents sales in thousands of dollars.</li>
+<li>
+<span class="math inline">\(Adv\)</span> represents advertising expenditures in thousands
+of dollars.</li>
+<li>
+<span class="math inline">\(Urban\)</span> equals 1 for urban stores and 0 for nonurban
+stores.</li>
+</ul>
+<p>Substituting the appropriate value of the dummy variable
+into the estimated regression model produces the
+following equations.</p>
+<p><strong>Nonurban Stores (<span class="math inline">\(Urban = 0\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 30.0(0) +
+                   1.5(Adv \times 0) \\
+                &amp;= 25.0 + 3.2(Adv)
+\end{aligned}
+\]</span></p>
+<p><strong>Urban Stores (<span class="math inline">\(Urban = 1\)</span>)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{Sales} &amp;= 25.0 + 3.2(Adv) + 30.0(1) +
+                   1.5(Adv \times 1) \\
+                &amp;= 55.0 + 4.7(Adv)
+\end{aligned}
+\]</span></p>
+<p>Urban stores now have both a higher intercept and a
+steeper advertising slope than nonurban stores.</p>
+<div class="inline-figure"><img src="linear-regression_files/figure-html/lr-intercept-slope-shifter-example-1.png" alt="Regression lines showing a higher intercept and steeper advertising slope for urban stores, with predicted sales differences of $67,500 and $105,000 at advertising expenditures of $25,000 and $50,000, respectively." width="672"></div>
+<p><strong>Interpreting the Regression Coefficients</strong></p>
+<p>Notice how incorporating an interaction changes the
+interpretation of the individual regression coefficients.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="30%">
+<col width="40%">
+<col width="30%">
+</colgroup>
+<thead><tr class="header">
+<th>Term</th>
+<th align="right">Coefficient</th>
+<th>Interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Intercept/Constant</td>
+<td align="right">25.0</td>
+<td>Nonurban stores are predicted to have $25,000 in sales when advertising expenditures equal zero.</td>
+</tr>
+<tr class="even">
+<td>Advertising</td>
+<td align="right">3.2</td>
+<td>For every additional $1,000 spent on advertising, predicted sales at nonurban stores increase by $3,200.</td>
+</tr>
+<tr class="odd">
+<td>Urban</td>
+<td align="right">30.0</td>
+<td>Urban stores are predicted to have $30,000 higher sales than nonurban stores when advertising expenditures equal zero.</td>
+</tr>
+<tr class="even">
+<td>Advertising <span class="math inline">\(\times\)</span> Urban</td>
+<td align="right">1.5</td>
+<td>For every additional $1,000 spent on advertising, urban stores are predicted to experience a $1,500 greater increase in sales than nonurban stores.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The advertising slope for urban stores is obtained by
+adding the advertising coefficient and the interaction
+coefficient.</p>
+<p><span class="math display">\[
+3.2 + 1.5 = 4.7
+\]</span></p>
+<p>Therefore, for every additional $1,000 spent on
+advertising, predicted sales at urban stores increase
+by $4,700.</p>
+<p><strong>Comparing Predicted Sales Across Store Locations</strong></p>
+<p>The difference in predicted sales between urban and
+nonurban stores is determined by both the difference
+in intercepts and the difference in slopes.</p>
+<p><span class="math display">\[
+\text{Predicted Difference} = 30.0 + 1.5(Adv)
+\]</span></p>
+<p>For example:</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="20%">
+<col width="26%">
+<col width="26%">
+<col width="26%">
+</colgroup>
+<thead><tr class="header">
+<th>Advertising Expenditures</th>
+<th align="right">Nonurban Stores</th>
+<th align="right">Urban Stores</th>
+<th align="right">Predicted Difference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>$0</td>
+<td align="right">$25,000</td>
+<td align="right">$55,000</td>
+<td align="right">$30,000</td>
+</tr>
+<tr class="even">
+<td>$25,000</td>
+<td align="right">$105,000</td>
+<td align="right">$172,500</td>
+<td align="right">$67,500</td>
+</tr>
+<tr class="odd">
+<td>$50,000</td>
+<td align="right">$185,000</td>
+<td align="right">$290,000</td>
+<td align="right">$105,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Urban stores have higher predicted sales even when
+advertising expenditures equal zero. As advertising
+expenditures increase, the difference in predicted
+sales becomes larger.</p>
+<div class="instructional-callout interpretation">
+<p><strong>Interpreting Coefficients in Models with Interactions</strong></p>
+<p>When a regression model contains an interaction, the
+interpretation of the individual IV coefficients changes.</p>
+<p>The advertising coefficient now represents the
+advertising slope for the reference category, while
+the urban coefficient represents the difference between
+store locations when advertising expenditures equal zero.</p>
+<p>The interaction coefficient represents the difference
+in advertising slopes between the two store locations.</p>
+</div>
+<p>Consequently, we must consider the interaction term
+when interpreting the coefficients of the IVs that
+comprise it.</p>
+</div>
+<div id="lr-concept-evaluating-statistical-significance-of-slopes" class="section level3 unnumbered">
+<h3>Evaluating Statistical Significance of Slopes<a class="anchor" aria-label="anchor" href="#lr-concept-evaluating-statistical-significance-of-slopes"><i class="fas fa-link"></i></a>
+</h3>
+<p>When a regression model contains an interaction between
+a metric IV and a dummy IV, we are interested in both
+the magnitude and statistical significance of the
+slopes associated with the different categories.</p>
+<p>Recall our general regression model containing both
+an intercept shifter and a slope shifter.</p>
+<p><span class="math display">\[
+\hat{Y} = \alpha + \beta_1 X + \beta_2 D +
+\beta_3(X \times D)
+\]</span></p>
+<p>The slopes associated with the two categories are:</p>
+<ul>
+<li>
+<strong>Reference Category (<span class="math inline">\(D = 0\)</span>):</strong> <span class="math inline">\(\beta_1\)</span>
+</li>
+<li>
+<strong>Other Category (<span class="math inline">\(D = 1\)</span>):</strong> <span class="math inline">\(\beta_1 + \beta_3\)</span>
+</li>
+</ul>
+<p>When evaluating statistical significance, there are
+three distinct questions we may want to answer.</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Question</th>
+<th>Coefficient or Combination of Coefficients</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Is the slope statistically significant for the reference category?</td>
+<td><span class="math inline">\(\beta_1\)</span></td>
+</tr>
+<tr class="even">
+<td>Does the slope differ significantly between the two categories?</td>
+<td><span class="math inline">\(\beta_3\)</span></td>
+</tr>
+<tr class="odd">
+<td>Is the slope statistically significant for the other category?</td>
+<td><span class="math inline">\(\beta_1 + \beta_3\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The original regression output allows us to answer
+the first two questions directly.</p>
+<p>The p-value associated with <span class="math inline">\(\beta_1\)</span> evaluates the
+statistical significance of the slope for the reference
+category.</p>
+<p>The p-value associated with <span class="math inline">\(\beta_3\)</span> evaluates whether
+the slopes differ significantly between categories.</p>
+<p>However, neither of these p-values directly evaluates
+the statistical significance of the slope for the
+other category.</p>
+<p><strong>Changing the Reference Category</strong></p>
+<p>To evaluate the statistical significance of the slope
+for the other category, we can change the reference
+category and re-estimate the regression model.</p>
+<p>For example, suppose we are examining the interaction
+between advertising expenditures and store location.</p>
+<p>When nonurban stores serve as the reference category,
+the advertising coefficient represents the slope
+for nonurban stores.</p>
+<p>If we change the reference category to urban stores,
+the advertising coefficient in the re-estimated model
+represents the slope for urban stores.</p>
+<p>We can then use the p-value associated with that
+coefficient to directly evaluate its statistical
+significance.</p>
+<p>Changing the reference category does not change the
+underlying relationships, model fit, or predicted
+values. It changes how the regression coefficients
+are expressed and interpreted.</p>
+<div class="instructional-callout analytical-caution">
+<p><strong>Analytical Caution</strong></p>
+<p>A statistically significant difference between two
+slopes is not the same as a statistically significant
+individual slope.</p>
+<p>Similarly, finding that one slope is statistically
+significant and another slope is not statistically
+significant does not necessarily mean that the two
+slopes differ significantly from one another.</p>
+<p>To determine whether the slopes differ significantly,
+we must examine the statistical significance of
+the interaction coefficient.</p>
+</div>
+<p>When interpreting regression models containing
+interactions, we should consider both the individual
+relationships within categories and the differences
+in relationships across categories.</p>
+<p>These considerations can help management determine
+whether marketing recommendations should differ
+across customers, stores, markets, or other categories.</p>
+</div>
+</div>
 <div id="worked-example-1-basic-multiple-regression" class="section level2 unnumbered worked-example">
 <h2>Worked Example 1: Basic Multiple Regression<a class="anchor" aria-label="anchor" href="#worked-example-1-basic-multiple-regression"><i class="fas fa-link"></i></a>
 </h2>
@@ -3438,6 +5891,38 @@ and the iterative nature of regression analysis.</p>
     <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
       <ul class="nav navbar-nav">
 <li><a class="nav-link" href="#linear-regression"><span class="header-section-number">4</span> Linear Regression</a></li>
+<li><a class="nav-link" href="#lr-concept-introduction-to-linear-regression">Introduction to Linear Regression</a></li>
+<li>
+<a class="nav-link" href="#lr-concept-understanding-linear-regression">Understanding Linear Regression</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#lr-concept-regression-notation">Regression Notation</a></li>
+<li><a class="nav-link" href="#lr-concept-fitted-values-and-residuals">Fitted Values and Residuals</a></li>
+<li><a class="nav-link" href="#lr-concept-ordinary-least-squares-ols">Ordinary Least Squares (OLS)</a></li>
+<li><a class="nav-link" href="#lr-concept-limitations-of-a-linear-specification">Limitations of a Linear Specification</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#lr-concept-conducting-linear-regression">Conducting Linear Regression</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#lr-concept-step-1-prepare-the-data-and-specify-the-model">Step 1 — Prepare the Data and Specify the Model</a></li>
+<li><a class="nav-link" href="#lr-concept-step-2-estimate-the-model">Step 2 — Estimate the Model</a></li>
+<li><a class="nav-link" href="#lr-concept-step-3-evaluate-the-model">Step 3 — Evaluate the Model</a></li>
+<li><a class="nav-link" href="#lr-concept-step-4-interpret-the-results">Step 4 — Interpret the Results</a></li>
+<li><a class="nav-link" href="#lr-concept-step-5-develop-managerial-recommendations">Step 5 — Develop Managerial Recommendations</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#lr-concept-incorporating-categorical-ivs">Incorporating Categorical IVs</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#lr-concept-dummy-variables">Dummy Variables</a></li>
+<li><a class="nav-link" href="#lr-concept-dummy-variables-as-intercept-shifters">Dummy Variables as Intercept Shifters</a></li>
+<li><a class="nav-link" href="#lr-concept-categorical-ivs-with-multiple-categories">Categorical IVs with Multiple Categories</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#lr-concept-incorporating-interactions">Incorporating Interactions</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#lr-concept-dummy-ivs-as-slope-shifters">Dummy IVs as Slope Shifters</a></li>
+<li><a class="nav-link" href="#lr-concept-dummy-ivs-as-intercept-and-slope-shifters">Dummy IVs as Intercept and Slope Shifters</a></li>
+<li><a class="nav-link" href="#lr-concept-evaluating-statistical-significance-of-slopes">Evaluating Statistical Significance of Slopes</a></li>
+</ul>
+</li>
 <li>
 <a class="nav-link" href="#worked-example-1-basic-multiple-regression">Worked Example 1: Basic Multiple Regression</a><ul class="nav navbar-nav">
 <li><a class="nav-link" href="#marketing-context">Marketing Context</a></li>
