@@ -1,9 +1,11 @@
 tab:eda-descriptive-table
 tab:eda-grouped-sumtable
 tab:logistic-example1-explore-metric
+tab:segmentation-descriptive-statistics
 marketing-analytics-process
 getting-to-know-r-and-ai
 examining-and-summarizing-data
 summary-choosing-an-analytical-technique
 linear-regression
 logistic-regression
+customer-segmentation

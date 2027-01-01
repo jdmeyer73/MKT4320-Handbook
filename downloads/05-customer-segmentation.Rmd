@@ -1,0 +1,2918 @@
+---
+title: "Customer Segmentation"
+output:
+  html_notebook:
+    toc: true
+    toc_depth: 3
+editor_options:
+  chunk_output_type: inline
+---
+
+```{r segmentation-notebook-setup, include=FALSE}
+knitr::opts_chunk$set(
+    echo = TRUE,
+    error = FALSE,
+    cache = FALSE,
+    message = FALSE,
+    warning = FALSE,
+    comment = NA
+)
+
+options(pillar.width = Inf)
+```
+
+## Worked Example 1 — K-Means Clustering
+
+### Marketing Context and Analytical Objective
+
+A retailer wants to better understand its customers and develop differentiated marketing strategies based on purchasing behavior. Rather than treating all customers similarly, the retailer wants to identify groups of customers with meaningful differences in their purchasing behavior.
+
+One commonly used approach to behavioral customer segmentation is **RFM**, which focuses on three dimensions of purchasing behavior:
+
+- **Recency (R):** How recently has the customer made a purchase?
+- **Frequency (F):** How frequently does the customer purchase?
+- **Monetary Value (M):** How much has the customer spent?
+
+Differences along these dimensions may have important implications for developing customer retention, reactivation, and development strategies.
+
+The **analytical objective** is to identify and characterize meaningful customer segments based on purchasing behavior to support the development of segment-specific marketing strategies.
+
+Additional customer characteristics will be used to profile the resulting segments and assess their managerial usefulness. Historical spending, however, should not be interpreted as a direct measure of customer profitability or future customer lifetime value.
+
+In this worked example, we will use K-Means Clustering. In the subsequent worked example, we will analyze the same customer data using Gaussian Mixture Models and consider how the differences between the two methods influence the resulting segments and managerial recommendations.
+
+### Step 1 — Prepare the Data and Specify the Analysis
+
+#### Understanding the Data
+
+The `customer_personality` dataset in the `MKT4320Data` package contains information on 2,179 customers and 27 variables. We will use these data to represent customers of the fictional JDMeyer Gourmet Market.
+
+The data include three broad categories of customer information:
+
+- **Customer characteristics:** Birth year, education, marital status, income, household composition, and enrollment date.
+- **Purchasing behavior:** Purchase recency, spending across six product categories, purchases across three channels, and discount purchases.
+- **Marketing engagement:** Website visits, acceptance of previous marketing campaigns, response to the most recent campaign, and customer complaints.
+
+These variables provide different types of information about customers. Our analytical objective will guide which variables are used to form customer segments and which are used to profile and characterize those segments.
+
+```{r segmentation-load-data}
+library(MKT4320Data)
+
+data(customer_personality)
+
+str(customer_personality)
+```
+
+#### Selecting Segmentation and Profiling Variables
+
+Our analytical objective is to identify customer segments based on purchasing behavior. Accordingly, we will use the three dimensions of RFM as our segmentation variables.
+
+| Segmentation Variable | Measurement |
+|:---|:---|
+| Recency | Number of days since the customer's last purchase |
+| Frequency | Total number of purchases across three purchasing channels |
+| Monetary Value | Total spending across six product categories |
+
+All three segmentation variables are quantitative and are suitable for the clustering methods used in our worked examples. Recency is already available in the dataset, while frequency and monetary value must be constructed by aggregating purchases across channels and spending across product categories, respectively.
+
+We will also examine selected profiling variables to better understand the resulting segments:
+
+- **Customer characteristics**
+    - Customer demographics (age, income, education, etc.)
+    - Household demographics (marital status, children, teenagers, etc.)
+- **Marketing engagement**
+    - Campaign response
+    - Website visits
+
+These variables will not be used to form the segments but may help characterize them and develop segment-specific marketing strategies.
+
+Additional variables, such as income, household composition, and purchasing-channel preferences, could also be examined if they help characterize the segments or inform marketing recommendations.
+
+The selection of both segmentation and profiling variables should be guided by the analytical objective rather than simply by the availability of data.
+
+#### Creating Segmentation Variables
+
+Recency is already available in the dataset. Frequency and monetary value are constructed by aggregating purchasing information for each customer.
+
+- **Frequency:** Sum of web, catalog, and store purchases.
+- **Monetary Value:** Sum of spending across the six product categories.
+
+Discount purchases are not included when calculating total purchase frequency because they may overlap with purchases recorded across the three purchasing channels.
+
+We use `mutate()` to create the two new variables while retaining the original customer information for subsequent segment profiling.
+
+```{r segmentation-create-variables}
+library(dplyr)
+
+customer_data <- customer_personality %>%
+    mutate(
+        frequency = web_purchases + catalog_purchases +
+            store_purchases,
+        spending = spend_wine + spend_fruit + spend_meat +
+            spend_fish + spend_sweets + spend_gold
+    )
+```
+
+We can examine the newly created segmentation variables for the first several customers.
+
+```{r segmentation-preview-variables}
+customer_data %>%
+    select(customer_id, recency, frequency, spending) %>%
+    head()
+```
+
+Each customer is now represented by three quantitative measures of purchasing behavior. Before estimating clustering solutions, we need to examine the characteristics of these variables and determine whether additional data preparation is appropriate.
+
+#### Examining Segmentation Variables
+
+Before estimating clustering solutions, we examine the segmentation variables to identify potential data quality concerns, differences in measurement scales, and distributional characteristics.
+
+```{r segmentation-descriptive-statistics}
+customer_data %>%
+    select(recency, frequency, spending) %>%
+    vtable::sumtable(add.median = TRUE)
+```
+
+**Key Observations**
+
+- All three segmentation variables have 2,179 nonmissing observations.
+- The variables differ substantially in their measurement scales and numerical variability, suggesting that standardization may be appropriate.
+- Mean spending is considerably higher than median spending, suggesting a positively skewed distribution.
+- The minimum purchase frequency is zero, which warrants further examination.
+
+We examine customers with zero recorded purchases to determine whether any additional data quality concerns are evident.
+
+```{r segmentation-zero-frequency}
+customer_data %>%
+    filter(frequency == 0) %>%
+    select(customer_id, recency, frequency, spending)
+```
+
+**Analytical Caution**
+
+Six customers have zero recorded purchases but positive spending. Although these observations warrant investigation, the available data documentation does not establish that the purchase counts and spending measures cover identical measurement periods. We will retain these observations rather than assume that they represent data errors.
+
+Next, we examine the distributions of the segmentation variables graphically.
+
+#### Examining the Distributions of Segmentation Variables
+
+Histograms allow us to examine the distributions of the segmentation variables and identify characteristics that may influence the clustering solutions.
+
+```{r segmentation-recency-distribution}
+library(ggplot2)
+
+ggplot(customer_data, aes(x = recency)) +
+    geom_histogram(binwidth = 5, boundary = -0.5) +
+    labs(x = "Recency (Days)",
+         y = "Number of Customers")
+```
+
+```{r segmentation-frequency-distribution}
+ggplot(customer_data, aes(x = frequency)) +
+    geom_histogram(binwidth = 1, boundary = -0.5) +
+    labs(x = "Purchase Frequency",
+         y = "Number of Customers")
+```
+
+```{r segmentation-spending-distribution}
+ggplot(customer_data, aes(x = spending)) +
+    geom_histogram(binwidth = 100, boundary = 0,
+                   closed = "left") +
+    labs(x = "Total Spending",
+         y = "Number of Customers")
+```
+
+**Key Observations**
+
+- Recency has an approximately uniform distribution.
+- Frequency has a concentration at lower purchase frequencies and a second, broader concentration at higher purchase frequencies.
+- Spending has a positively skewed distribution, with many customers exhibiting relatively low spending and fewer customers exhibiting high spending.
+
+The distribution of spending suggests that a logarithmic transformation may be appropriate. However, the decision to transform a variable should also consider how the transformation affects the representation of customer differences and the resulting clustering solutions.
+
+#### Examining Relationships Among Segmentation Variables
+
+When selecting segmentation variables, it is important to consider the extent to which the variables provide distinct or overlapping information about customers.
+
+A scatterplot matrix allows us to simultaneously examine the distributions of individual variables, the relationships between pairs of variables, and their correlation coefficients.
+
+```{r segmentation-variable-relationships}
+library(GGally)
+
+customer_data %>%
+    select(recency, frequency, spending) %>%
+    ggpairs(
+        upper = list(continuous = wrap("cor", stars = FALSE)),
+        lower = list(continuous = wrap("points", alpha = 0.3)),
+        diag = list(continuous = "barDiag")
+    )
+```
+
+**Key Observations**
+
+- Frequency and spending have a strong positive correlation of approximately 0.82.
+- Recency has virtually no linear relationship with either frequency or spending.
+- Despite the strong correlation, customers with similar purchase frequencies may exhibit substantially different levels of spending.
+
+**Analytical Caution**
+
+Including strongly correlated variables in a distance-based clustering analysis may give greater emphasis to the information shared by those variables. Standardization addresses differences in measurement scales but does not eliminate correlations among variables.
+
+We will retain all three segmentation variables because recency, frequency, and monetary value represent conceptually distinct and managerially relevant dimensions of purchasing behavior. However, we should recognize the relationship between frequency and spending when evaluating and interpreting the resulting segments.
+
+#### Transforming Segmentation Variables
+
+The positively skewed distribution of spending suggests that a logarithmic transformation may provide a more useful representation of differences in customer spending.
+
+We create a new variable using the following transformation:
+
+$$
+\text{Log Spending} = \ln(\text{Spending})
+$$
+
+The R function `log()` performs the natural log transformation. Because `spending` has only non-zero, positive values, we do not need to add 1 for the transformation.
+
+```{r segmentation-transform-spending}
+customer_data <- customer_data %>%
+    mutate(log_spending = log(spending))
+```
+
+We examine the distribution of the transformed variable.
+
+```{r segmentation-log-spending-distribution}
+ggplot(customer_data, aes(x = log_spending)) +
+    geom_histogram(binwidth = 0.25, boundary = 0,
+                   closed = "left") +
+    labs(x = "Log-Transformed Spending",
+         y = "Number of Customers")
+```
+
+**Key Observations**
+
+- The transformation reduces the positive skewness of spending.
+- Differences among high-spending customers are compressed, while greater relative emphasis is placed on differences among lower-spending customers.
+- The transformed distribution is not necessarily normal.
+
+We will use log-transformed spending when estimating the clustering solutions. However, we will retain the original spending variable for profiling and characterizing the segments because spending in its original units is more meaningful for managerial interpretation.
+
+#### Standardizing Segmentation Variables
+
+The segmentation variables differ in their measurement scales and numerical variability, even after transforming spending. We standardize the three variables using the `scale()` function in R so that each variable has a mean of zero and a standard deviation of one.
+
+```{r segmentation-standardize-variables}
+seg_data <- customer_data %>%
+    select(recency, frequency, log_spending) %>%
+    scale()
+```
+
+Note that rather than adding standardized variables to `customer_data`, we
+create a separate analytical object, `seg_data`, containing only
+the three standardized segmentation variables. This allows us to
+supply the appropriate variables directly to the clustering
+functions while retaining the complete customer information in
+`customer_data` for subsequent segment profiling and managerial
+interpretation.
+
+We can verify that the variables have been standardized appropriately by examining their means and standard deviations. We can use `psych::describe()` to easily get the summary statistics.
+
+```{r segmentation-verify-standardization}
+psych::describe(seg_data)
+```
+
+We can also examine the standardized values for the first several customers.
+
+```{r segmentation-preview-standardized-variables}
+head(seg_data) %>%
+    round(2)
+```
+
+Each standardized value represents the number of standard deviations that a customer's value is above or below the corresponding variable's mean. For example, the customer in row 1 has a purchase frequency 1.29 standard deviations above the mean.
+
+**Analytical Caution**
+
+Standardization places the segmentation variables on a common measurement scale. However, it does not eliminate correlations among variables or guarantee that each variable will have equal influence on segment formation.
+
+We will use `seg_data` to estimate the clustering solutions and retain `customer_data` for subsequent segment profiling and managerial interpretation.
+
+#### Specifying the Analytical Approach
+
+We will use K-Means Clustering to identify customer segments based on the three standardized segmentation variables contained in `seg_data`.
+
+| Analytical Decision | Specification |
+|:---|:---|
+| Clustering method | K-Means Clustering |
+| Segmentation variables | Recency, frequency, and log-transformed spending |
+| Data preparation | Standardized segmentation variables |
+| Distance measure | Squared Euclidean distance |
+| Number of clusters | Evaluate solutions with 2–8 clusters |
+
+Because the appropriate number of customer segments is not known in advance, we specify a range of candidate solutions to estimate and evaluate.
+
+```{r segmentation-specify-cluster-range}
+k_range <- 1:8
+```
+
+Although we are interested in solutions containing two or more clusters, we include the one-cluster solution as a baseline for evaluating the reduction in within-cluster sum of squares (WSS).
+
+The specified range provides a reasonable starting point for this analysis. The final number of segments will be determined by evaluating the statistical quality, stability, and managerial usefulness of the candidate clustering solutions.
+
+### Step 2 — Estimate Clustering Solutions
+
+#### Estimating K-Means Clustering Solutions
+
+We use the `kmeans()` function to estimate clustering solutions for each number of clusters in our specified range.
+
+Because K-Means may identify different solutions depending on the initial cluster centroids, we use multiple random starts. For each number of clusters, the function retains the solution with the lowest within-cluster sum of squares.
+
+```{r segmentation-estimate-kmeans}
+# Set the random seed for reproducibility
+set.seed(4320)
+
+# Estimate a clustering solution for each number of clusters
+km_fits <- lapply(k_range, function(k) {
+    kmeans(
+        seg_data,
+        centers = k,
+        nstart = 50,
+        iter.max = 100
+    )
+})
+
+# Name each solution by its number of clusters
+names(km_fits) <- k_range
+```
+
+The `km_fits` object is a list containing all eight estimated clustering solutions. Using a list allows us to retain and subsequently evaluate the results from each solution without having to re-estimate them.
+
+For example, `km_fits[["4"]]` refers to the four-cluster solution.
+
+Each estimated solution contains information about:
+
+- Customer cluster memberships
+- Cluster sizes
+- Cluster centroids
+- Within-cluster sum of squares (WSS)
+
+Having estimated the candidate clustering solutions, we now need to evaluate their statistical quality and managerial usefulness.
+
+### Step 3 — Evaluate and Select a Clustering Solution
+
+We evaluate the estimated K-Means solutions in two stages. First, we examine WSS and the average silhouette statistic for all fitted solutions to identify candidates that warrant further evaluation. Next, we examine cluster-level silhouette statistics, cluster stability, and managerial usefulness for the selected candidates.
+
+The instructor-supplied `kmeans_diagnostics()` helper organizes these repetitive calculations and produces tables and editable ggplot visualizations. It uses established R functions, including `cluster::silhouette()`, `stats::kmeans()`, and `mclust::adjustedRandIndex()`. The helper does not estimate the original solutions, select the final number of clusters, or make managerial judgments. Those decisions remain the responsibility of the analyst.
+
+Supply the list of estimated solutions (`fits`) and the exact data used in the calls to `stats::kmeans()` (`data`), in the same row and column order. When `candidates` is omitted, the helper returns overall screening diagnostics. When `candidates` is specified, it returns the detailed diagnostics for those cluster counts instead.
+
+The function definition is included in the Notebook's R Markdown source and runs before the calls below. It is not necessary to write the function from scratch.
+
+```{r segmentation-kmeans-diagnostics-helper, echo=FALSE}
+# MKT 4320 — K-Means diagnostics helper (development version)
+#
+# fits: a list of stats::kmeans() results, one per number of clusters.
+# data: the exact data used in the calls to stats::kmeans(),
+#       in the same row and column order.
+# candidates: NULL for initial screening; specify cluster counts for
+#             detailed evaluation and subsample stability.
+# B, sample_prop, seed: number, size, and seed of subsamples.
+# nstart, iter.max, algorithm: estimation settings for subsample fits;
+#                             use the same settings as the original fits.
+#
+# The helper never selects a solution or changes full-sample cluster
+# memberships. Segment profiles use centroids in the supplied data units.
+# Stability retains the original preprocessing; subsamples are not rescaled.
+# Required packages: cluster, ggplot2; mclust for detailed evaluation.
+#
+# Screening outputs: overall, elbow_plot, silhouette_plot (average).
+# Detailed outputs: by_cluster, profiles, stability_summary,
+# stability_results, stability_plot, subsamples. These modes are separate.
+
+kmeans_diagnostics <- function(
+    fits,
+    data,
+    candidates = NULL,
+    B = 20,
+    sample_prop = 0.80,
+    seed = 4320,
+    nstart = 50,
+    iter.max = 100,
+    algorithm = "Hartigan-Wong"
+) {
+
+    # Check that the supplied fits and prepared data are compatible.
+    if (!is.list(fits) || length(fits) == 0L ||
+        !all(vapply(fits, inherits, logical(1), "kmeans"))) {
+        stop("fits must be a nonempty list of kmeans() results.")
+    }
+
+    data <- as.matrix(data)
+
+    if (!is.numeric(data) || nrow(data) < 2L || ncol(data) < 1L ||
+        any(!is.finite(data))) {
+        stop("data must be a finite numeric matrix or data frame.")
+    }
+
+    ks <- vapply(fits, function(m) as.integer(nrow(m$centers)),
+                 integer(1))
+
+    if (anyDuplicated(ks)) {
+        stop("Supply only one fitted solution per number of clusters.")
+    }
+
+    # Identify each fit by its number of clusters, not its original name.
+    fits <- fits[order(ks)]
+    ks <- sort(ks)
+    names(fits) <- as.character(ks)
+    n <- nrow(data)
+
+    if (!is.null(candidates)) {
+        if (!is.numeric(candidates) || length(candidates) == 0L ||
+            anyNA(candidates) || any(!is.finite(candidates)) ||
+            any(candidates != floor(candidates)) ||
+            any(candidates < 2) || any(!candidates %in% ks)) {
+            stop("candidates must be fitted numbers of clusters (k >= 2).")
+        }
+
+        candidates <- sort(unique(as.integer(candidates)))
+    }
+
+    # Restrict calculations to the selected mode's solutions.
+    evaluated_ks <- if (is.null(candidates)) ks else candidates
+
+    for (k in evaluated_ks) {
+        m <- fits[[as.character(k)]]
+
+        if (length(m$cluster) != n || ncol(m$centers) != ncol(data) ||
+            anyNA(m$cluster) || any(!m$cluster %in% seq_len(k)) ||
+            any(!is.finite(m$centers)) ||
+            !identical(as.integer(m$size), tabulate(m$cluster, k))) {
+            stop("Fit for k = ", k, " is incompatible with data.")
+        }
+
+        if (!is.null(colnames(data)) && !is.null(colnames(m$centers)) &&
+            !identical(colnames(data), colnames(m$centers))) {
+            stop("Variable order differs between data and fit for k = ", k, ".")
+        }
+
+        # Check the stored WSS against the supplied matrix and assignments.
+        wss_check <- sum((data - m$centers[m$cluster, , drop = FALSE])^2)
+
+        if (!isTRUE(all.equal(wss_check, m$tot.withinss,
+                              tolerance = 1e-6))) {
+            stop("WSS mismatch for k = ", k,
+                 ". Check the variables and row order of data.")
+        }
+    }
+
+    if (!requireNamespace("cluster", quietly = TRUE) ||
+        !requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Install the cluster and ggplot2 packages.")
+    }
+
+
+    # Calculate silhouette widths only for the solutions being evaluated.
+    sil_ks <- evaluated_ks[evaluated_ks > 1L]
+    sil_objects <- setNames(vector("list", length(sil_ks)),
+                            as.character(sil_ks))
+
+    if (length(sil_ks) > 0L) {
+        seg_dist <- stats::dist(data)
+
+        for (k in sil_ks) {
+            sil_objects[[as.character(k)]] <- cluster::silhouette(
+                fits[[as.character(k)]]$cluster,
+                seg_dist
+            )
+        }
+    }
+
+    # Initial evaluation: overall WSS and average silhouette statistic.
+    # Return screening results only when no candidates have been specified.
+    if (is.null(candidates)) {
+
+        overall <- data.frame(
+            clusters = ks,
+            WSS = vapply(fits, function(m) m$tot.withinss, numeric(1)),
+            silhouette = NA_real_,
+            row.names = NULL
+        )
+
+        for (k in sil_ks) {
+            overall$silhouette[overall$clusters == k] <-
+                mean(sil_objects[[as.character(k)]][, "sil_width"])
+        }
+
+        elbow_plot <- ggplot2::ggplot(
+            overall, ggplot2::aes(x = clusters, y = WSS)
+        ) +
+            ggplot2::geom_line() +
+            ggplot2::geom_point() +
+            ggplot2::scale_x_continuous(breaks = ks) +
+            ggplot2::labs(x = "Number of Clusters",
+                          y = "Within-Cluster Sum of Squares (WSS)")
+
+        silhouette_plot <- NULL
+
+        if (length(sil_ks) > 0L) {
+            silhouette_plot <- ggplot2::ggplot(
+                overall[overall$clusters > 1L, , drop = FALSE],
+                ggplot2::aes(x = clusters, y = silhouette)
+            ) +
+                ggplot2::geom_line() +
+                ggplot2::geom_point() +
+                ggplot2::scale_x_continuous(breaks = sil_ks) +
+                ggplot2::labs(x = "Number of Clusters",
+                              y = "Average Silhouette Statistic")
+        }
+
+        return(list(
+            overall = overall,
+            elbow_plot = elbow_plot,
+            silhouette_plot = silhouette_plot
+        ))
+    }
+
+    # Detailed evaluation is independent of screening outputs.
+    out <- list()
+
+    # Detailed evaluation: cluster-level silhouette statistics.
+    by_cluster <- lapply(candidates, function(k) {
+        sil <- as.data.frame(sil_objects[[as.character(k)]])
+        widths <- split(sil$sil_width,
+                        factor(sil$cluster, levels = seq_len(k)))
+
+        data.frame(
+            clusters = k,
+            cluster = seq_len(k),
+            mean_sil = vapply(widths, mean, numeric(1)),
+            sd_sil = vapply(widths, stats::sd, numeric(1)),
+            pct_negative = 100 * vapply(
+                widths, function(w) mean(w < 0), numeric(1)
+            ),
+            row.names = NULL
+        )
+    })
+
+    out$by_cluster <- do.call(rbind, by_cluster)
+    rownames(out$by_cluster) <- NULL
+
+    # Segment profiles: sizes and cluster centroids in the supplied data units.
+    profiles <- lapply(candidates, function(k) {
+        fit <- fits[[as.character(k)]]
+
+        data.frame(
+            clusters = k,
+            cluster = seq_len(k),
+            n = as.integer(fit$size),
+            pct = 100 * fit$size / n,
+            as.data.frame(fit$centers),
+            row.names = NULL,
+            check.names = FALSE
+        )
+    })
+
+    out$profiles <- do.call(rbind, profiles)
+    rownames(out$profiles) <- NULL
+
+    # Stability: use the same random subsamples for all candidates.
+    if (!requireNamespace("mclust", quietly = TRUE)) {
+        stop("Install the mclust package for stability analysis.")
+    }
+
+    is_whole <- function(z, minimum = 1) {
+        is.numeric(z) && length(z) == 1L &&
+            is.finite(z) && z >= minimum && z == floor(z)
+    }
+
+    if (!is_whole(B, 2) || !is_whole(nstart) || !is_whole(iter.max) ||
+        !is_whole(seed, 0) || seed + B > .Machine$integer.max ||
+        !is.numeric(sample_prop) || length(sample_prop) != 1L ||
+        !is.finite(sample_prop) || sample_prop <= 0 || sample_prop >= 1) {
+        stop("Check B, sample_prop, seed, nstart, and iter.max.")
+    }
+
+    algorithm <- match.arg(
+        algorithm, c("Hartigan-Wong", "Lloyd", "Forgy", "MacQueen")
+    )
+
+    sample_size <- floor(sample_prop * n)
+
+    if (sample_size <= max(candidates)) {
+        stop("Subsamples must contain more customers than the largest k.")
+    }
+
+    set.seed(seed)
+
+    subsamples <- replicate(
+        B,
+        sample.int(n, size = sample_size),
+        simplify = FALSE
+    )
+
+    stability_results <- data.frame(
+        repetition = rep(seq_len(B), each = length(candidates)),
+        clusters = rep(candidates, times = B),
+        ARI = NA_real_
+    )
+
+    for (b in seq_len(B)) {
+
+        idx <- subsamples[[b]]
+
+        # Retain the original preprocessing and measurement units.
+        x <- data[idx, , drop = FALSE]
+
+        # Match the seed sequence used in the original worked example.
+        set.seed(seed + b)
+
+        for (j in seq_along(candidates)) {
+            k <- candidates[j]
+
+            fit <- stats::kmeans(
+                x,
+                centers = k,
+                nstart = nstart,
+                iter.max = iter.max,
+                algorithm = algorithm
+            )
+
+            if (length(fit$ifault) == 1L && !is.na(fit$ifault) &&
+                fit$ifault != 0L) {
+                warning("Check kmeans() estimation for subsample ", b,
+                        ", k = ", k, " (ifault = ", fit$ifault, ").",
+                        call. = FALSE)
+            }
+
+            # Compare assignments of the same customers, irrespective of
+            # differences in arbitrary cluster numbering.
+            stability_results$ARI[(b - 1L) * length(candidates) + j] <-
+                mclust::adjustedRandIndex(
+                    fits[[as.character(k)]]$cluster[idx],
+                    fit$cluster
+                )
+        }
+    }
+
+    stable_by_k <- split(stability_results$ARI,
+                         factor(stability_results$clusters,
+                                levels = candidates))
+
+    stability_summary <- data.frame(
+        clusters = candidates,
+        mean_ARI = vapply(stable_by_k, mean, numeric(1)),
+        median_ARI = vapply(stable_by_k, stats::median, numeric(1)),
+        sd_ARI = vapply(stable_by_k, stats::sd, numeric(1)),
+        min_ARI = vapply(stable_by_k, min, numeric(1)),
+        max_ARI = vapply(stable_by_k, max, numeric(1)),
+        row.names = NULL
+    )
+
+    stability_plot <- ggplot2::ggplot(
+        stability_results,
+        ggplot2::aes(x = factor(clusters), y = ARI)
+    ) +
+        ggplot2::geom_boxplot(outlier.shape = NA) +
+        ggplot2::geom_jitter(width = 0.10, height = 0, alpha = 0.5) +
+        ggplot2::labs(x = "Number of Clusters",
+                      y = "Adjusted Rand Index")
+
+    out$stability_summary <- stability_summary
+    out$stability_results <- stability_results
+    out$stability_plot <- stability_plot
+    # Retain the sampled row indices for reproducibility and GMM comparisons.
+    out$subsamples <- subsamples
+
+    out
+}
+```
+
+#### Evaluating WSS — The Elbow Method
+
+We begin by examining the reduction in within-cluster sum of squares (WSS) as the number of clusters increases. We call the helper without specifying `candidates` to obtain the overall diagnostic results for all eight fitted solutions.
+
+```{r segmentation-kmeans-screening}
+km_diag <- kmeans_diagnostics(
+    fits = km_fits,
+    data = seg_data
+)
+
+km_diag$overall
+```
+
+The diagnostic table includes WSS and the average silhouette statistic for each solution. We examine the elbow plot to identify potential points of diminishing improvement in within-cluster homogeneity.
+
+```{r segmentation-kmeans-elbow-plot}
+km_diag$elbow_plot
+```
+
+**Key Observations**
+
+- The largest reduction in WSS occurs when increasing the number of clusters from one to two.
+- WSS continues to decrease substantially through four clusters.
+- Subsequent increases in the number of clusters produce smaller reductions in WSS.
+
+The elbow plot suggests that solutions containing two to four clusters warrant further investigation.
+
+**Analytical Caution**
+
+WSS alone does not provide sufficient evidence for selecting the final clustering solution. It generally decreases as additional clusters are included, even if those additional clusters do not represent meaningful customer segments.
+
+#### Evaluating Cluster Separation — Silhouette Statistic
+
+We examine the average silhouette statistic to evaluate both within-cluster homogeneity and separation between clusters. The helper calculates Euclidean distances using the supplied segmentation data and obtains the average silhouette statistic for each fitted solution containing two or more clusters.
+
+The silhouette statistic is not defined for the one-cluster solution because there are no other clusters with which to compare customer assignments.
+
+The resulting statistic ranges from -1 to +1.
+
+| Silhouette value | Interpretation |
+|:--|:--|
+| Approaching +1 | The observation fits well within its assigned cluster and is well separated from other clusters. |
+| Near 0 | The observation has relatively ambiguous cluster membership. |
+| Negative | The observation is, on average, closer to another cluster than to its assigned cluster. |
+
+The **Average Silhouette Statistic** is calculated by averaging the silhouette values across all observations. Higher values generally indicate better cluster compactness and separation.
+
+```{r segmentation-kmeans-silhouette-plot}
+km_diag$silhouette_plot
+```
+
+**Key Observations**
+
+- The two-cluster solution has the highest average silhouette statistic (0.449).
+- The three- and four-cluster solutions have relatively similar average silhouette statistics (0.408 and 0.402, respectively).
+- Solutions containing more than four clusters generally exhibit weaker separation.
+
+Although the two-cluster solution provides the strongest overall separation, the three- and four-cluster solutions may reveal additional managerially useful differences among customers.
+
+Considering both WSS and the silhouette statistic, we will continue evaluating the two-, three-, and four-cluster solutions. We use the helper a second time, specifying these candidates and the settings for the stability analysis.
+
+```{r segmentation-kmeans-detailed-diagnostics}
+km_candidates <- kmeans_diagnostics(
+    fits = km_fits,
+    data = seg_data,
+    candidates = 2:4)
+```
+
+This call performs the detailed analyses for the specified candidates. It does not reproduce the overall screening table or plots. We examine each of the returned diagnostic results separately below.
+
+#### Cluster-Level Silhouette Diagnostics
+
+The overall average silhouette statistic may conceal differences
+in the quality of individual clusters and customer assignments.
+We examine three summary statistics for each cluster:
+
+- **Mean silhouette (`mean_sil`):** Average silhouette value of customers within the cluster.
+- **Standard deviation (`sd_sil`):** Variability in silhouette values among customers within the cluster.
+- **Percentage negative (`pct_negative`):** Percentage of customers whose average distance to the nearest alternative cluster is smaller than their average distance to their assigned cluster.
+
+These summary statistics provide a useful alternative to individual-customer silhouette plots, particularly when analyzing large customer datasets.
+
+```{r segmentation-kmeans-cluster-level-silhouette}
+km_candidates$by_cluster
+```
+
+**Key Observations**
+
+- The two-cluster solution exhibits the strongest overall separation, with no negative silhouette values.
+- Cluster 2 of the three-cluster solution has the highest average silhouette within that solution, but also the highest percentage of negative silhouette values (3.23%).
+- The four-cluster solution exhibits relatively similar average silhouette values across clusters, with few negative silhouette values (at most approximately 2% in any cluster).
+
+The cluster-level diagnostics do not reveal substantial concerns that would justify eliminating any of the three candidate solutions.
+
+#### Evaluating Cluster Stability
+
+We evaluate cluster stability to determine whether the candidate clustering solutions are sensitive to changes in the customers included in the analysis.
+
+In the detailed helper call, `B = 20` and `sample_prop = 0.80` specify 20 random subsamples, each containing 80% of the customers sampled without replacement (1,743 customers per subsample). The same subsamples are used to evaluate each candidate solution.
+
+For each subsample, the helper re-estimates the two-, three-, and four-cluster solutions using the same K-Means estimation settings as the corresponding full-sample fits. We retain the original preprocessing: the subsamples contain rows from `seg_data` without further standardization. The helper calculates the Adjusted Rand Index (ARI) by comparing the resulting cluster memberships with those of the same customers in the corresponding full-sample solution.
+
+The **Adjusted Rand Index (ARI)** measures agreement between
+two clustering solutions while accounting for arbitrary
+cluster labels and agreement expected by chance. An ARI of 1 indicates identical groupings (regardless of cluster numbering); an ARI near zero indicates agreement expected by chance, and a negative ARI indicates less agreement than expected by chance.
+
+When using repeated subsampling, we can use guidelines adapted from Steinley (2004) to help interpret the average ARI.
+
+| Average ARI | Stability | Managerial Assessment |
+|:---|:---|:---|
+| $\ge0.90$ | Excellent | Very high agreement across subsamples |
+| $0.80\text{ to }<0.90$ | Good | Strong agreement across subsamples |
+| $0.65\text{ to }<0.80$ | Moderate | Some sensitivity to changes in the data |
+| $<0.65$ | Poor | Substantial concerns about reproducibility |
+
+Higher ARI values indicate greater agreement between the
+clustering solutions. Higher and more consistent ARI values
+across repeated subsamples provide evidence of greater
+cluster stability.
+
+When evaluating stability, consider both the typical ARI
+and the variability of ARI values across subsamples.
+
+**Analytical Caution**
+
+These interpretation guidelines are adapted from Steinley (2004)
+and should be treated as heuristics rather than strict
+decision rules. An excellent average ARI does not necessarily
+mean that every subsample produces a stable solution.
+
+Consider both the average ARI and the variability across
+subsamples when assessing cluster stability.
+
+We examine the summary of the stability results across the 20 subsamples.
+
+```{r segmentation-kmeans-stability-summary}
+km_candidates$stability_summary
+```
+
+We can also visualize the distribution of ARI values for each clustering solution.
+
+```{r segmentation-kmeans-stability-plot}
+km_candidates$stability_plot
+```
+
+**Analytical Caution**
+
+The vertical axis of the boxplot covers a relatively narrow range of ARI values, making relatively small differences in stability appear more substantial.
+
+Although the two-cluster solution exhibits greater stability, all three solutions demonstrate very high agreement with their respective full-sample solutions. Examine the actual ARI values and their variability rather than relying on the visual differences alone.
+
+**Key Observations**
+
+- The two-cluster solution exhibits the greatest stability (mean ARI = 0.994).
+- The three- and four-cluster solutions exhibit somewhat greater variability, but their mean ARI values are also high (0.984 and 0.966, respectively).
+- All three solutions exhibit excellent stability based on our average ARI guidelines. Even the lowest individual ARI across the three candidates is approximately 0.930.
+
+Stability does not provide a compelling reason to eliminate any of the three candidate solutions.
+
+Higher and more consistently high ARI values provide greater evidence of cluster stability. However, stability alone does not establish that a clustering solution is managerially useful.
+
+#### Evaluating Managerial Usefulness
+
+The statistical diagnostics indicate that solutions containing two, three, or four clusters are viable candidates. All three exhibit excellent stability based on the ARI guidelines.
+
+We now examine segment sizes and differences in purchasing behavior to determine whether increasing the number of segments provides additional managerial value. The helper returns segment sizes, percentages of customers, and the centroids for each candidate clustering solution.
+
+```{r segmentation-kmeans-compare-segments}
+km_candidates$profiles
+```
+
+Because we supplied the standardized segmentation data to the helper, the centroids represent the means of standardized recency, frequency, and log-transformed spending within each cluster. Positive and negative values indicate that a cluster's mean is above or below the corresponding overall mean; values farther from zero reflect larger differences. A negative recency value indicates more recent purchasing activity.
+
+The standardized profiles facilitate comparison across the three segmentation variables and candidate solutions. We will examine the original-unit profiles for the selected solution in Step 4.
+
+**Key Observations**
+
+- The two-cluster solution primarily distinguishes customers according to purchase frequency and spending, with virtually no differentiation based on recency.
+- The three-cluster solution provides additional differentiation between more-recent and less-recent customers with higher purchasing activity.
+- The four-cluster solution differentiates more-recent and less-recent customers at both higher and lower levels of purchasing activity.
+- All four segments in the four-cluster solution represent substantial portions of the customer base, ranging from approximately 22% to 28%.
+
+**Analytical Caution**
+
+The two-, three-, and four-cluster solutions were estimated independently; a cluster in one solution is not necessarily a subdivision of a particular cluster in another solution.
+
+Additional clusters do not necessarily result in a more useful segmentation solution. The benefits of identifying additional segments should be weighed against the complexity and cost of developing and implementing differentiated marketing strategies.
+
+#### Selecting a Clustering Solution
+
+We consider the statistical quality, stability, and managerial usefulness of the three candidate clustering solutions.
+
+| Evaluation Criteria | 2 Clusters | 3 Clusters | 4 Clusters |
+|:---|---:|---:|---:|
+| WSS | 3,195 | 2,249 | 1,558 |
+| Average silhouette | 0.449 | 0.408 | 0.402 |
+| Average ARI | 0.994 | 0.984 | 0.966 |
+| Stability | Excellent | Excellent | Excellent |
+| Segment sizes | 45–55% | 29–41% | 22–28% |
+| Behavioral differentiation | Limited | Greater | Greatest |
+
+Although the two-cluster solution exhibits the strongest statistical separation and stability, the four-cluster solution provides more managerially meaningful distinctions among customers.
+
+**Selected Solution: Four Clusters**
+
+The four-cluster solution provides an appropriate balance between
+statistical quality and managerial usefulness. It exhibits
+excellent stability, contains four substantial customer segments,
+and differentiates customers based on both purchasing activity
+and recency.
+
+These additional distinctions provide greater opportunities for
+developing differentiated customer retention, reactivation,
+and development strategies.
+
+The selected solution is not necessarily the only reasonable solution. A retailer with more limited resources for implementing segment-specific marketing strategies might prefer a simpler segmentation solution.
+
+We retain the selected four-cluster solution for subsequent interpretation and profiling.
+
+```{r segmentation-select-kmeans-solution}
+km_final <- km_fits[["4"]]
+```
+
+### Step 4 — Interpret the Results
+
+#### Characterizing the Selected Segments
+
+Having selected the four-cluster solution, we add the resulting
+cluster memberships to the customer dataset. This allows us
+to examine the characteristics of customers assigned to each
+cluster.
+
+```{r segmentation-assign-kmeans-memberships}
+customer_data <- customer_data %>%
+    mutate(
+        km_cluster = factor(km_final$cluster)
+    )
+```
+
+We begin by characterizing the segments using the variables
+that were used to form them. We can examine these characteristics
+using both the original measurement units and standardized values.
+
+**Segment Profiles in Original Units**
+
+In Step 3, we compared candidate solutions using segment sizes and standardized centroids. We now calculate the profiles of our selected four-cluster solution using the original measurement units retained in `customer_data`. This includes the original spending variable. We calculate the arithmetic mean of spending directly rather than back-transforming a log-spending centroid, which would yield a geometric mean instead.
+
+```{r segmentation-kmeans-original-profile}
+km_profile <- customer_data %>%
+    group_by(km_cluster) %>%
+    summarise(
+        n = n(),
+        recency = mean(recency),
+        frequency = mean(frequency),
+        spending = mean(spending),
+        .groups = "drop"
+    ) %>%
+    mutate(pct = 100 * n / sum(n)) %>%
+    select(km_cluster, n, pct, recency, frequency, spending)
+
+km_profile
+```
+
+Examining segment profiles in their original measurement units
+facilitates managerial interpretation. For example, we can
+directly compare the number of days since customers last
+purchased, their purchase frequency, and their spending.
+
+**Standardized Segment Profiles**
+
+Although the original measurement units are managerially
+meaningful, differences in measurement scales make it difficult
+to directly compare the segmentation variables in a single
+visualization.
+
+The cluster centroids represent the average standardized values
+of the variables used to form each cluster. We can extract
+these centroids and construct a standardized segment profile
+plot.
+
+```{r segmentation-kmeans-centroid-profile}
+library(tidyr)
+
+km_centroids <- as.data.frame(km_final$centers) %>%
+    tibble::rownames_to_column("cluster") %>%
+    pivot_longer(
+        cols = -cluster,
+        names_to = "variable",
+        values_to = "mean_z"
+    ) %>%
+    mutate(
+        variable = factor(
+            variable,
+            levels = c("recency", "frequency", "log_spending"),
+            labels = c("Recency", "Frequency", "Log Spending")
+        )
+    )
+
+ggplot(
+    km_centroids,
+    aes(x = cluster, y = mean_z, fill = variable)
+) +
+    geom_col(position = "dodge") +
+    geom_hline(yintercept = 0, linetype = "dashed") +
+    labs(x = "Cluster",
+         y = "Standardized Mean",
+         fill = "Segmentation Variable")
+```
+
+In the standardized profile plot:
+
+- Positive values indicate that the cluster mean is above the
+  overall mean of the corresponding variable.
+- Negative values indicate that the cluster mean is below the
+  overall mean of the corresponding variable.
+- Values farther from zero indicate greater differences from
+  the overall customer population on that variable.
+
+Examining both types of segment profiles is beneficial.
+The original-unit profiles communicate the magnitude of customer
+differences in managerially meaningful terms, while the
+standardized profiles make it easier to identify the
+distinguishing characteristics of each segment relative to the
+overall customer population.
+
+**Analytical Caution**
+
+Positive standardized values should not automatically be
+interpreted as favorable characteristics. For example, a
+positive standardized recency value indicates that customers
+have gone longer than average without making a purchase.
+
+Also, the standardized spending profiles are based on
+log-transformed spending, because this is the variable used
+to estimate the clustering solution. The original-unit profiles
+describe actual spending amounts.
+
+**Key Observations**
+
+The four clusters can be characterized according to two broad
+dimensions of purchasing behavior: purchasing activity and
+purchase recency.
+
+| Cluster | Distinguishing Characteristics |
+|:---|:---|
+| 1 | Less-recent purchases and lower purchasing activity |
+| 2 | More-recent purchases and higher purchasing activity |
+| 3 | Less-recent purchases and higher purchasing activity |
+| 4 | More-recent purchases and lower purchasing activity |
+
+Clusters 2 and 3 exhibit relatively high purchase frequency
+and spending but differ substantially in recency. Clusters 1
+and 4 exhibit relatively low purchase frequency and spending
+but also differ substantially in recency.
+
+These characteristics provide an initial understanding of the
+four segments. We will now examine additional customer
+information to develop more comprehensive segment profiles.
+
+#### Profiling Segments: Customer and Household Demographics
+
+Having characterized the segments using the variables that were
+used to form them, we now examine additional customer
+characteristics to better understand the members of each segment.
+
+We begin by examining customer and household demographics,
+including age, household income, and the presence of children
+and teenagers in the household.
+
+Because the dataset contains birth year rather than age, we
+calculate approximate customer age using 2014 as a historical
+reference year.
+
+We examine median age and median household income because
+both variables contain potentially extreme observations.
+
+In our instructional adaptation of the data, children and
+teenagers are represented as categorical variables with three
+levels: None, 1, and 2+. We calculate the percentage of
+customers in each segment whose households include children
+or teenagers.
+
+```{r segmentation-kmeans-demographic-profiles}
+km_demographics <- customer_data %>%
+    mutate(age = 2014 - birth_year) %>%
+    group_by(km_cluster) %>%
+    summarise(
+        median_age = median(age, na.rm = TRUE),
+        median_income = median(income, na.rm = TRUE),
+        pct_children = 100 * mean(children != "None"),
+        pct_teenagers = 100 * mean(teenagers != "None"),
+        .groups = "drop"
+    )
+
+km_demographics
+```
+
+**Key Observations**
+
+- Higher-activity customers (Clusters 2 and 3) have substantially
+  higher median household incomes than lower-activity customers
+  (Clusters 1 and 4).
+
+- Approximately 75% of lower-activity customers have children
+  in their households, compared with approximately 15% of
+  higher-activity customers.
+
+- Higher-activity customers tend to be somewhat older, although
+  the differences in median age are relatively modest.
+
+- The presence of teenagers provides relatively little
+  differentiation among the four segments.
+
+Overall, customer and household demographics appear to
+differentiate segments primarily according to purchasing
+activity rather than purchase recency.
+
+**Analytical Caution**
+
+The original data documentation does not establish the
+precise age ranges or whether household member counts are
+top-coded. Our instructional adaptation assumes that
+children are aged 12 or younger, teenagers are aged 13–19,
+and a recorded value of 2 represents two or more household
+members in the corresponding age category.
+
+These assumptions are reflected in the categorical coding
+of the variables. Percentages describing the presence of
+children and teenagers avoid relying on exact household
+member counts.
+
+Because demographic variables were not used to form the
+segments, substantial differences across segments are not
+guaranteed. The observed relationships also do not establish
+that demographic characteristics cause differences in
+purchasing behavior.
+
+#### Profiling Segments: Education and Marital Status
+
+We can further characterize the segments by examining
+customers' education and marital status.
+
+Because these variables are categorical, we examine
+percentage distributions rather than means. Calculating
+percentages within each segment allows us to compare
+segments of different sizes.
+
+We also examine the percentage distributions across the
+overall customer base to provide a benchmark for
+interpreting the individual segment profiles.
+
+**Education**
+
+```{r segmentation-kmeans-education-profile}
+education_table <- table(
+    customer_data$education,
+    customer_data$km_cluster
+)
+
+round(
+    100 * cbind(
+        Overall = prop.table(table(customer_data$education)),
+        prop.table(education_table, margin = 2)
+    ),
+    1
+)
+```
+
+**Marital Status**
+
+```{r segmentation-kmeans-marital-status-profile}
+marital_table <- table(
+    customer_data$marital_status,
+    customer_data$km_cluster
+)
+
+round(
+    100 * cbind(
+        Overall = prop.table(table(customer_data$marital_status)),
+        prop.table(marital_table, margin = 2)
+    ),
+    1
+)
+```
+
+The argument `margin = 2` in `prop.table()` calculates
+proportions within each column of the frequency table.
+Because the columns represent clusters, the resulting
+percentages describe the distribution of customers within
+each segment.
+
+**Key Observations**
+
+- Bachelor's degrees are the most prevalent education category
+  across all four segments, accounting for approximately half
+  of each segment.
+
+- Higher-activity customers (Clusters 2 and 3) are somewhat
+  more likely to hold a PhD than lower-activity customers
+  (Clusters 1 and 4).
+
+- Marital status distributions are generally similar across
+  segments, with relatively modest differences among the
+  individual categories.
+
+Overall, education and marital status provide relatively
+little additional differentiation among the segments compared
+with household income and the presence of children.
+
+**Analytical Caution**
+
+Not every profiling variable will reveal managerially
+meaningful differences among customer segments. Relatively
+similar profiles may indicate that a characteristic provides
+limited additional insight for developing differentiated
+marketing strategies.
+
+Avoid overstating small descriptive differences or developing
+segment labels and recommendations around characteristics
+that provide little meaningful differentiation.
+
+#### Profiling Segments: Marketing Engagement
+
+In addition to examining customer and household demographics,
+we can profile the segments using measures of marketing
+engagement.
+
+We examine two variables:
+
+- **Website visits:** Number of visits to the company's
+  website during the most recent month.
+- **Campaign response:** Whether the customer accepted
+  the offer associated with the most recent marketing campaign.
+
+We calculate average monthly website visits and campaign
+response rates for each segment and for the overall
+customer base.
+
+```{r segmentation-kmeans-engagement-profile}
+km_engagement <- customer_data %>%
+    group_by(km_cluster) %>%
+    summarise(
+        mean_web_visits = mean(web_visits_month),
+        response_rate = 100 * mean(response == "Yes"),
+        .groups = "drop"
+    ) %>%
+    mutate(segment = as.character(km_cluster)) %>%
+    select(segment, mean_web_visits, response_rate)
+
+km_engagement <- bind_rows(
+    customer_data %>%
+        summarise(
+            segment = "Overall",
+            mean_web_visits = mean(web_visits_month),
+            response_rate = 100 * mean(response == "Yes")
+        ),
+    km_engagement
+)
+
+km_engagement
+```
+
+These measures provide complementary perspectives on
+marketing engagement. Website visits reflect digital activity,
+whereas campaign response reflects customers' acceptance of
+a specific marketing offer.
+
+**Key Observations**
+
+- Lower-activity customers (Clusters 1 and 4) visit the
+  website more frequently than higher-activity customers
+  (Clusters 2 and 3).
+
+- Cluster 2, characterized by more-recent purchases and
+  higher purchasing activity, exhibits the highest
+  campaign response rate (26.4%).
+
+- Cluster 1, characterized by less-recent purchases and
+  lower purchasing activity, exhibits the lowest
+  campaign response rate (4.0%).
+
+Website visits and campaign response therefore provide
+different insights into customer engagement.
+
+**Analytical Caution**
+
+More frequent website visits do not necessarily indicate
+greater purchasing activity or receptiveness to marketing
+campaigns. The available data do not establish why
+customers visit the website.
+
+Similarly, historical campaign response rates do not
+necessarily indicate how customers will respond to future
+campaigns or alternative marketing offers.
+
+#### Putting It All Together
+
+Having characterized and profiled the four customer segments,
+we can integrate our findings to develop a more comprehensive
+understanding of each segment.
+
+The segmentation variables distinguish customers along two
+broad dimensions of purchasing behavior: purchasing activity
+and purchase recency. The profiling variables provide
+additional insights into customer demographics, household
+composition, and marketing engagement.
+
+| Characteristic | Cluster 1 | Cluster 2 | Cluster 3 | Cluster 4 |
+|:---|---:|---:|---:|---:|
+| Segment Size | 22.9% | 27.2% | 28.3% | 21.7% |
+| Purchasing Activity | Lower | Higher | Higher | Lower |
+| Purchase Recency | Less Recent | More Recent | Less Recent | More Recent |
+| Median Household Income | \$36,287 | \$65,996 | \$67,023 | \$34,040 |
+| Households with Children | 73.9% | 16.0% | 14.6% | 75.5% |
+| Mean Monthly Website Visits | 6.3 | 4.5 | 4.3 | 6.5 |
+| Campaign Response Rate | 4.0% | 26.4% | 14.1% | 14.0% |
+
+**Key Observations**
+
+- Purchasing activity provides an important basis for
+  distinguishing the demographic and digital engagement
+  characteristics of the segments.
+
+- Purchase recency provides additional differentiation in
+  historical campaign response at both levels of purchasing
+  activity.
+
+- Some profiling variables provide substantially more
+  insight into customer differences than others.
+
+Together, the segmentation and profiling results provide
+a more comprehensive understanding of the customer segments
+than either set of variables would provide individually.
+
+Based on these findings, we assign descriptive names to the
+four segments.
+
+| Cluster | Segment Name |
+|:---|:---|
+| 1 | Hibernators |
+| 2 | Champions |
+| 3 | Sleeping Giants |
+| 4 | Active Lightweights |
+
+**Analytical Caution**
+
+Memorable segment names can help communicate analytical
+findings to managers and facilitate the development of
+segment-specific marketing strategies.
+
+However, segment names should be grounded in observed
+customer characteristics. Avoid interpreting them as
+evidence of unmeasured characteristics, motivations,
+or future behavior.
+
+For example, identifying a segment as Sleeping Giants
+highlights a potential retention concern but does not
+establish that these customers are likely to defect.
+
+These integrated segment profiles provide the foundation
+for developing evidence-based marketing recommendations.
+
+### Step 5 — Developing Managerial Recommendations
+
+#### Developing Segment-Specific Marketing Strategies
+
+The objective of customer segmentation is not simply to
+identify groups of similar customers but to use those
+insights to support better marketing decisions.
+
+Based on the characteristics and profiles of the four
+customer segments, JDMeyer Gourmet Market could consider
+the following differentiated marketing strategies.
+
+**Champions — Customer Retention**
+
+Champions exhibit high purchasing activity, relatively
+recent purchases, and the highest historical campaign
+response rate. Management could focus on maintaining
+these customer relationships through personalized product
+recommendations, recognition, and exclusive customer
+benefits. Expensive promotional incentives may not always
+be necessary to encourage purchases among these customers.
+
+**Sleeping Giants — Priority Reactivation**
+
+Sleeping Giants have demonstrated substantial historical
+purchasing activity but have not purchased as recently.
+Management could prioritize these customers for personalized
+win-back campaigns that feature products relevant to their
+previous purchases. Their historical spending suggests
+that successful reactivation could be valuable to the
+retailer.
+
+**Active Lightweights — Customer Development**
+
+Active Lightweights have purchased relatively recently
+and visit the website frequently but exhibit lower purchase
+frequency and spending. Management could test strategies
+designed to develop purchasing activity, such as affordable
+product bundles, relevant cross-selling recommendations,
+and targeted website offers.
+
+**Hibernators — Cost-Effective Reactivation**
+
+Hibernators exhibit lower purchasing activity, less-recent
+purchases, and a low historical campaign response rate.
+Management could test relatively low-cost digital
+reactivation campaigns featuring targeted, value-oriented
+offers. The potential benefits of more expensive reactivation
+efforts should be weighed carefully against their costs.
+
+**Analytical Caution**
+
+These recommendations reflect observed differences among
+the customer segments. However, historical purchasing
+behavior and campaign response do not establish the
+effectiveness of the proposed marketing strategies.
+
+Management should evaluate the costs, feasibility, and
+incremental benefits of these strategies. Controlled
+marketing experiments, such as A/B tests, could help
+determine whether the proposed strategies improve
+customer purchasing behavior and profitability.
+
+## Worked Example 2 — Gaussian Mixture Models
+
+### Marketing Context and Analytical Objective
+
+In the previous worked example, we used K-Means Clustering
+to identify four managerially meaningful customer segments
+for JDMeyer Gourmet Market.
+
+We now examine the same customer data using Gaussian
+Mixture Models (GMM) to determine whether an alternative
+clustering approach provides additional insights.
+
+Unlike K-Means Clustering, Gaussian Mixture Models can
+accommodate clusters that differ in their spread, shape,
+and orientation. GMM also provides estimated probabilities
+of cluster membership, allowing us to examine uncertainty
+associated with customer assignments.
+
+The analytical objective is to determine whether Gaussian
+Mixture Models provide additional insights into customer
+segments and their managerial usefulness.
+
+By retaining the same customer data, segmentation variables,
+and data preparation decisions, we can more directly examine
+how the choice of clustering method influences the resulting
+customer segments.
+
+### Step 1 — Prepare the Data and Specify the Analysis
+
+#### Specifying the Analytical Approach
+
+Because we are addressing the same analytical objective
+using the same customer data, we retain the data preparation
+decisions from the previous worked example.
+
+Specifically, we use the existing `seg_data` object,
+which contains standardized recency, frequency, and
+log-transformed spending.
+
+| Analytical Decision | Specification |
+|:---|:---|
+| Clustering method | Gaussian Mixture Models |
+| Segmentation variables | Recency, frequency, and log-transformed spending |
+| Data preparation | Standardized segmentation variables |
+| Number of components | Evaluate solutions with 2–8 components |
+| Model specifications | Alternative cluster spread, shape, and orientation specifications |
+
+Unlike K-Means, Gaussian Mixture Models require
+consideration of both the number of components and the
+model specification. Different specifications impose
+different restrictions on the extent to which clusters
+may vary in their spread, shape, and orientation.
+
+We specify the same range of candidate component counts
+as in the previous worked example.
+
+```{r segmentation-specify-gmm-range}
+g_range <- 1:8
+```
+
+Although we are interested in solutions containing two
+or more components, we retain the one-component model
+as a statistical benchmark.
+
+We will evaluate alternative model specifications using
+the `mclust` package rather than imposing a specific
+cluster structure in advance. The preferred number of
+components and model specification will be determined
+in Step 3.
+
+**Analytical Caution**
+
+Allowing clusters to differ in their spread, shape,
+and orientation provides greater flexibility but also
+increases model complexity. A more flexible model
+does not necessarily produce more meaningful or
+managerially useful customer segments.
+
+### Step 2 — Estimate Clustering Solutions
+
+#### Estimating Gaussian Mixture Models
+
+We use the `Mclust()` function from the `mclust` package
+to estimate Gaussian Mixture Models for the specified
+range of component counts.
+
+Unlike our K-Means estimation procedure, we do not need
+to estimate a separate model for each number of components.
+The `Mclust()` function evaluates alternative numbers of
+components and model specifications in a single call.
+
+The models are estimated using the Expectation-Maximization
+(EM) algorithm.
+
+```{r segmentation-estimate-gmm}
+library(mclust)
+
+# Set the random seed for reproducibility
+set.seed(4320)
+
+# Estimate alternative GMM solutions
+gmm_search <- Mclust(
+    seg_data,
+    G = g_range,
+    verbose = FALSE
+)
+```
+
+The resulting object, `gmm_search`, contains BIC values
+for the evaluated model specifications and detailed
+estimation results for the model with the highest BIC.
+
+These results include estimated component characteristics,
+customer membership probabilities, customer assignments,
+and classification uncertainty.
+
+**Analytical Caution**
+
+Although `Mclust()` automatically selects the model
+with the highest BIC, this model should not automatically
+be accepted as the preferred customer segmentation
+solution.
+
+Other candidate models may provide greater stability,
+more interpretable segments, or greater managerial
+usefulness.
+
+### Step 3 — Evaluate and Select a Clustering Solution
+
+As with the K-Means analysis, we evaluate the estimated
+clustering solutions using a two-stage process. We begin
+with initial screening and then conduct a detailed
+evaluation of the most promising candidates.
+
+We use the instructor-supplied `gmm_diagnostics()` function
+to organize these calculations. The function definition is
+included in this Notebook's R Markdown source. The helper
+does not select the final clustering solution; that
+decision remains the responsibility of the analyst.
+
+The `fit` argument is the Mclust estimation object created
+in Step 2. By default, the helper uses the exact data
+retained in that object. Omitting the `candidates` argument
+returns the initial BIC screening diagnostics.
+
+```{r segmentation-gmm-diagnostics-helper, echo=FALSE}
+# MKT 4320 — Gaussian Mixture Model diagnostics helper (development version)
+#
+# fit: result of mclust::Mclust() for the initial model search.
+# data: the exact data used in the original call to mclust::Mclust(),
+#       in the same row and column order (defaults to fit$data).
+# candidates: NULL for initial BIC screening, or a character vector of
+#             component-count/model pairs, e.g., c("4-EVV", "4-VVV").
+# B, sample_prop, seed: number, size, and seed of subsamples.
+#
+# The helper does not select the final segmentation solution.
+# Detailed profiles use the observed means of the customers assigned
+# to each component, not the probability-weighted GMM component means.
+# Stability retains the original preprocessing and the chosen number
+# of components AND covariance specification; subsamples are not rescaled.
+# Failed refits are recorded explicitly, and ARI summaries are conditional
+# on successful refits. The same subsamples are used for every candidate.
+# Intended for ordinary GMM clustering, without priors or noise components.
+#
+# Screening outputs: overall (best BIC per count), bic_table (all
+# specifications ranked by BIC), bic_plot (all specifications),
+# best_bic_plot (highest BIC per component count).
+# Detailed outputs: comparison, by_cluster, profiles, uncertainty_plot
+# (faceted percentage histograms),
+# stability_summary, stability_results, stability_plot, subsamples, fits.
+# Required packages: mclust and ggplot2 (scales for percentage labels).
+
+gmm_diagnostics <- function(
+    fit,
+    data = fit$data,
+    candidates = NULL,
+    B = 20,
+    sample_prop = 0.80,
+    seed = 4320
+) {
+
+    if (!inherits(fit, "Mclust") || !inherits(fit$BIC, "mclustBIC")) {
+        stop("fit must be a Mclust() result containing its BIC search.")
+    }
+
+    if (!requireNamespace("mclust", quietly = TRUE) ||
+        !requireNamespace("ggplot2", quietly = TRUE)) {
+        stop("Install the mclust and ggplot2 packages.")
+    }
+
+    data <- as.matrix(data)
+    original <- as.matrix(fit$data)
+
+    if (!is.numeric(data) || nrow(data) < 2L || ncol(data) < 1L ||
+        any(!is.finite(data)) ||
+        !identical(dim(data), dim(original)) ||
+        !isTRUE(all(data == original)) ||
+        !identical(colnames(data), colnames(original))) {
+        stop("data must match the original Mclust() input, in the same order.")
+    }
+
+    # Mclust may use NA (rather than NULL) when no noise component exists.
+    if (any(!is.na(fit[["hypvol"]])) ||
+        any(fit$classification == 0L, na.rm = TRUE) ||
+        !is.null(attr(fit$BIC, "prior", exact = TRUE))) {
+        stop("This helper supports ordinary GMMs without noise or priors.")
+    }
+
+    n <- nrow(data)
+    grid <- fit$BIC
+    if (!is.matrix(grid) || is.null(rownames(grid)) ||
+        is.null(colnames(grid))) {
+        stop("The BIC search must identify component counts and model names.")
+    }
+    # Convert the search matrix into a table of component/model pairs.
+    bic_matrix <- matrix(
+        as.numeric(grid),
+        nrow = nrow(grid),
+        dimnames = dimnames(grid)
+    )
+
+    bic_table <- as.data.frame(as.table(bic_matrix))
+    names(bic_table) <- c("components", "model", "BIC")
+    bic_table$components <- as.integer(as.character(bic_table$components))
+    bic_table$model <- as.character(bic_table$model)
+    if (anyNA(bic_table$components) || any(bic_table$components < 1L)) {
+        stop("Invalid component counts in the BIC search.")
+    }
+    bic_table$candidate <- paste(
+        bic_table$components, bic_table$model, sep = "-"
+    )
+
+    # NA denotes a specification without a finite BIC.
+    bic_table$BIC[!is.finite(bic_table$BIC)] <- NA_real_
+    if (!any(is.finite(bic_table$BIC))) {
+        stop("The search contains no models with a finite BIC.")
+    }
+
+    best_bic <- max(bic_table$BIC, na.rm = TRUE)
+    bic_table$delta_BIC <- best_bic - bic_table$BIC
+    bic_table <- bic_table[
+        order(-bic_table$BIC, bic_table$components, bic_table$model,
+              na.last = TRUE),
+        c("candidate", "components", "model", "BIC", "delta_BIC")
+    ]
+    rownames(bic_table) <- NULL
+
+    # Initial screening: retain all specifications, not detailed refits.
+    if (is.null(candidates)) {
+        valid <- bic_table[is.finite(bic_table$BIC), , drop = FALSE]
+        overall <- valid[!duplicated(valid$components), , drop = FALSE]
+        overall <- overall[order(overall$components), , drop = FALSE]
+        rownames(overall) <- NULL
+
+        bic_plot <- ggplot2::ggplot(
+            bic_table,
+            ggplot2::aes(x = components, y = BIC, color = model,
+                         group = model)
+        ) +
+            ggplot2::geom_line(na.rm = TRUE) +
+            ggplot2::geom_point(na.rm = TRUE) +
+            ggplot2::scale_x_continuous(
+                breaks = sort(unique(bic_table$components))
+            ) +
+            ggplot2::labs(
+                x = "Number of Components",
+                y = "BIC (Higher is Better)",
+                color = "Model"
+            )
+
+        # Simplified BIC plot: highest-BIC model for each component count.
+        # Reuse the screening table rather than repeating the calculations.
+        best_bic_plot <- ggplot2::ggplot(
+            overall,
+            ggplot2::aes(x = components, y = BIC)
+        ) +
+            ggplot2::geom_line() +
+            ggplot2::geom_point() +
+            ggplot2::geom_text(
+                ggplot2::aes(label = paste0(round(BIC, 0), "\n", candidate)),
+                vjust = -0.8
+            ) +
+            ggplot2::scale_x_continuous(
+                breaks = sort(unique(bic_table$components))
+            ) +
+            ggplot2::scale_y_continuous(
+                expand = ggplot2::expansion(mult = c(0.05, 0.15))
+            ) +
+            ggplot2::labs(
+                x = "Number of Components",
+                y = "Highest BIC"
+            )
+
+        return(list(
+            overall = overall,
+            bic_table = bic_table,
+            bic_plot = bic_plot,
+            best_bic_plot = best_bic_plot
+        ))
+    }
+
+    if (!is.character(candidates) || length(candidates) == 0L ||
+        anyNA(candidates) || any(!nzchar(candidates))) {
+        stop('candidates must be component/model pairs, e.g., c("4-EVV", "4-VVV").')
+    }
+    candidates <- unique(toupper(trimws(candidates)))
+
+    matched <- match(candidates, bic_table$candidate)
+    if (anyNA(matched)) {
+        stop("Candidates not found in the original BIC search: ",
+             paste(candidates[is.na(matched)], collapse = ", "))
+    }
+
+    specs <- bic_table[matched, , drop = FALSE]
+    rownames(specs) <- NULL
+    if (any(specs$components < 2L) || any(!is.finite(specs$BIC))) {
+        stop("Detailed evaluation requires at least 2 components and a finite BIC.")
+    }
+
+    is_whole <- function(z, minimum = 1) {
+        is.numeric(z) && length(z) == 1L &&
+            is.finite(z) && z >= minimum && z == floor(z)
+    }
+
+    if (!is_whole(B, 2) || !is_whole(seed, 0) ||
+        seed + B > .Machine$integer.max ||
+        !is.numeric(sample_prop) || length(sample_prop) != 1L ||
+        !is.finite(sample_prop) || sample_prop <= 0 || sample_prop >= 1) {
+        stop("Check B, sample_prop, and seed.")
+    }
+
+    sample_size <- floor(sample_prop * n)
+    if (sample_size <= max(specs$components)) {
+        stop("Subsamples must contain more customers than the largest G.")
+    }
+
+    # Retain the original EM control settings, but initialize each subsample
+    # anew: full-data initialization indices are not valid for subsamples.
+    control <- attr(grid, "control")
+    if (is.null(control)) control <- mclust::emControl()
+
+    valid_fit <- function(m, G, model, rows) {
+        inherits(m, "Mclust") &&
+            length(m$G) == 1L && isTRUE(m$G == G) &&
+            isTRUE(m$modelName == model) &&
+            length(m$bic) == 1L && is.finite(m$bic) &&
+            length(m$classification) == rows &&
+            all(m$classification %in% seq_len(G)) &&
+            length(m$uncertainty) == rows &&
+            all(is.finite(m$uncertainty)) &&
+            all(m$uncertainty >= -1e-8 & m$uncertainty <= 1 + 1e-8)
+    }
+
+    # Identify names for the prepared-data columns.
+    variable_names <- colnames(data)
+    if (is.null(variable_names)) {
+        variable_names <- paste0("variable_", seq_len(ncol(data)))
+    }
+    reserved <- c("candidate", "components", "model", "cluster", "n", "pct")
+    if (anyDuplicated(c(reserved, variable_names))) {
+        stop("Data column names must be unique and not duplicate profile fields.")
+    }
+
+    # Fit each candidate using the original cached BIC search/initialization.
+    # The already-returned BIC winner can be reused directly.
+    fits <- setNames(vector("list", nrow(specs)), candidates)
+    comparison <- by_cluster <- profiles <- uncertainty_rows <-
+        vector("list", nrow(specs))
+
+    for (j in seq_len(nrow(specs))) {
+        spec <- specs[j, ]
+        G <- spec$components
+        model <- spec$model
+        id <- spec$candidate
+
+        if (isTRUE(fit$G == G) && isTRUE(fit$modelName == model)) {
+            m <- fit
+        } else {
+            set.seed(seed)
+            m <- mclust::Mclust(
+                data,
+                G = G,
+                modelNames = model,
+                x = grid,
+                verbose = FALSE
+            )
+        }
+
+        if (!valid_fit(m, G, model, n)) {
+            stop("Full-data fit failed or returned invalid results for ", id, ".")
+        }
+        if (abs(m$bic - spec$BIC) > 0.01) {
+            stop("Full-data BIC does not reconcile with the screening BIC for ",
+                 id, ". Investigate this model before proceeding.")
+        }
+
+        fits[[id]] <- m
+        cl <- as.integer(m$classification)
+        u <- as.numeric(m$uncertainty)
+        occupied <- sort(unique(cl))
+
+        comparison[[j]] <- data.frame(
+            candidate = id,
+            components = G,
+            model = model,
+            BIC = spec$BIC,
+            delta_BIC = spec$delta_BIC,
+            assigned_clusters = length(occupied),
+            mean_uncertainty = mean(u)
+        )
+
+        by_cluster[[j]] <- do.call(rbind, lapply(seq_len(G), function(k) {
+            idx <- which(cl == k)
+            data.frame(
+                candidate = id,
+                components = G,
+                model = model,
+                cluster = k,
+                n = length(idx),
+                mean_uncertainty = if (length(idx)) mean(u[idx]) else NA_real_,
+                sd_uncertainty = if (length(idx) > 1L) stats::sd(u[idx]) else NA_real_
+            )
+        }))
+
+        profiles[[j]] <- do.call(rbind, lapply(seq_len(G), function(k) {
+            idx <- which(cl == k)
+            means <- if (length(idx)) {
+                colMeans(data[idx, , drop = FALSE])
+            } else {
+                rep(NA_real_, ncol(data))
+            }
+            means <- as.data.frame(as.list(setNames(
+                as.numeric(means), variable_names
+            )), check.names = FALSE)
+            data.frame(
+                candidate = id,
+                components = G,
+                model = model,
+                cluster = k,
+                n = length(idx),
+                pct = 100 * length(idx) / n,
+                means,
+                check.names = FALSE
+            )
+        }))
+
+        uncertainty_rows[[j]] <- data.frame(
+            candidate = id,
+            uncertainty = u
+        )
+    }
+
+    combine <- function(x) {
+        result <- do.call(rbind, x)
+        rownames(result) <- NULL
+        result
+    }
+
+    comparison <- combine(comparison)
+    by_cluster <- combine(by_cluster)
+    profiles <- combine(profiles)
+    uncertainty_data <- combine(uncertainty_rows)
+    uncertainty_data$candidate <- factor(
+        uncertainty_data$candidate, levels = candidates
+    )
+
+    # Each candidate contains the same n customers; weights sum to 1
+    # within each panel, so bar heights represent customer proportions.
+    uncertainty_data$weight <- 1 / n
+    uncertainty_plot <- ggplot2::ggplot(
+        uncertainty_data,
+        ggplot2::aes(x = uncertainty, weight = weight, fill = candidate)
+    ) +
+        ggplot2::geom_histogram(
+            binwidth = 0.05, boundary = 0, closed = "left"
+        ) +
+        ggplot2::facet_wrap(~ candidate, nrow = 1) +
+        ggplot2::scale_x_continuous(breaks = seq(0, 1, 0.10)) +
+        ggplot2::scale_y_continuous(labels = scales::label_percent()) +
+        ggplot2::labs(x = "Classification Uncertainty",
+                      y = "Percentage of Customers")
+
+    # Stability: share the same sampled row indices across candidates.
+    # Defaults match the K-Means helper so the two analyses can be compared.
+    set.seed(seed)
+    subsamples <- replicate(
+        B,
+        sample.int(n, size = sample_size),
+        simplify = FALSE
+    )
+
+    stability_results <- data.frame(
+        repetition = rep(seq_len(B), each = nrow(specs)),
+        candidate = rep(candidates, times = B),
+        components = rep(specs$components, times = B),
+        model = rep(specs$model, times = B),
+        ARI = NA_real_,
+        assigned_clusters = NA_integer_,
+        failure = NA_character_,
+        warnings = NA_character_
+    )
+
+    for (b in seq_len(B)) {
+        idx <- subsamples[[b]]
+        x <- data[idx, , drop = FALSE]
+
+        for (j in seq_len(nrow(specs))) {
+            spec <- specs[j, ]
+            id <- spec$candidate
+            row <- (b - 1L) * nrow(specs) + j
+
+            # Same initialization seed within a repetition, independent
+            # of the order in which the analyst lists the candidates.
+            set.seed(seed + b)
+            captured <- character()
+            refit <- tryCatch(
+                withCallingHandlers(
+                    mclust::Mclust(
+                        x,
+                        G = spec$components,
+                        modelNames = spec$model,
+                        control = control,
+                        warn = TRUE,
+                        verbose = FALSE
+                    ),
+                    warning = function(w) {
+                        captured <<- c(captured, conditionMessage(w))
+                        invokeRestart("muffleWarning")
+                    }
+                ),
+                error = function(e) e
+            )
+
+            if (length(captured)) {
+                stability_results$warnings[row] <- paste(
+                    unique(captured), collapse = " | "
+                )
+            }
+
+            if (inherits(refit, "error")) {
+                stability_results$failure[row] <- conditionMessage(refit)
+                next
+            }
+            if (!valid_fit(refit, spec$components, spec$model, length(idx))) {
+                stability_results$failure[row] <- "No valid fit for the fixed specification."
+                next
+            }
+
+            stability_results$assigned_clusters[row] <-
+                length(unique(refit$classification))
+            ari <- mclust::adjustedRandIndex(
+                fits[[id]]$classification[idx],
+                refit$classification
+            )
+            if (!is.finite(ari)) {
+                stability_results$failure[row] <- "ARI could not be calculated."
+                next
+            }
+            stability_results$ARI[row] <- ari
+        }
+    }
+
+    # Report failed refits rather than concealing them in average ARI.
+    stability_summary <- combine(lapply(candidates, function(id) {
+        r <- stability_results[stability_results$candidate == id, ]
+        a <- r$ARI[is.finite(r$ARI)]
+        data.frame(
+            candidate = id,
+            components = r$components[1],
+            model = r$model[1],
+            n_success = length(a),
+            n_failed = nrow(r) - length(a),
+            n_warned = sum(!is.na(r$warnings)),
+            n_fewer_clusters = sum(
+                r$assigned_clusters < r$components,
+                na.rm = TRUE
+            ),
+            mean_ARI = if (length(a)) mean(a) else NA_real_,
+            median_ARI = if (length(a)) stats::median(a) else NA_real_,
+            sd_ARI = if (length(a) > 1L) stats::sd(a) else NA_real_,
+            min_ARI = if (length(a)) min(a) else NA_real_,
+            max_ARI = if (length(a)) max(a) else NA_real_
+        )
+    }))
+
+    if (any(stability_summary$n_failed > 0L) ||
+        any(stability_summary$n_warned > 0L) ||
+        any(stability_summary$n_fewer_clusters > 0L) ||
+        any(comparison$assigned_clusters < comparison$components)) {
+        warning("Some models have failed or warned during refitting, ",
+                "or have empty hard-assignment clusters. Review ",
+                "comparison, stability_summary and stability_results ",
+                "before interpreting the ARI results.", call. = FALSE)
+    }
+
+    stability_plot_data <- stability_results[
+        is.finite(stability_results$ARI), , drop = FALSE
+    ]
+    stability_plot_data$candidate <- factor(
+        stability_plot_data$candidate, levels = candidates
+    )
+
+    stability_plot <- ggplot2::ggplot(
+        stability_plot_data,
+        ggplot2::aes(x = candidate, y = ARI)
+    ) +
+        ggplot2::geom_boxplot(outlier.shape = NA) +
+        ggplot2::geom_jitter(width = 0.10, height = 0, alpha = 0.5) +
+        ggplot2::scale_x_discrete(limits = candidates, drop = FALSE) +
+        ggplot2::labs(x = "Clustering Solution",
+                      y = "Adjusted Rand Index")
+
+    list(
+        comparison = comparison,
+        by_cluster = by_cluster,
+        profiles = profiles,
+        uncertainty_plot = uncertainty_plot,
+        stability_summary = stability_summary,
+        stability_results = stability_results,
+        stability_plot = stability_plot,
+        subsamples = subsamples,
+        fits = fits
+    )
+}
+```
+
+#### Initial Screening: Evaluating the Bayesian Information Criterion
+
+We begin by comparing the Bayesian Information Criterion
+(BIC) values across the component counts and model
+specifications evaluated in Step 2. Using the convention
+implemented by the `mclust` package, higher BIC values
+indicate a preferable balance between model fit and
+complexity.
+
+```{r segmentation-gmm-screening}
+gmm_diag <- gmm_diagnostics(
+    fit = gmm_search
+)
+
+gmm_diag$overall
+```
+
+The `overall` table identifies the highest-BIC model
+specification for each number of components. The full
+table of model combinations, ranked by BIC, is available
+in `gmm_diag$bic_table`. A model can differ from another
+model in its number of components, its covariance
+specification, or both.
+
+```{r segmentation-gmm-bic-plot}
+gmm_diag$bic_plot
+```
+
+The BIC plot compares the estimated models across the
+candidate component counts and covariance specifications.
+The model codes identify restrictions on component spread,
+shape, and orientation. For example, EVV allows equal
+component volume (overall spread) but different component
+shapes and orientations.
+
+The simplified plot displays only the highest-BIC model
+for each component count. Each point is labeled with
+the BIC value and the corresponding candidate identifier.
+This makes it easier to compare the leading model at
+each component count.
+
+```{r segmentation-gmm-best-bic-plot}
+gmm_diag$best_bic_plot
+```
+
+**Key Observations**
+
+- The seven-component EVV model has the highest BIC among
+  the model specifications evaluated.
+- The six-component EVV model has the second-highest BIC.
+- The four- and five-component EVV models have nearly
+  identical BIC values, with the four-component model
+  having a slightly higher BIC and fewer components.
+- The best eight-component model has a lower BIC than
+  both the best six- and seven-component models.
+
+Although the seven-component EVV model is statistically
+preferred based on BIC, the four-component EVV model
+provides a more parsimonious candidate for comparison.
+
+We will continue evaluating three candidates: 4-EVV,
+6-EVV, and 7-EVV. The number in each candidate identifier
+represents the number of components, and the letters
+identify the model specification.
+
+**Analytical Caution**
+
+BIC evaluates the statistical trade-off between model fit
+and complexity. It does not directly evaluate the stability,
+interpretability, or managerial usefulness of a clustering
+solution. The four-component model has substantially lower
+BIC than the seven-component model, so selecting the
+simpler candidate would require other supporting evidence.
+
+Detailed evaluation, particularly repeated subsample
+stability analysis, can be computationally intensive.
+We generally recommend evaluating no more than five
+candidate GMM solutions in detail. Depending on the data
+and the number of candidates, these calculations may require
+several minutes.
+
+#### Evaluating Classification Uncertainty
+
+Having identified three promising candidate solutions
+through initial screening, we now use `gmm_diagnostics()`
+a second time to conduct a detailed evaluation.
+
+```{r segmentation-gmm-detailed-diagnostics}
+gmm_candidates <- gmm_diagnostics(
+    fit = gmm_search,
+    candidates = c("4-EVV", "6-EVV", "7-EVV")
+)
+```
+
+This call calculates the detailed statistical diagnostics,
+cluster profiles, and stability results for the three
+specified candidates. We will examine these results
+separately as we evaluate the alternative solutions.
+
+We begin by examining average classification uncertainty.
+Recall that classification uncertainty is calculated as
+one minus the highest estimated membership probability
+for each customer. Lower values indicate greater
+classification certainty under the estimated model.
+
+```{r segmentation-gmm-average-uncertainty}
+gmm_candidates$comparison %>%
+    select(candidate, mean_uncertainty)
+```
+
+We can also examine the distribution of classification
+uncertainty for each candidate using histograms. The height
+of each bar represents the percentage of customers in the
+corresponding uncertainty interval within that candidate
+solution. Each histogram uses intervals of width 0.05 and
+the same horizontal and vertical scales, making the
+distributions directly comparable.
+
+```{r segmentation-gmm-uncertainty-plot}
+gmm_candidates$uncertainty_plot
+```
+
+Because overall averages may conceal differences among
+individual clusters, we also examine the mean and
+standard deviation of classification uncertainty among
+the customers assigned to each cluster.
+
+```{r segmentation-gmm-cluster-uncertainty}
+gmm_candidates$by_cluster %>%
+    select(
+        candidate, cluster, n,
+        mean_uncertainty, sd_uncertainty
+    )
+```
+
+**Key Observations**
+
+- The four-component EVV solution exhibits the lowest
+  average classification uncertainty (0.066).
+- The six- and seven-component EVV solutions exhibit
+  similar average classification uncertainty (0.134
+  and 0.129, respectively).
+- All three distributions are right-skewed, but the
+  four-component solution has a much larger percentage
+  of customers with uncertainty near zero.
+- The six- and seven-component solutions have more
+  customers with higher levels of classification
+  uncertainty.
+- Cluster 2 of the four-component solution exhibits particularly low average classification uncertainty (0.018), whereas Cluster 6 of the six-component solution exhibits considerably greater uncertainty (0.283).
+
+Together, the averages and the histograms favor the
+four-component EVV solution in terms of classification
+certainty under the estimated models.
+
+**Analytical Caution**
+
+Classification uncertainty reflects confidence in
+customer assignments conditional on the estimated
+Gaussian Mixture Model. Low classification uncertainty
+does not establish that the assignments are correct,
+that the clustering solution is stable, or that the
+resulting segments are managerially useful.
+
+A histogram interval is a visual summary, not a
+formal threshold for acceptable classification
+uncertainty. Consider the entire distribution and
+the other diagnostic measures before selecting a
+clustering solution.
+
+#### Evaluating Cluster Stability
+
+As in the K-Means analysis, we evaluate cluster stability
+to determine whether the candidate clustering solutions
+are sensitive to changes in the customers included in
+the analysis.
+
+The `gmm_diagnostics()` function uses the same default
+resampling procedure: 20 random subsamples, each containing
+80% of the customers sampled without replacement. The same
+subsamples are used for each candidate solution.
+
+For each subsample, the helper re-estimates the GMM while
+retaining both the number of components and the covariance
+specification of the corresponding full-sample model.
+The original preprocessing is also retained.
+
+The Adjusted Rand Index (ARI) compares the hard cluster
+assignments obtained from each subsample with the assignments
+of the same customers in the corresponding full-sample
+solution.
+
+Before interpreting the stability results, we examine
+whether any of the repeated model estimations encountered
+problems.
+
+```{r segmentation-gmm-stability-refits}
+gmm_candidates$stability_summary %>%
+    select(
+        candidate, n_success, n_failed,
+        n_warned, n_fewer_clusters
+    )
+```
+
+All 20 refits for each candidate completed successfully
+without warnings and retained the specified number of
+occupied clusters.
+
+We now examine the summary of the ARI values across
+the subsamples.
+
+```{r segmentation-gmm-stability-summary}
+gmm_candidates$stability_summary %>%
+    select(
+        candidate, mean_ARI, median_ARI,
+        sd_ARI, min_ARI, max_ARI
+    )
+```
+
+We can also visualize the distribution of ARI values
+for each candidate solution.
+
+```{r segmentation-gmm-stability-plot}
+gmm_candidates$stability_plot
+```
+
+**Key Observations**
+
+- The four-component EVV solution exhibits excellent
+  stability, with an average ARI of approximately 0.968
+  and relatively little variability across subsamples.
+- The six-component EVV solution exhibits poor stability,
+  with an average ARI of approximately 0.601.
+- The seven-component EVV solution exhibits moderate
+  average stability (0.652), but its ARI values vary
+  considerably across subsamples.
+
+Unlike the K-Means analysis, in which all three candidate
+solutions exhibited excellent stability, stability provides
+a meaningful basis for differentiating the GMM candidates.
+
+The results provide strong support for the four-component
+EVV solution.
+
+**Analytical Caution**
+
+The ARI interpretation guidelines should not be treated
+as strict decision rules. For example, the seven-component
+solution's average ARI falls just within the moderate
+stability range, but its substantial variability warrants
+additional concern.
+
+Furthermore, when some GMM refits fail, average ARI values
+are calculated using only the successful refits. Analysts
+should examine both the stability statistics and any
+estimation problems encountered during resampling.
+
+High stability provides evidence of reproducibility but
+does not, by itself, establish managerial usefulness.
+
+#### Evaluating Managerial Usefulness
+
+Although the statistical diagnostics provide considerable
+support for the four-component EVV solution, we should also
+examine whether the candidate solutions identify meaningful
+and managerially relevant customer segments.
+
+As in the K-Means analysis, we examine segment sizes and
+the means of the prepared segmentation variables for
+each candidate solution.
+
+```{r segmentation-gmm-compare-segments}
+gmm_candidates$profiles
+```
+
+The profile means are calculated using the customers
+assigned to each cluster based on their highest estimated
+membership probability. They therefore describe the
+customers assigned to each cluster rather than the
+probability-weighted component means estimated by the GMM.
+
+Because the segmentation variables were standardized,
+positive values indicate above-average characteristics
+and negative values indicate below-average characteristics.
+Recall that lower recency values indicate more recent
+purchasing activity.
+
+**Key Observations**
+
+- The four-component solution identifies four substantial
+  customer segments, ranging in size from approximately
+  15% to 38% of the customer base. It differentiates
+  higher-activity customers according to recency and
+  identifies distinct lower- and intermediate-activity
+  segments.
+- The six-component solution provides additional
+  differentiation among both higher- and lower-activity
+  customers. All six segments represent substantial
+  portions of the customer base.
+- The seven-component solution exhibits many behavioral
+  patterns similar to those observed in the six-component
+  solution, but also identifies a small segment of
+  particularly frequent purchasers representing
+  approximately 2.3% of the customer base.
+
+**Analytical Caution**
+
+A small segment is not necessarily an undesirable segment.
+Its managerial usefulness depends on its characteristics,
+economic potential, and the feasibility of developing
+segment-specific marketing strategies.
+
+Similarly, additional differentiation among customers
+does not automatically justify selecting a more complex
+clustering solution, particularly when that solution
+exhibits substantially weaker stability.
+
+#### Selecting a Clustering Solution
+
+We consider the statistical quality, stability, and
+managerial usefulness of the three candidate Gaussian
+Mixture Models.
+
+| Evaluation Criteria | 4-EVV | 6-EVV | 7-EVV |
+|:---|---:|---:|---:|
+| BIC | -11,249 | -11,016 | -10,956 |
+| Mean uncertainty | 0.066 | 0.134 | 0.129 |
+| Mean ARI | 0.968 | 0.601 | 0.652 |
+| Stability | Excellent | Poor | Moderate |
+| Segment sizes | 15–38% | 11–25% | 2–23% |
+| Behavioral differentiation | Meaningful | More Detailed | More Detailed |
+
+The seven-component solution exhibits the most favorable
+BIC, indicating a better balance between model fit and
+complexity under this criterion.
+
+However, the objective of customer segmentation is not
+necessarily to identify the Gaussian Mixture Model that
+best describes the distribution of the data. We also seek
+to identify meaningful, reproducible, and managerially
+useful customer segments.
+
+The four-component solution exhibits lower average
+classification uncertainty and substantially greater
+stability than either of the competing solutions. It
+also identifies meaningful differences in purchasing
+behavior among four substantial customer segments.
+
+**Selected Solution: 4-EVV**
+
+The four-component EVV solution provides an appropriate
+balance between statistical quality and managerial
+usefulness.
+
+Although it does not have the highest BIC, it exhibits
+greater classification certainty, excellent stability,
+and meaningful differentiation among four customer
+segments.
+
+We retain the selected solution for subsequent
+interpretation and profiling.
+
+```{r segmentation-select-gmm-solution}
+gmm_final <- gmm_candidates$fits[["4-EVV"]]
+```
+
+### Step 4 — Interpret the Results
+
+#### Characterizing the Selected Segments
+
+Having selected the four-component EVV solution, we add
+the resulting cluster memberships to the customer dataset.
+
+```{r segmentation-assign-gmm-memberships}
+customer_data <- customer_data %>%
+    mutate(
+        gmm_cluster = factor(gmm_final$classification)
+    )
+```
+
+As in the K-Means worked example, we begin by examining
+the variables used to form the segments, using both
+their original measurement units and standardized values.
+
+**Segment Profiles in Original Units**
+
+```{r segmentation-gmm-original-profile}
+gmm_profile <- customer_data %>%
+    group_by(gmm_cluster) %>%
+    summarise(
+        n = n(),
+        recency = mean(recency),
+        frequency = mean(frequency),
+        spending = mean(spending),
+        .groups = "drop"
+    ) %>%
+    mutate(pct = 100 * n / sum(n)) %>%
+    select(gmm_cluster, n, pct, recency, frequency, spending)
+
+gmm_profile
+```
+
+These profiles communicate differences among the segments
+in managerially meaningful terms, including the average
+number of days since the last purchase, purchase frequency,
+and spending.
+
+**Standardized Segment Profiles**
+
+The `gmm_diagnostics()` function has already calculated
+the observed means of the prepared segmentation variables
+for each candidate solution. We extract the profiles
+for the selected four-component EVV solution.
+
+```{r segmentation-gmm-standardized-profile}
+gmm_profile_z <- gmm_candidates$profiles %>%
+    filter(candidate == "4-EVV") %>%
+    select(cluster, recency, frequency, log_spending) %>%
+    pivot_longer(
+        cols = -cluster,
+        names_to = "variable",
+        values_to = "mean_z"
+    ) %>%
+    mutate(
+        cluster = factor(cluster),
+        variable = factor(
+            variable,
+            levels = c("recency", "frequency", "log_spending"),
+            labels = c("Recency", "Frequency", "Log Spending")
+        )
+    )
+
+ggplot(
+    gmm_profile_z,
+    aes(x = cluster, y = mean_z, fill = variable)
+) +
+    geom_col(position = "dodge") +
+    geom_hline(yintercept = 0, linetype = "dashed") +
+    labs(
+        x = "Cluster",
+        y = "Standardized Mean",
+        fill = "Segmentation Variable"
+    )
+```
+
+The standardized profiles facilitate comparisons across
+segmentation variables and reveal the characteristics
+that distinguish each segment from the overall customer
+population.
+
+**Key Observations**
+
+- Clusters 1 and 3 exhibit nearly identical average
+  spending and similar purchase frequency, but differ
+  substantially in recency (20.7 versus 72.2 days).
+- Cluster 2 is the largest segment, representing
+  38.1% of customers, and exhibits the lowest purchase
+  frequency and spending.
+- Cluster 4 exhibits intermediate purchase frequency
+  and spending.
+- Clusters 2 and 4 exhibit similar average recency
+  despite substantial differences in purchasing activity.
+
+**Analytical Caution**
+
+The estimated component means from a GMM are based on
+membership probabilities and may differ from the observed
+means of customers assigned to each cluster.
+
+For managerial profiling, we examine the characteristics
+of the customers assigned to each segment based on their
+highest estimated membership probability.
+
+#### Profiling Segments: Customer Demographics
+
+Having characterized the segments using the segmentation
+variables, we now examine additional customer characteristics
+to develop a more complete understanding of each segment.
+
+We begin by examining customer age, income, and household
+composition.
+
+```{r segmentation-gmm-demographic-profile}
+gmm_demographics <- customer_data %>%
+    mutate(age = 2014 - birth_year) %>%
+    group_by(gmm_cluster) %>%
+    summarise(
+        median_age = median(age, na.rm = TRUE),
+        median_income = median(income, na.rm = TRUE),
+        pct_children = 100 * mean(children != "None", na.rm = TRUE),
+        pct_teenagers = 100 * mean(teenagers != "None", na.rm = TRUE),
+        .groups = "drop"
+    )
+
+gmm_demographics
+```
+
+**Key Observations**
+
+- Median age varies relatively little across the four
+  segments, ranging from 42 to 47 years.
+- Clusters 1 and 3 exhibit nearly identical median
+  incomes of approximately $73,000 and very similar
+  household characteristics.
+- Cluster 2 exhibits the lowest median income, and
+  approximately 79% of its customers have younger
+  children.
+- Cluster 4 exhibits an intermediate median income
+  and the highest percentage of customers with
+  teenagers (72%).
+
+Household composition and income provide additional
+meaningful differentiation among the customer segments.
+
+These profiling variables were not used to estimate the
+clustering solution. They provide additional insights into
+the characteristics of customers assigned to each segment.
+
+We can also examine the distributions of education and
+marital status across the customer segments. Including the
+overall distribution provides a benchmark for identifying
+each segment's distinguishing characteristics.
+
+**Education**
+
+```{r segmentation-gmm-education-profile}
+round(
+    cbind(
+        Overall = 100 * prop.table(table(customer_data$education)),
+        100 * prop.table(
+            table(customer_data$education, customer_data$gmm_cluster),
+            margin = 2
+        )
+    ),
+    1
+)
+```
+
+**Marital Status**
+
+```{r segmentation-gmm-marital-profile}
+round(
+    cbind(
+        Overall = 100 * prop.table(table(customer_data$marital_status)),
+        100 * prop.table(
+            table(customer_data$marital_status, customer_data$gmm_cluster),
+            margin = 2
+        )
+    ),
+    1
+)
+```
+
+The percentages describe the distribution of each
+profiling variable within the overall customer population
+and within each segment.
+
+**Key Observations**
+
+- Educational attainment is relatively similar across
+  all four segments, although Clusters 1 and 3 have
+  somewhat higher percentages of customers with PhDs.
+- The distribution of marital status also varies
+  relatively little across segments.
+
+Compared with income and household composition, education
+and marital status provide limited additional differentiation
+among the customer segments.
+
+#### Profiling Segments: Engagement and Campaign Response
+
+We can further characterize the customer segments by
+examining website engagement and historical campaign
+responsiveness.
+
+Average monthly website visits provide an indicator of
+engagement beyond purchasing activity, while campaign
+response rates describe customers' observed responses to
+the most recent marketing campaign.
+
+```{r segmentation-gmm-engagement-profile}
+gmm_engagement <- bind_rows(
+    customer_data %>%
+        summarise(
+            segment = "Overall",
+            mean_web_visits = mean(web_visits_month, na.rm = TRUE),
+            response_rate = 100 * mean(response == "Yes", na.rm = TRUE)
+        ),
+    customer_data %>%
+        group_by(gmm_cluster) %>%
+        summarise(
+            mean_web_visits = mean(web_visits_month, na.rm = TRUE),
+            response_rate = 100 * mean(response == "Yes", na.rm = TRUE),
+            .groups = "drop"
+        ) %>%
+        mutate(segment = as.character(gmm_cluster)) %>%
+        select(segment, mean_web_visits, response_rate)
+)
+
+gmm_engagement
+```
+
+Including the overall customer population provides a
+benchmark for evaluating differences in website engagement
+and campaign response across the four segments.
+
+**Key Observations**
+
+- Cluster 2 exhibits the highest average number of monthly
+  website visits but the lowest campaign response rate.
+- Cluster 1 exhibits the highest campaign response rate
+  (34.5%), nearly twice that of Cluster 3 (18.0%).
+- Clusters 2 and 4 exhibit above-average website engagement
+  but below-average campaign response rates.
+
+#### Putting It All Together
+
+By combining the segmentation and profiling results,
+we can develop more comprehensive descriptions of the
+four customer segments.
+
+**Cluster 1 — Champions (15.1%)**
+
+Recent, frequent, high-spending customers with relatively
+high household incomes. Few have younger children, and
+they exhibit the highest historical campaign response
+rate.
+
+**Cluster 2 — Browsing Lightweights (38.1%)**
+
+Customers with the lowest purchase frequency, spending,
+and median income. They are particularly likely to have
+younger children and exhibit the greatest website
+engagement, despite having the lowest historical
+campaign response rate.
+
+**Cluster 3 — Sleeping Giants (18.8%)**
+
+Frequent, high-spending customers with demographic
+characteristics similar to those of the Champions.
+However, they have gone considerably longer without
+making a purchase and exhibit a lower historical
+campaign response rate.
+
+**Cluster 4 — Middleweights (27.9%)**
+
+Customers with intermediate purchase frequency,
+spending, and household income. They are particularly
+likely to have teenagers and exhibit above-average
+website engagement.
+
+| Characteristic | Cluster 1 | Cluster 2 | Cluster 3 | Cluster 4 |
+|:---|:---|:---|:---|:---|
+| Segment Name | Champions | Browsing Lightweights | Sleeping Giants | Middleweights |
+| Segment Size | 15.1% | 38.1% | 18.8% | 27.9% |
+| Purchasing Activity | Higher | Lower | Higher | Moderate |
+| Purchase Recency | More Recent | Average | Less Recent | Average |
+| Median Household Income | \$72,940 | \$33,606 | \$72,906 | \$53,761 |
+| Households with Children | 5.5% | 78.5% | 6.3% | 35.2% |
+| Households with Teenagers | 34.2% | 45.2% | 35.6% | 72.0% |
+| Mean Monthly Website Visits | 3.8 | 6.5 | 3.5 | 5.7 |
+| Campaign Response Rate | 34.5% | 9.2% | 18.0% | 10.7% |
+
+
+**Key Observations**
+
+The GMM solution identifies two higher-activity
+segments that differ primarily in recency, along with
+distinct lower- and intermediate-activity segments.
+
+Income, household composition, website engagement, and
+campaign response provide meaningful additional insights
+into these segments. Education and marital status
+provide relatively little additional differentiation.
+
+### Step 5 — Developing Managerial Recommendations
+
+The four-component GMM solution provides a basis for
+developing differentiated marketing strategies for
+JDMeyer Gourmet Market.
+
+**Champions — Customer Retention**
+
+Champions exhibit high purchase frequency and spending,
+recent purchasing activity, and the highest historical
+campaign response rate. Management should prioritize
+maintaining relationships with these valuable customers
+through loyalty benefits, personalized communications,
+and exclusive access to selected premium products.
+
+**Browsing Lightweights — Customer Development**
+
+Browsing Lightweights exhibit the highest website
+engagement but the lowest purchasing activity and
+historical campaign response rate.
+
+Management could investigate potential barriers to
+purchasing and test strategies designed to convert
+website engagement into purchases. Affordable product
+offerings, family-oriented promotions, and targeted
+trial incentives represent potential approaches.
+
+**Middleweights — Customer Growth**
+
+Middleweights exhibit intermediate purchasing activity
+and above-average website engagement. They also have
+the highest percentage of customers with teenagers.
+
+Management could test strategies designed to increase
+purchase frequency or average spending, such as
+complementary product recommendations, product bundles,
+and relevant family-oriented promotions.
+
+**Sleeping Giants — Customer Reactivation**
+
+Sleeping Giants exhibit purchasing activity and
+demographic characteristics similar to those of the
+Champions, but have gone considerably longer without
+making a purchase.
+
+Management could develop targeted reactivation campaigns
+that highlight previously purchased product categories,
+provide personalized recommendations, or offer selective
+incentives to encourage renewed purchasing activity.
+
+**Analytical Caution**
+
+These recommendations represent potential marketing
+strategies informed by the observed characteristics
+of each segment.
+
+The segmentation analysis does not establish that
+customers will respond favorably to these strategies.
+Historical campaign response rates should not be treated
+as predictions of future campaign performance.
+
+Management should consider implementation costs,
+expected profitability, and operational feasibility,
+and evaluate the effectiveness of proposed strategies
+through subsequent marketing experiments.
+
+## Comparing the Segmentation Solutions
+
+The two worked examples illustrate how different clustering
+methods can produce different segmentation solutions even
+when using the same customers, segmentation variables, and
+number of clusters.
+
+| Characteristic | K-Means | Gaussian Mixture Model |
+|:---|:---|:---|
+| Selected solution | Four clusters | Four components (EVV) |
+| Average ARI (stability) | 0.966 | 0.968 |
+| Stability | Excellent | Excellent |
+| Segment sizes | 22–28% | 15–38% |
+| Purchasing activity | Two primary levels | Three primary levels |
+| Recency differentiation | Higher- and lower-activity customers | Higher-activity customers |
+
+Both solutions identify segments characterized by high
+purchasing activity and differences in recency. However,
+the GMM solution identifies smaller, higher-spending
+groups of Champions and Sleeping Giants.
+
+### Agreement Between Clustering Solutions
+
+In addition to evaluating cluster stability, we can use
+the Adjusted Rand Index (ARI) to measure agreement
+between clustering solutions obtained using different
+methods.
+
+```{r segmentation-cross-method-ari}
+mclust::adjustedRandIndex(
+    customer_data$km_cluster,
+    customer_data$gmm_cluster
+)
+```
+
+The resulting ARI of approximately 0.411 indicates
+substantial differences in how the two methods group
+customers.
+
+**Key Observation**
+
+Although both clustering solutions exhibit excellent
+stability, their agreement with one another is
+considerably lower.
+
+A clustering solution can be highly reproducible
+without producing the same customer groupings as
+another clustering method.
+
+### Comparing Customer Assignments
+
+The ARI provides an overall measure of agreement but
+does not reveal how customer assignments differ
+between the two solutions.
+
+We can examine a cross-tabulation of cluster memberships,
+expressed as row percentages, to determine how customers
+assigned to each K-Means segment are distributed across
+the GMM segments.
+
+```{r segmentation-cross-method-assignments}
+segment_comparison <- table(
+    "K-Means" = factor(
+        customer_data$km_cluster,
+        levels = 1:4,
+        labels = c(
+            "Hibernators",
+            "Champions",
+            "Sleeping Giants",
+            "Active Lightweights"
+        )
+    ),
+    "GMM" = factor(
+        customer_data$gmm_cluster,
+        levels = 1:4,
+        labels = c(
+            "Champions",
+            "Browsing Lightweights",
+            "Sleeping Giants",
+            "Middleweights"
+        )
+    )
+)
+
+round(100 * prop.table(segment_comparison, margin = 1), 1)
+```
+
+Each row represents a K-Means segment, and the percentages
+indicate how customers in that segment are distributed
+across the four GMM segments.
+
+**Key Observations**
+
+- GMM assigns approximately 81% of the K-Means
+  Hibernators and 90% of the Active Lightweights
+  to a single segment: Browsing Lightweights.
+- Approximately 55% of the K-Means Champions and
+  63% of the Sleeping Giants are assigned to their
+  similarly named GMM segments.
+- A substantial percentage of K-Means Champions
+  (41%) and Sleeping Giants (37%) are assigned to
+  the GMM Middleweights segment.
+
+These results reveal how the two clustering methods
+identify different patterns within the same customer
+population.
+
+### Managerial Implications
+
+The K-Means solution provides greater differentiation
+by recency among lower-activity customers, whereas the
+GMM solution provides greater differentiation by
+purchasing activity.
+
+These differences have important managerial implications.
+
+- **K-Means:** Provides a basis for differentiating
+  retention and reactivation strategies at both higher
+  and lower levels of purchasing activity.
+- **GMM:** Provides a basis for differentiating customer
+  development opportunities across multiple levels of
+  purchasing activity and identifies more narrowly
+  defined higher-activity segments.
+
+**Analytical Caution**
+
+Low agreement between two clustering solutions does
+not necessarily indicate that either solution is
+inadequate. Different clustering methods may identify
+different, yet potentially useful, patterns in the data.
+
+The cross-method ARI measures agreement between the
+solutions, not their individual stability or managerial
+usefulness.
+
+Both clustering methods provide stable and managerially
+meaningful segmentation solutions. The preferred solution
+ultimately depends on the segmentation objective,
+analytical evidence, and management's intended use of
+the resulting segments.
