@@ -1774,7 +1774,7 @@ interpretation.</p>
 <p>We evaluate the estimated K-Means solutions in two stages. First, we examine WSS and the average silhouette statistic for all fitted solutions to identify candidates that warrant further evaluation. Next, we examine cluster-level silhouette statistics, cluster stability, and managerial usefulness for the selected candidates.</p>
 <p>The instructor-supplied <code>kmeans_diagnostics()</code> helper organizes these repetitive calculations and produces tables and editable ggplot visualizations. It uses established R functions, including <code><a href="https://rdrr.io/pkg/cluster/man/silhouette.html">cluster::silhouette()</a></code>, <code><a href="https://rdrr.io/r/stats/kmeans.html">stats::kmeans()</a></code>, and <code><a href="https://mclust-org.github.io/mclust/reference/adjustedRandIndex.html">mclust::adjustedRandIndex()</a></code>. The helper does not estimate the original solutions, select the final number of clusters, or make managerial judgments. Those decisions remain the responsibility of the analyst.</p>
 <p>Supply the list of estimated solutions (<code>fits</code>) and the exact data used in the calls to <code><a href="https://rdrr.io/r/stats/kmeans.html">stats::kmeans()</a></code> (<code>data</code>), in the same row and column order. When <code>candidates</code> is omitted, the helper returns overall screening diagnostics. When <code>candidates</code> is specified, it returns the detailed diagnostics for those cluster counts instead.</p>
-<p>The function definition is included in the chapter’s R Markdown source and runs before the calls below. It is not necessary to write the function from scratch.</p>
+<p>Version 1.1 of the helper also returns a named list of faceted segment profile plots for detailed candidate evaluations. By default, these plots are generated when there are one to seven segmentation variables. The function definition and its shared profile plotting utility are included in the chapter’s R Markdown source and run before the calls below. It is not necessary to write the functions from scratch.</p>
 <div id="evaluating-wss-the-elbow-method" class="section level4 unnumbered">
 <h4>Evaluating WSS — The Elbow Method<a class="anchor" aria-label="anchor" href="#evaluating-wss-the-elbow-method"><i class="fas fa-link"></i></a>
 </h4>
@@ -1926,7 +1926,19 @@ We examine three summary statistics for each cluster:</p>
 ## 8        4       3  616 28.26985  0.824409512  0.8017244    0.8216212
 ## 9        4       4  473 21.70721 -0.863300677 -1.0141710   -1.0697078</code></pre>
 <p>Because we supplied the standardized segmentation data to the helper, the centroids represent the means of standardized recency, frequency, and log-transformed spending within each cluster. Positive and negative values indicate that a cluster’s mean is above or below the corresponding overall mean; values farther from zero reflect larger differences. A negative recency value indicates more recent purchasing activity.</p>
-<p>The standardized profiles facilitate comparison across the three segmentation variables and candidate solutions. We will examine the original-unit profiles for the selected solution in Step 4.</p>
+<p>The standardized profiles facilitate comparison across the three segmentation variables and candidate solutions. The helper also returns one faceted plot per candidate in the named list <code>profile_plots</code>. Each plot displays the standardized means of the segmentation variables in separate panels, along with a panel showing the percentage of customers assigned to each cluster.</p>
+<p>We display the plots for the two-, three-, and four-cluster solutions using the corresponding names in the list.</p>
+<div class="sourceCode" id="cb476"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">km_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"2"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-kmeans-candidate-profile-plots-1.png" alt="" width="672"></div>
+<div class="sourceCode" id="cb477"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">km_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"3"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-kmeans-candidate-profile-plots-2.png" alt="" width="672"></div>
+<div class="sourceCode" id="cb478"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">km_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"4"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-kmeans-candidate-profile-plots-3.png" alt="" width="672"></div>
+<p>The standardized mean panels use the same scale across variables and candidate solutions, while the segment-size panels use a separate percentage scale. This makes it easier to compare the magnitude of behavioral differences and the relative sizes of the segments. The dashed line at zero in each standardized mean panel represents the overall mean of the corresponding segmentation variable. Cluster labels and colors are specific to each solution and do not establish correspondence between clusters in different solutions.</p>
+<p>We will examine the original-unit profiles for the selected solution in Step 4.</p>
 <div class="instructional-callout key-observation">
 <p><strong>Key Observations</strong></p>
 <ul>
@@ -2006,7 +2018,7 @@ and development strategies.</p>
 </div>
 <p>The selected solution is not necessarily the only reasonable solution. A retailer with more limited resources for implementing segment-specific marketing strategies might prefer a simpler segmentation solution.</p>
 <p>We retain the selected four-cluster solution for subsequent interpretation and profiling.</p>
-<div class="sourceCode" id="cb476"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb479"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">km_final</span> <span class="op">&lt;-</span> <span class="va">km_fits</span><span class="op">[[</span><span class="st">"4"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 </div>
 </div>
@@ -2020,7 +2032,7 @@ and development strategies.</p>
 cluster memberships to the customer dataset. This allows us
 to examine the characteristics of customers assigned to each
 cluster.</p>
-<div class="sourceCode" id="cb477"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb480"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">customer_data</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>        km_cluster <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">km_final</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span></span>
@@ -2030,7 +2042,7 @@ that were used to form them. We can examine these characteristics
 using both the original measurement units and standardized values.</p>
 <p><strong>Segment Profiles in Original Units</strong></p>
 <p>In Step 3, we compared candidate solutions using segment sizes and standardized centroids. We now calculate the profiles of our selected four-cluster solution using the original measurement units retained in <code>customer_data</code>. This includes the original spending variable. We calculate the arithmetic mean of spending directly rather than back-transforming a log-spending centroid, which would yield a geometric mean instead.</p>
-<div class="sourceCode" id="cb478"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb481"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">km_profile</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">km_cluster</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -2061,38 +2073,12 @@ meaningful, differences in measurement scales make it difficult
 to directly compare the segmentation variables in a single
 visualization.</p>
 <p>The cluster centroids represent the average standardized values
-of the variables used to form each cluster. We can extract
-these centroids and construct a standardized segment profile
-plot.</p>
-<div class="sourceCode" id="cb480"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code>## Warning: package 'tidyr' was built under R version 4.5.2</code></pre>
-<div class="sourceCode" id="cb482"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">km_centroids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">km_final</span><span class="op">$</span><span class="va">centers</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"cluster"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
-<span>        cols <span class="op">=</span> <span class="op">-</span><span class="va">cluster</span>,</span>
-<span>        names_to <span class="op">=</span> <span class="st">"variable"</span>,</span>
-<span>        values_to <span class="op">=</span> <span class="st">"mean_z"</span></span>
-<span>    <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
-<span>        variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
-<span>            <span class="va">variable</span>,</span>
-<span>            levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"recency"</span>, <span class="st">"frequency"</span>, <span class="st">"log_spending"</span><span class="op">)</span>,</span>
-<span>            labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Recency"</span>, <span class="st">"Frequency"</span>, <span class="st">"Log Spending"</span><span class="op">)</span></span>
-<span>        <span class="op">)</span></span>
-<span>    <span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span></span>
-<span>    <span class="va">km_centroids</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">cluster</span>, y <span class="op">=</span> <span class="va">mean_z</span>, fill <span class="op">=</span> <span class="va">variable</span><span class="op">)</span></span>
-<span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"dodge"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Cluster"</span>,</span>
-<span>         y <span class="op">=</span> <span class="st">"Standardized Mean"</span>,</span>
-<span>         fill <span class="op">=</span> <span class="st">"Segmentation Variable"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+of the variables used to form each cluster. The helper has already
+used these centroids to construct the candidate profile plots.
+We display the plot for our selected four-cluster solution again
+to interpret its standardized profiles and segment sizes.</p>
+<div class="sourceCode" id="cb483"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">km_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"4"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-kmeans-centroid-profile-1.png" alt="" width="672"></div>
 <p>In the standardized profile plot:</p>
 <ul>
@@ -2102,6 +2088,8 @@ overall mean of the corresponding variable.</li>
 overall mean of the corresponding variable.</li>
 <li>Values farther from zero indicate greater differences from
 the overall customer population on that variable.</li>
+<li>The segment-size panel shows the percentage of customers
+assigned to each cluster, not a standardized mean.</li>
 </ul>
 <p>Examining both types of segment profiles is beneficial.
 The original-unit profiles communicate the magnitude of customer
@@ -2177,7 +2165,7 @@ teenagers are represented as categorical variables with three
 levels: None, 1, and 2+. We calculate the percentage of
 customers in each segment whose households include children
 or teenagers.</p>
-<div class="sourceCode" id="cb483"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb484"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">km_demographics</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">2014</span> <span class="op">-</span> <span class="va">birth_year</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">km_cluster</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -2247,7 +2235,7 @@ segments of different sizes.</p>
 overall customer base to provide a benchmark for
 interpreting the individual segment profiles.</p>
 <p><strong>Education</strong></p>
-<div class="sourceCode" id="cb485"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb486"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span></span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">education</span>,</span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">km_cluster</span></span>
@@ -2266,7 +2254,7 @@ interpreting the individual segment profiles.</p>
 ## PhD          22.2 18.7 23.3 25.0 20.7
 ## Grad Cert     9.3 11.8  9.0  5.8 11.6</code></pre>
 <p><strong>Marital Status</strong></p>
-<div class="sourceCode" id="cb487"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb488"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">marital_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span></span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">marital_status</span>,</span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">km_cluster</span></span>
@@ -2337,7 +2325,7 @@ the offer associated with the most recent marketing campaign.</li>
 <p>We calculate average monthly website visits and campaign
 response rates for each segment and for the overall
 customer base.</p>
-<div class="sourceCode" id="cb489"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb490"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">km_engagement</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">km_cluster</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -2666,7 +2654,7 @@ different restrictions on the extent to which clusters
 may vary in their spread, shape, and orientation.</p>
 <p>We specify the same range of candidate component counts
 as in the previous worked example.</p>
-<div class="sourceCode" id="cb491"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb492"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g_range</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span></span></code></pre></div>
 <p>Although we are interested in solutions containing two
 or more components, we retain the one-component model
@@ -2701,7 +2689,7 @@ The <code><a href="https://mclust-org.github.io/mclust/reference/Mclust.html">Mc
 components and model specifications in a single call.</p>
 <p>The models are estimated using the Expectation-Maximization
 (EM) algorithm.</p>
-<div class="sourceCode" id="cb492"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb493"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://mclust-org.github.io/mclust/">mclust</a></span><span class="op">)</span></span></code></pre></div>
 <pre><code>## Warning: package 'mclust' was built under R version 4.5.3</code></pre>
 <pre><code>## Package 'mclust' version 6.1.4
@@ -2711,7 +2699,7 @@ components and model specifications in a single call.</p>
 <pre><code>## The following object is masked from 'package:dplyr':
 ## 
 ##     count</code></pre>
-<div class="sourceCode" id="cb497"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb498"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set the random seed for reproducibility</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4320</span><span class="op">)</span></span>
 <span></span>
@@ -2747,9 +2735,11 @@ clustering solutions using a two-stage process. We begin
 with initial screening and then conduct a detailed
 evaluation of the most promising candidates.</p>
 <p>We use the instructor-supplied <code>gmm_diagnostics()</code> function
-to organize these calculations. The function definition is
-included in this chapter’s R Markdown source. The helper
-does not select the final clustering solution; that
+to organize these calculations. Version 1.1 also returns
+faceted segment profile plots for detailed candidate evaluations,
+using the shared plotting utility introduced in Worked Example 1.
+The function definition is included in this chapter’s R Markdown source.
+The helper does not select the final clustering solution; that
 decision remains the responsibility of the analyst.</p>
 <p>The <code>fit</code> argument is the Mclust estimation object created
 in Step 2. By default, the helper uses the exact data
@@ -2764,7 +2754,7 @@ specifications evaluated in Step 2. Using the convention
 implemented by the <code>mclust</code> package, higher BIC values
 indicate a preferable balance between model fit and
 complexity.</p>
-<div class="sourceCode" id="cb498"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb499"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_diag</span> <span class="op">&lt;-</span> <span class="fu">gmm_diagnostics</span><span class="op">(</span></span>
 <span>    fit <span class="op">=</span> <span class="va">gmm_search</span></span>
 <span><span class="op">)</span></span>
@@ -2785,7 +2775,7 @@ table of model combinations, ranked by BIC, is available
 in <code>gmm_diag$bic_table</code>. A model can differ from another
 model in its number of components, its covariance
 specification, or both.</p>
-<div class="sourceCode" id="cb500"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb501"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_diag</span><span class="op">$</span><span class="va">bic_plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-bic-plot-1.png" alt="" width="672"></div>
 <p>The BIC plot compares the estimated models across the
@@ -2799,7 +2789,7 @@ for each component count. Each point is labeled with
 the BIC value and the corresponding candidate identifier.
 This makes it easier to compare the leading model at
 each component count.</p>
-<div class="sourceCode" id="cb501"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb502"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_diag</span><span class="op">$</span><span class="va">best_bic_plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-best-bic-plot-1.png" alt="" width="672"></div>
 <div class="instructional-callout key-observation">
@@ -2844,7 +2834,7 @@ several minutes.</p>
 <p>Having identified three promising candidate solutions
 through initial screening, we now use <code>gmm_diagnostics()</code>
 a second time to conduct a detailed evaluation.</p>
-<div class="sourceCode" id="cb502"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb503"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span> <span class="op">&lt;-</span> <span class="fu">gmm_diagnostics</span><span class="op">(</span></span>
 <span>    fit <span class="op">=</span> <span class="va">gmm_search</span>,</span>
 <span>    candidates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"4-EVV"</span>, <span class="st">"6-EVV"</span>, <span class="st">"7-EVV"</span><span class="op">)</span></span>
@@ -2858,7 +2848,7 @@ Recall that classification uncertainty is calculated as
 one minus the highest estimated membership probability
 for each customer. Lower values indicate greater
 classification certainty under the estimated model.</p>
-<div class="sourceCode" id="cb503"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb504"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">comparison</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">candidate</span>, <span class="va">mean_uncertainty</span><span class="op">)</span></span></code></pre></div>
 <pre><code>##   candidate mean_uncertainty
@@ -2872,14 +2862,14 @@ corresponding uncertainty interval within that candidate
 solution. Each histogram uses intervals of width 0.05 and
 the same horizontal and vertical scales, making the
 distributions directly comparable.</p>
-<div class="sourceCode" id="cb505"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb506"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">uncertainty_plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-uncertainty-plot-1.png" alt="" width="672"></div>
 <p>Because overall averages may conceal differences among
 individual clusters, we also examine the mean and
 standard deviation of classification uncertainty among
 the customers assigned to each cluster.</p>
-<div class="sourceCode" id="cb506"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb507"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">by_cluster</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span></span>
 <span>        <span class="va">candidate</span>, <span class="va">cluster</span>, <span class="va">n</span>,</span>
@@ -2960,7 +2950,7 @@ solution.</p>
 <p>Before interpreting the stability results, we examine
 whether any of the repeated model estimations encountered
 problems.</p>
-<div class="sourceCode" id="cb508"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb509"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">stability_summary</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span></span>
 <span>        <span class="va">candidate</span>, <span class="va">n_success</span>, <span class="va">n_failed</span>,</span>
@@ -2975,7 +2965,7 @@ without warnings and retained the specified number of
 occupied clusters.</p>
 <p>We now examine the summary of the ARI values across
 the subsamples.</p>
-<div class="sourceCode" id="cb510"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb511"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">stability_summary</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span></span>
 <span>        <span class="va">candidate</span>, <span class="va">mean_ARI</span>, <span class="va">median_ARI</span>,</span>
@@ -2987,7 +2977,7 @@ the subsamples.</p>
 ## 3     7-EVV 0.6517728  0.6596641 0.1469374 0.4153553 0.9044105</code></pre>
 <p>We can also visualize the distribution of ARI values
 for each candidate solution.</p>
-<div class="sourceCode" id="cb512"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb513"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">stability_plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-stability-plot-1.png" alt="" width="672"></div>
 <div class="instructional-callout key-observation">
@@ -3033,7 +3023,7 @@ and managerially relevant customer segments.</p>
 <p>As in the K-Means analysis, we examine segment sizes and
 the means of the prepared segmentation variables for
 each candidate solution.</p>
-<div class="sourceCode" id="cb513"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb514"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profiles</span></span></code></pre></div>
 <pre><code>##    candidate components model cluster   n       pct      recency  frequency
 ## 1      4-EVV          4   EVV       1 330 15.144562 -0.981667669  1.0457743
@@ -3081,6 +3071,24 @@ positive values indicate above-average characteristics
 and negative values indicate below-average characteristics.
 Recall that lower recency values indicate more recent
 purchasing activity.</p>
+<p>As with the K-Means analysis, we can access the faceted
+profile plots from the named list <code>profile_plots</code>. For GMM,
+each name identifies both the number of components and
+the covariance model.</p>
+<div class="sourceCode" id="cb516"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"4-EVV"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-candidate-profile-plots-1.png" alt="" width="672"></div>
+<div class="sourceCode" id="cb517"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"6-EVV"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-candidate-profile-plots-2.png" alt="" width="672"></div>
+<div class="sourceCode" id="cb518"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"7-EVV"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-candidate-profile-plots-3.png" alt="" width="672"></div>
+<p>The standardized mean panels use a common scale across
+variables and candidates. The segment-size panel shows the
+percentage of customers assigned to each component based on
+their highest estimated membership probability. Cluster labels
+and colors are specific to each solution.</p>
 <div class="instructional-callout key-observation">
 <p><strong>Key Observations</strong></p>
 <ul>
@@ -3196,7 +3204,7 @@ segments.</p>
 </div>
 <p>We retain the selected solution for subsequent
 interpretation and profiling.</p>
-<div class="sourceCode" id="cb515"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb519"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_final</span> <span class="op">&lt;-</span> <span class="va">gmm_candidates</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="st">"4-EVV"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 </div>
 </div>
@@ -3208,7 +3216,7 @@ interpretation and profiling.</p>
 </h4>
 <p>Having selected the four-component EVV solution, we add
 the resulting cluster memberships to the customer dataset.</p>
-<div class="sourceCode" id="cb516"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb520"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">customer_data</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>        gmm_cluster <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">gmm_final</span><span class="op">$</span><span class="va">classification</span><span class="op">)</span></span>
@@ -3217,7 +3225,7 @@ the resulting cluster memberships to the customer dataset.</p>
 the variables used to form the segments, using both
 their original measurement units and standardized values.</p>
 <p><strong>Segment Profiles in Original Units</strong></p>
-<div class="sourceCode" id="cb517"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb521"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_profile</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">gmm_cluster</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -3245,38 +3253,12 @@ and spending.</p>
 <p><strong>Standardized Segment Profiles</strong></p>
 <p>The <code>gmm_diagnostics()</code> function has already calculated
 the observed means of the prepared segmentation variables
-for each candidate solution. We extract the profiles
-for the selected four-component EVV solution.</p>
-<div class="sourceCode" id="cb519"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gmm_profile_z</span> <span class="op">&lt;-</span> <span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profiles</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">candidate</span> <span class="op">==</span> <span class="st">"4-EVV"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">cluster</span>, <span class="va">recency</span>, <span class="va">frequency</span>, <span class="va">log_spending</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
-<span>        cols <span class="op">=</span> <span class="op">-</span><span class="va">cluster</span>,</span>
-<span>        names_to <span class="op">=</span> <span class="st">"variable"</span>,</span>
-<span>        values_to <span class="op">=</span> <span class="st">"mean_z"</span></span>
-<span>    <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
-<span>        cluster <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">cluster</span><span class="op">)</span>,</span>
-<span>        variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
-<span>            <span class="va">variable</span>,</span>
-<span>            levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"recency"</span>, <span class="st">"frequency"</span>, <span class="st">"log_spending"</span><span class="op">)</span>,</span>
-<span>            labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Recency"</span>, <span class="st">"Frequency"</span>, <span class="st">"Log Spending"</span><span class="op">)</span></span>
-<span>        <span class="op">)</span></span>
-<span>    <span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span></span>
-<span>    <span class="va">gmm_profile_z</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">cluster</span>, y <span class="op">=</span> <span class="va">mean_z</span>, fill <span class="op">=</span> <span class="va">variable</span><span class="op">)</span></span>
-<span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html">geom_col</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"dodge"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span></span>
-<span>        x <span class="op">=</span> <span class="st">"Cluster"</span>,</span>
-<span>        y <span class="op">=</span> <span class="st">"Standardized Mean"</span>,</span>
-<span>        fill <span class="op">=</span> <span class="st">"Segmentation Variable"</span></span>
-<span>    <span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+for each candidate solution and constructed the profile plots.
+We display the plot for the selected four-component EVV
+solution again to interpret its standardized profiles and
+segment sizes.</p>
+<div class="sourceCode" id="cb523"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gmm_candidates</span><span class="op">$</span><span class="va">profile_plots</span><span class="op">[[</span><span class="st">"4-EVV"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="inline-figure"><img src="customer-segmentation_files/figure-html/segmentation-gmm-standardized-profile-1.png" alt="" width="672"></div>
 <p>The standardized profiles facilitate comparisons across
 segmentation variables and reveal the characteristics
@@ -3315,7 +3297,7 @@ variables, we now examine additional customer characteristics
 to develop a more complete understanding of each segment.</p>
 <p>We begin by examining customer age, income, and household
 composition.</p>
-<div class="sourceCode" id="cb520"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb524"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_demographics</span> <span class="op">&lt;-</span> <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">2014</span> <span class="op">-</span> <span class="va">birth_year</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">gmm_cluster</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
@@ -3361,7 +3343,7 @@ marital status across the customer segments. Including the
 overall distribution provides a benchmark for identifying
 each segment’s distinguishing characteristics.</p>
 <p><strong>Education</strong></p>
-<div class="sourceCode" id="cb522"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb526"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span></span>
 <span>        Overall <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">customer_data</span><span class="op">$</span><span class="va">education</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -3378,7 +3360,7 @@ each segment’s distinguishing characteristics.</p>
 ## PhD          22.2 23.9 19.7 26.1 21.9
 ## Grad Cert     9.3  9.4 12.0  6.6  7.4</code></pre>
 <p><strong>Marital Status</strong></p>
-<div class="sourceCode" id="cb524"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb528"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span></span>
 <span>        Overall <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">customer_data</span><span class="op">$</span><span class="va">marital_status</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -3422,7 +3404,7 @@ responsiveness.</p>
 engagement beyond purchasing activity, while campaign
 response rates describe customers’ observed responses to
 the most recent marketing campaign.</p>
-<div class="sourceCode" id="cb526"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb530"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gmm_engagement</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>    <span class="va">customer_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
 <span>        <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -3701,7 +3683,7 @@ groups of Champions and Sleeping Giants.</p>
 the Adjusted Rand Index (ARI) to measure agreement
 between clustering solutions obtained using different
 methods.</p>
-<div class="sourceCode" id="cb528"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb532"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mclust</span><span class="fu">::</span><span class="fu"><a href="https://mclust-org.github.io/mclust/reference/adjustedRandIndex.html">adjustedRandIndex</a></span><span class="op">(</span></span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">km_cluster</span>,</span>
 <span>    <span class="va">customer_data</span><span class="op">$</span><span class="va">gmm_cluster</span></span>
@@ -3730,7 +3712,7 @@ between the two solutions.</p>
 expressed as row percentages, to determine how customers
 assigned to each K-Means segment are distributed across
 the GMM segments.</p>
-<div class="sourceCode" id="cb530"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb534"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">segment_comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span></span>
 <span>    <span class="st">"K-Means"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
 <span>        <span class="va">customer_data</span><span class="op">$</span><span class="va">km_cluster</span>,</span>

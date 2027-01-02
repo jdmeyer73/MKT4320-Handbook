@@ -363,10 +363,162 @@ The instructor-supplied `kmeans_diagnostics()` helper organizes these repetitive
 
 Supply the list of estimated solutions (`fits`) and the exact data used in the calls to `stats::kmeans()` (`data`), in the same row and column order. When `candidates` is omitted, the helper returns overall screening diagnostics. When `candidates` is specified, it returns the detailed diagnostics for those cluster counts instead.
 
-The function definition is included in the Notebook's R Markdown source and runs before the calls below. It is not necessary to write the function from scratch.
+Version 1.1 of the helper also returns a named list of faceted segment profile plots for detailed candidate evaluations. By default, these plots are generated when there are one to seven segmentation variables. The function definition and its shared profile plotting utility are included in the Notebook's R Markdown source and run before the calls below. It is not necessary to write the functions from scratch.
 
 ```{r segmentation-kmeans-diagnostics-helper, echo=FALSE}
-# MKT 4320 — K-Means diagnostics helper (development version)
+# MKT 4320 — Customer Segmentation diagnostic helpers (Version 1.1)
+
+# Shared profile plotting utility (used only by the detailed diagnostic runs).
+# NULL = automatic for up to seven segmentation variables.
+# TRUE = generate regardless of the number of variables.
+# FALSE = skip plots, but retain all numerical profile and diagnostic results.
+
+.mkt4320_profile_plots_enabled <- function(flag, p) {
+    if (is.null(flag)) {
+        return(p <= 7L)
+    }
+    if (!is.logical(flag) || length(flag) != 1L || is.na(flag)) {
+        stop("profile_plots must be NULL, TRUE, or FALSE.")
+    }
+    flag
+}
+
+.mkt4320_make_profile_plots <- function(
+    profiles,
+    data,
+    solution_col,
+    mean_cols,
+    enabled,
+    method
+) {
+    if (!enabled) return(NULL)
+
+    # Read the existing profile table, not the original observations or fits.
+    # Positional mean columns also allow unnamed inputs and non-syntactic names.
+    labels <- make.unique(c(names(profiles)[mean_cols], "Segment Size (%)"))
+    mean_labels <- labels[seq_along(mean_cols)]
+    size_label <- tail(labels, 1)
+    means <- as.matrix(profiles[, mean_cols, drop = FALSE])
+
+    # Use one common mean scale only when every supplied variable has actually
+    # been standardized. Otherwise retain a separate scale in its original
+    # supplied units, consistent for that variable across all candidates.
+    standardized <- all(abs(colMeans(data)) <= 1e-6) &&
+        all(abs(apply(data, 2, stats::sd) - 1) <= 1e-6)
+
+    finite_range <- function(x) {
+        r <- range(c(0, x[is.finite(x)]))
+        if (r[1] == r[2]) r <- c(-1, 1)
+        r
+    }
+
+    if (standardized) {
+        max_abs <- max(c(0, abs(means[is.finite(means)])))
+        if (max_abs == 0) max_abs <- 1
+        bounds <- rep(list(c(-max_abs, max_abs)), length(mean_cols))
+    } else {
+        bounds <- lapply(seq_along(mean_cols), function(j) {
+            finite_range(means[, j])
+        })
+    }
+
+    # A full 0-100 percent scale is used for segment size, independent of
+    # the mean axes. Invisible bounds guarantee comparable scales between
+    # plots even when a particular candidate has a narrower range.
+    bounds <- c(bounds, list(c(0, 100)))
+    panel_bounds <- data.frame(
+        variable = factor(rep(labels, each = 2L), levels = labels),
+        value = unlist(bounds, use.names = FALSE)
+    )
+    zero_lines <- data.frame(
+        variable = factor(mean_labels, levels = labels),
+        reference = 0
+    )
+
+    ids <- unique(as.character(profiles[[solution_col]]))
+    plots <- setNames(vector("list", length(ids)), ids)
+
+    for (id in ids) {
+        rows <- profiles[as.character(profiles[[solution_col]]) == id,
+                         , drop = FALSE]
+        cluster_levels <- as.character(rows$cluster)
+        long <- data.frame(
+            cluster = factor(rep(cluster_levels, times = length(labels)),
+                             levels = cluster_levels),
+            variable = factor(rep(labels, each = nrow(rows)),
+                              levels = labels),
+            value = c(
+                as.numeric(as.matrix(rows[, mean_cols, drop = FALSE])),
+                rows$pct
+            )
+        )
+
+        limits <- panel_bounds
+        limits$cluster <- factor(cluster_levels[1], levels = cluster_levels)
+        sizes <- long[long$variable == size_label, , drop = FALSE]
+        sizes$label <- sprintf("%.1f%%", sizes$value)
+
+        plot_title <- if (method == "K-Means") {
+            paste0("K-Means: ", id, " Clusters")
+        } else {
+            paste0("GMM: ", id)
+        }
+        y_label <- if (standardized) {
+            "Standardized Mean / Segment Size (%)"
+        } else {
+            "Mean in Supplied Units / Segment Size (%)"
+        }
+        caption <- "Cluster labels and colors are specific to each solution."
+        if (anyNA(long$value)) {
+            caption <- paste(caption,
+                             "An unavailable mean is shown without a bar.")
+        }
+
+        plots[[id]] <- ggplot2::ggplot(
+            long,
+            ggplot2::aes(x = cluster, y = value, fill = cluster)
+        ) +
+            ggplot2::geom_blank(
+                data = limits,
+                ggplot2::aes(x = cluster, y = value),
+                inherit.aes = FALSE
+            ) +
+            ggplot2::geom_hline(
+                data = zero_lines,
+                ggplot2::aes(yintercept = reference),
+                linetype = "dashed",
+                color = "grey40"
+            ) +
+            ggplot2::geom_col(na.rm = TRUE) +
+            ggplot2::geom_text(
+                data = sizes,
+                ggplot2::aes(label = label),
+                vjust = -0.35,
+                size = 3.5
+            ) +
+            ggplot2::facet_wrap(
+                ~ variable,
+                ncol = if (length(labels) <= 4L) 2L else 3L,
+                scales = "free_y"
+            ) +
+            ggplot2::scale_x_discrete(drop = FALSE) +
+            ggplot2::scale_y_continuous(
+                expand = ggplot2::expansion(mult = c(0, 0.09))
+            ) +
+            ggplot2::labs(
+                title = plot_title,
+                x = "Cluster",
+                y = y_label,
+                caption = caption
+            ) +
+            ggplot2::theme_minimal() +
+            ggplot2::theme(legend.position = "none")
+    }
+
+    plots
+}
+
+# MKT 4320 — K-Means diagnostics helper
 #
 # fits: a list of stats::kmeans() results, one per number of clusters.
 # data: the exact data used in the calls to stats::kmeans(),
@@ -376,6 +528,7 @@ The function definition is included in the Notebook's R Markdown source and runs
 # B, sample_prop, seed: number, size, and seed of subsamples.
 # nstart, iter.max, algorithm: estimation settings for subsample fits;
 #                             use the same settings as the original fits.
+# profile_plots: NULL (auto for 1-7 variables), TRUE (force), FALSE (skip).
 #
 # The helper never selects a solution or changes full-sample cluster
 # memberships. Segment profiles use centroids in the supplied data units.
@@ -384,7 +537,8 @@ The function definition is included in the Notebook's R Markdown source and runs
 #
 # Screening outputs: overall, elbow_plot, silhouette_plot (average).
 # Detailed outputs: by_cluster, profiles, stability_summary,
-# stability_results, stability_plot, subsamples. These modes are separate.
+# stability_results, stability_plot, subsamples, profile_plots (named list
+# of faceted plots or NULL). These modes are separate.
 
 kmeans_diagnostics <- function(
     fits,
@@ -395,7 +549,8 @@ kmeans_diagnostics <- function(
     seed = 4320,
     nstart = 50,
     iter.max = 100,
-    algorithm = "Hartigan-Wong"
+    algorithm = "Hartigan-Wong",
+    profile_plots = NULL
 ) {
 
     # Check that the supplied fits and prepared data are compatible.
@@ -410,6 +565,10 @@ kmeans_diagnostics <- function(
         any(!is.finite(data))) {
         stop("data must be a finite numeric matrix or data frame.")
     }
+
+    make_profile_plots <- .mkt4320_profile_plots_enabled(
+        profile_plots, ncol(data)
+    )
 
     ks <- vapply(fits, function(m) as.integer(nrow(m$centers)),
                  integer(1))
@@ -681,6 +840,17 @@ kmeans_diagnostics <- function(
     # Retain the sampled row indices for reproducibility and GMM comparisons.
     out$subsamples <- subsamples
 
+    # Plot only after the original calculations, without modifying them.
+    # A list assignment preserves the named NULL entry when plots are skipped.
+    out["profile_plots"] <- list(.mkt4320_make_profile_plots(
+        profiles = out$profiles,
+        data = data,
+        solution_col = "clusters",
+        mean_cols = seq_len(ncol(data)) + 4L,
+        enabled = make_profile_plots,
+        method = "K-Means"
+    ))
+
     out
 }
 ```
@@ -858,7 +1028,21 @@ km_candidates$profiles
 
 Because we supplied the standardized segmentation data to the helper, the centroids represent the means of standardized recency, frequency, and log-transformed spending within each cluster. Positive and negative values indicate that a cluster's mean is above or below the corresponding overall mean; values farther from zero reflect larger differences. A negative recency value indicates more recent purchasing activity.
 
-The standardized profiles facilitate comparison across the three segmentation variables and candidate solutions. We will examine the original-unit profiles for the selected solution in Step 4.
+The standardized profiles facilitate comparison across the three segmentation variables and candidate solutions. The helper also returns one faceted plot per candidate in the named list `profile_plots`. Each plot displays the standardized means of the segmentation variables in separate panels, along with a panel showing the percentage of customers assigned to each cluster.
+
+We display the plots for the two-, three-, and four-cluster solutions using the corresponding names in the list.
+
+```{r segmentation-kmeans-candidate-profile-plots}
+km_candidates$profile_plots[["2"]]
+
+km_candidates$profile_plots[["3"]]
+
+km_candidates$profile_plots[["4"]]
+```
+
+The standardized mean panels use the same scale across variables and candidate solutions, while the segment-size panels use a separate percentage scale. This makes it easier to compare the magnitude of behavioral differences and the relative sizes of the segments. The dashed line at zero in each standardized mean panel represents the overall mean of the corresponding segmentation variable. Cluster labels and colors are specific to each solution and do not establish correspondence between clusters in different solutions.
+
+We will examine the original-unit profiles for the selected solution in Step 4.
 
 **Key Observations**
 
@@ -961,37 +1145,13 @@ to directly compare the segmentation variables in a single
 visualization.
 
 The cluster centroids represent the average standardized values
-of the variables used to form each cluster. We can extract
-these centroids and construct a standardized segment profile
-plot.
+of the variables used to form each cluster. The helper has already
+used these centroids to construct the candidate profile plots.
+We display the plot for our selected four-cluster solution again
+to interpret its standardized profiles and segment sizes.
 
 ```{r segmentation-kmeans-centroid-profile}
-library(tidyr)
-
-km_centroids <- as.data.frame(km_final$centers) %>%
-    tibble::rownames_to_column("cluster") %>%
-    pivot_longer(
-        cols = -cluster,
-        names_to = "variable",
-        values_to = "mean_z"
-    ) %>%
-    mutate(
-        variable = factor(
-            variable,
-            levels = c("recency", "frequency", "log_spending"),
-            labels = c("Recency", "Frequency", "Log Spending")
-        )
-    )
-
-ggplot(
-    km_centroids,
-    aes(x = cluster, y = mean_z, fill = variable)
-) +
-    geom_col(position = "dodge") +
-    geom_hline(yintercept = 0, linetype = "dashed") +
-    labs(x = "Cluster",
-         y = "Standardized Mean",
-         fill = "Segmentation Variable")
+km_candidates$profile_plots[["4"]]
 ```
 
 In the standardized profile plot:
@@ -1002,6 +1162,8 @@ In the standardized profile plot:
   overall mean of the corresponding variable.
 - Values farther from zero indicate greater differences from
   the overall customer population on that variable.
+- The segment-size panel shows the percentage of customers
+  assigned to each cluster, not a standardized mean.
 
 Examining both types of segment profiles is beneficial.
 The original-unit profiles communicate the magnitude of customer
@@ -1545,9 +1707,11 @@ with initial screening and then conduct a detailed
 evaluation of the most promising candidates.
 
 We use the instructor-supplied `gmm_diagnostics()` function
-to organize these calculations. The function definition is
-included in this Notebook's R Markdown source. The helper
-does not select the final clustering solution; that
+to organize these calculations. Version 1.1 also returns
+faceted segment profile plots for detailed candidate evaluations,
+using the shared plotting utility introduced in Worked Example 1.
+The function definition is included in this Notebook's R Markdown source.
+The helper does not select the final clustering solution; that
 decision remains the responsibility of the analyst.
 
 The `fit` argument is the Mclust estimation object created
@@ -1556,7 +1720,7 @@ retained in that object. Omitting the `candidates` argument
 returns the initial BIC screening diagnostics.
 
 ```{r segmentation-gmm-diagnostics-helper, echo=FALSE}
-# MKT 4320 — Gaussian Mixture Model diagnostics helper (development version)
+# MKT 4320 — Gaussian Mixture Model diagnostics helper
 #
 # fit: result of mclust::Mclust() for the initial model search.
 # data: the exact data used in the original call to mclust::Mclust(),
@@ -1564,6 +1728,7 @@ returns the initial BIC screening diagnostics.
 # candidates: NULL for initial BIC screening, or a character vector of
 #             component-count/model pairs, e.g., c("4-EVV", "4-VVV").
 # B, sample_prop, seed: number, size, and seed of subsamples.
+# profile_plots: NULL (auto for 1-7 variables), TRUE (force), FALSE (skip).
 #
 # The helper does not select the final segmentation solution.
 # Detailed profiles use the observed means of the customers assigned
@@ -1579,7 +1744,8 @@ returns the initial BIC screening diagnostics.
 # best_bic_plot (highest BIC per component count).
 # Detailed outputs: comparison, by_cluster, profiles, uncertainty_plot
 # (faceted percentage histograms),
-# stability_summary, stability_results, stability_plot, subsamples, fits.
+# stability_summary, stability_results, stability_plot, subsamples, fits,
+# profile_plots (a named list of faceted plots or NULL).
 # Required packages: mclust and ggplot2 (scales for percentage labels).
 
 gmm_diagnostics <- function(
@@ -1588,7 +1754,8 @@ gmm_diagnostics <- function(
     candidates = NULL,
     B = 20,
     sample_prop = 0.80,
-    seed = 4320
+    seed = 4320,
+    profile_plots = NULL
 ) {
 
     if (!inherits(fit, "Mclust") || !inherits(fit$BIC, "mclustBIC")) {
@@ -1610,6 +1777,10 @@ gmm_diagnostics <- function(
         !identical(colnames(data), colnames(original))) {
         stop("data must match the original Mclust() input, in the same order.")
     }
+
+    make_profile_plots <- .mkt4320_profile_plots_enabled(
+        profile_plots, ncol(data)
+    )
 
     # Mclust may use NA (rather than NULL) when no noise component exists.
     if (any(!is.na(fit[["hypvol"]])) ||
@@ -2031,7 +2202,15 @@ gmm_diagnostics <- function(
         stability_results = stability_results,
         stability_plot = stability_plot,
         subsamples = subsamples,
-        fits = fits
+        fits = fits,
+        profile_plots = .mkt4320_make_profile_plots(
+            profiles = profiles,
+            data = data,
+            solution_col = "candidate",
+            mean_cols = seq_len(ncol(data)) + 6L,
+            enabled = make_profile_plots,
+            method = "GMM"
+        )
     )
 }
 ```
@@ -2322,6 +2501,25 @@ and negative values indicate below-average characteristics.
 Recall that lower recency values indicate more recent
 purchasing activity.
 
+As with the K-Means analysis, we can access the faceted
+profile plots from the named list `profile_plots`. For GMM,
+each name identifies both the number of components and
+the covariance model.
+
+```{r segmentation-gmm-candidate-profile-plots}
+gmm_candidates$profile_plots[["4-EVV"]]
+
+gmm_candidates$profile_plots[["6-EVV"]]
+
+gmm_candidates$profile_plots[["7-EVV"]]
+```
+
+The standardized mean panels use a common scale across
+variables and candidates. The segment-size panel shows the
+percentage of customers assigned to each component based on
+their highest estimated membership probability. Cluster labels
+and colors are specific to each solution.
+
 **Key Observations**
 
 - The four-component solution identifies four substantial
@@ -2446,38 +2644,13 @@ and spending.
 
 The `gmm_diagnostics()` function has already calculated
 the observed means of the prepared segmentation variables
-for each candidate solution. We extract the profiles
-for the selected four-component EVV solution.
+for each candidate solution and constructed the profile plots.
+We display the plot for the selected four-component EVV
+solution again to interpret its standardized profiles and
+segment sizes.
 
 ```{r segmentation-gmm-standardized-profile}
-gmm_profile_z <- gmm_candidates$profiles %>%
-    filter(candidate == "4-EVV") %>%
-    select(cluster, recency, frequency, log_spending) %>%
-    pivot_longer(
-        cols = -cluster,
-        names_to = "variable",
-        values_to = "mean_z"
-    ) %>%
-    mutate(
-        cluster = factor(cluster),
-        variable = factor(
-            variable,
-            levels = c("recency", "frequency", "log_spending"),
-            labels = c("Recency", "Frequency", "Log Spending")
-        )
-    )
-
-ggplot(
-    gmm_profile_z,
-    aes(x = cluster, y = mean_z, fill = variable)
-) +
-    geom_col(position = "dodge") +
-    geom_hline(yintercept = 0, linetype = "dashed") +
-    labs(
-        x = "Cluster",
-        y = "Standardized Mean",
-        fill = "Segmentation Variable"
-    )
+gmm_candidates$profile_plots[["4-EVV"]]
 ```
 
 The standardized profiles facilitate comparisons across
@@ -2697,7 +2870,6 @@ website engagement.
 | Households with Teenagers | 34.2% | 45.2% | 35.6% | 72.0% |
 | Mean Monthly Website Visits | 3.8 | 6.5 | 3.5 | 5.7 |
 | Campaign Response Rate | 34.5% | 9.2% | 18.0% | 10.7% |
-
 
 **Key Observations**
 
